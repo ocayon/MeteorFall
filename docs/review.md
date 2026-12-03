@@ -1,0 +1,129 @@
+# Review of the Thesis Model and MATLAB Code
+
+## Overview
+
+This page reviews the 2020 MATLAB code (`D:\TFG\PROGRAMA\HamburgMeteorite`, with `Orbit_calculation` for the backward-integration orbit) against the thesis text summarised in [model.md](model.md). Findings are ranked by their expected effect on the results. Each one records the file, what goes wrong, the expected effect, and the fix planned for the Python port.
+
+**Reproduction target.** The 96 runs saved in `HamburgMeteorite/results/no_sens/sim_*.mat` reproduce thesis Table 5 exactly: 182 fragments, 0.0938 kg mean fragment mass, mean impact point 42.448° N / 83.848° W. The port must first reproduce these statistics with the bugs left in (a "legacy" mode). Fixes then go in one at a time, so the effect of each one can be measured.
+
+## Findings: Trajectory Model
+
+### R1. Wind subtraction also changes the position equation (high)
+
+`odefcn.m` overwrites `Y(4:6) = Y(4:6) - v_wind` and *then* returns `dYdt(1:3) = Y(4:6)`. This makes the position advance with the air-relative velocity $\mathbf{v}-\mathbf{w}$ instead of the ground velocity $\mathbf{v}$. The Coriolis term also uses $\mathbf{v}-\mathbf{w}$, and the drag magnitude uses `VM` $=|\mathbf{v}|$ (ground speed) instead of $|\mathbf{v}-\mathbf{w}|$.
+
+- **Effect.** For a uniform wind, $\mathbf{u}=\mathbf{v}-\mathbf{w}$ obeys almost the same equation as the no-wind velocity, and the position integrates $\mathbf{u}$. The wind drift therefore cancels to first order. What wind signal remains comes from vertical shear and the $|\mathbf{v}|$ mismatch. The dark-flight drift should be of order $\bar w\,t_\text{fall}$, which is kilometres for 10–20 m/s winds over several minutes of fall. This is consistent with the thesis finding that "wind × 4" fits the strewn field best, and with the conclusion that the wind is the main error source.
+- **Fix.** $\dot{\mathbf{r}}=\mathbf{v}$, drag $\propto|\mathbf{v}_r|\mathbf{v}_r$, Coriolis on $\mathbf{v}$. Check numerically: a no-drag-shear test with a uniform wind must shift the impact point by about $\int w\,dt$.
+
+### R2. Strength scaling causes cascading re-fragmentation (high, model)
+
+The largest child gets $m_1\sim U(0.5,1)\,m_p$, so its new strength is only $(m_p/m_1)^{0.25}\in[1.00,1.19]\,S_p$. The dynamic pressure keeps rising until peak deceleration, so the leading fragment breaks again within fractions of a second, many times over. Every breakup sheds a secondary that survives on its own.
+
+- **Effect.** About 187 breakups and 182 ground fragments per run, with about 17 kg on the ground per run (from the saved runs). Compare 26 recovered fragments totalling < 1 kg, although recovery is incomplete. The thesis blames the dust fraction, but the dominant cause is this cascade.
+- **Fix options.** (a) A fragmentation-cloud or Ceplecha–ReVelle style model with prescribed breakup heights or pressures taken from the light curve. Brown et al. report the breakup pressures. (b) Weibull strength scaling on the *largest* fragment with a minimum mass-loss fraction per event. (c) Calibrate against the observed breakup altitudes before predicting the strewn field.
+
+### R3. Separation-velocity law is implemented inconsistently (medium)
+
+`fragmentationevent*.m` look up the Laurence & Deiterding curves with `rel = m2/m1`. Those curves are functions of the **radius** ratio, $r_2/r_1=(m_2/m_1)^{1/3}$. Most mass ratios fall below the first tabulated point (0.2), which forces $C = 0$ (no lateral velocity). The code also uses $V_T = \sqrt{C_\text{tab}}\sqrt{\rho_a/\rho_m}\,V$, while the thesis uses $V_T=\sqrt{C\,(r_1/r_2)\,\rho_a/\rho_m}\,V$. The tabulated quantity is a *normalised velocity*, not $C$.
+
+- **Effect.** The lateral spread of the strewn field is underpredicted for most fragments and overpredicted near the "surfing" peak.
+- **Fix.** Look up by radius ratio. Re-read Laurence & Deiterding (2011) for the exact normalisation and apply it once. Add a unit test against their Fig. 20 values.
+
+### R4. Biased separation direction (medium)
+
+The direction is built from `dir(1:2) = rand` (only positive values, in ECEF x/y) and solved for z so that it is perpendicular to $\mathbf{v}_p$. This covers only part of the perpendicular circle, with a non-uniform density, so all secondaries are pushed towards one side.
+
+- **Effect.** A systematic cross-track offset of the strewn field.
+- **Fix.** Draw a uniform azimuth $\psi\sim U(0,2\pi)$ in an orthonormal basis perpendicular to $\mathbf{v}_p$.
+
+### R5. Vertical wind units (low)
+
+The GFS vertical component (`wind_vert`, 100–1000 hPa) has values of ~0.01–0.2 at the site. This is pressure velocity ω in Pa s⁻¹, but the code uses it as w in m s⁻¹. The correct conversion is $w\approx-\omega/(\rho g)$, which has the opposite sign and is up to about 7× smaller at mid levels.
+
+- **Fix.** Convert, or ignore vertical wind (its effect is negligible).
+
+### R6. NRLMSISE-00 solar inputs (low)
+
+`atmosnrlmsise00` is called without flux inputs, so F10.7 = F10.7A = 150 and Ap = 4 are used. January 2018 was near solar minimum (F10.7 ≈ 70). This has little effect below 90 km, but the thesis text claims that the NOAA indices were used.
+
+- **Fix.** Use `pymsis` with the actual space-weather file.
+
+### R7. Constants (low)
+
+- $\omega_E = 2\pi/86400$ uses the solar day. The sidereal value is $7.2921\times10^{-5}$ rad/s.
+- $G = 6.67\times10^{-11}$ is used with $M_E$. Use $GM_E = 3.986004\times10^{14}$ m³ s⁻² directly.
+- The ground is a constant 260 m. Use a DEM or at least the local lake and terrain height.
+
+### R8. Parameter provenance (process)
+
+The baseline parameters disagree between the thesis text, Table 7 and `main.m`:
+
+| Parameter | Sec. 7.1 | Table 7 | `main.m` |
+|---|---|---|---|
+| $m_0$ | 150 kg | 60 kg | 80 kg |
+| $S_1$ | 0.3 MPa | 0.5 MPa | 0.53 MPa |
+
+The final `propagate_all.m` calls `fragmentationeventmf` (the $n_f$ variant), while the baseline results predate it. The port must pin which combination produced `results/no_sens`. Matching the saved fragment-count and mass distributions should be enough to tell them apart.
+
+### R9. Silent loss of fragments and edge cases (low–medium)
+
+- A breakup is detected afterwards with `abs(P_f) < 1e-3` Pa. When the event location is less accurate than that, the fragment is neither split nor recorded.
+- Fragments still airborne after the 1000 s window are dropped.
+- `C` is undefined for Ma < 4 and at exactly Ma = 4, 6, 10 or 25, so the run errors or reuses a stale value.
+- The 1.1 g floor in `fragmentationeventmf` can create mass when the remaining mass is small.
+
+There is no mass budget check (ground + dust + ablated = $m_0$).
+
+- **Fix.** Return the triggering event index from the solver. Track the mass budget and assert that it closes.
+
+### R10. Performance (low)
+
+Symbolic `solve` runs inside every fragmentation event (for three linear equations). NRLMSISE-00 is evaluated on every right-hand-side call, and every fragment is plotted inside the integrator. Together these explain the "several minutes per run".
+
+- **Fix.** Solve in closed form, pre-tabulate $\rho(h)$ on a fine grid for the event (lat/lon variation is negligible over 30 km), and keep plotting outside the solver. Runs should drop to seconds, which makes a proper Monte Carlo practical.
+
+### R11. Statistics of the comparison (method)
+
+- Ten runs per sensitivity point is too few given the run-to-run spread in fragment count.
+- The mean impact point is a poor metric for an elongated, mass-sorted strewn field. Compare the **mass vs along-track distance** relation and the cross-track offset against the 26 recovered fragments instead.
+
+## Findings: Orbit Model
+
+### R12. Radiant not corrected for Earth rotation or zenith attraction (high)
+
+`orbit_elem.m` applies the Earth-rotation correction to the speed (`v0 = norm(v_ecef)`). It then takes the direction from `ecef2eci(P2) - ecef2eci(P1)` at the same epoch, which is the uncorrected ground-relative direction. It also never applies the zenith-attraction correction, the bending of the trajectory by Earth's gravity (Ceplecha 1987).
+
+- **Effect.** For Hamburg ($v_\infty$ = 15.8 km/s, $v_g\approx 11.1$ km/s, zenith distance ≈ 24°), zenith attraction alone moves the radiant by about **4°**: $\Delta z = 2\arctan\!\left(\frac{v-v_g}{v+v_g}\tan\frac{z}{2}\right)$. The rotation term adds up to about 1.2°. For a near-ecliptic orbit, this explains why $i$ comes out at 1.2–1.4° against 0.60 ± 0.11°, and why $\Omega$ and $\omega$ miss by 0.4–0.5°. $a$ and $e$ depend mostly on $v_g$, which is why they agree to within about 2–5%.
+- **Fix.** Either apply the full Ceplecha (1987) reduction (rotation-corrected velocity vector, then $v_g$, then zenith-attraction-corrected radiant), or better, integrate backwards numerically (see below).
+
+### R13. Geocentric speed evaluated at the wrong point (low–medium)
+
+`vg = sqrt(v0^2 - 2GM/|r_ecef2|)` uses the **end** point (19.7 km), but `v0` belongs to the start point (83 km). This changes $v_g$ by about 50 m/s, which matters at the 0.01 AU level in $a$.
+
+### R14. Backward-integration variant has wrong fictitious forces (medium)
+
+`Orbit_calculation/odefcn.m` uses $+2\omega v_y$ / $-2\omega v_x$ with the opposite sign and drops the centrifugal term. Integrating with `tspan = [0, -2000]` does not require changing the right-hand side. It also uses $V_0$ = 15.7 km/s, epoch 01:08:00, $m_0$ = 60 kg and $K$ = 0.006, which differ from the baseline. It stops at 1000 km, still deep in Earth's potential well, and then applies the same R12/R13 reduction to a chord between two output points.
+
+### R15. Barycentre instead of Sun (low)
+
+Earth's state is taken relative to the SSB (`observer = '0'`), but the elements use $\mu_\odot$. The Sun–SSB offset is about 0.005–0.01 AU and about 10 m/s. Use `observer = 'SUN'`.
+
+### Model assumption to revisit
+
+Thesis Sec. 5 assumes that "the orbit of the meteoroid intersects the orbit of the Earth, meaning that the Earth's gravity does not have a significant effect". That reasoning does not hold: Earth's gravity is exactly what the $v_g$ and zenith-attraction corrections remove. For a slow (~11 km/s geocentric) meteoroid, the Earth–Moon perturbations during the ~1–2 days inside the Hill sphere are not negligible either. The standard modern approach is to integrate the state numerically backwards with Sun, planets and Moon (e.g. REBOUND/ASSIST) for a few days, to well outside the Hill sphere, and to read the osculating heliocentric elements there. Monte Carlo sampling of the trajectory uncertainty then gives element uncertainties to compare with Brown et al.
+
+## Thesis Text Errata
+
+- Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.
+- Eq. 1 ($R_x$) and Eqs. 22–23 (separation law) are typeset ambiguously. [model.md](model.md) states them unambiguously.
+- Sec. 4.7 says NOAA solar indices were used (see R6).
+- Sec. 4.8 calls the GFS vertical component m/s (see R5).
+
+## Python Port Plan
+
+1. **Legacy port.** Translate the code one-to-one, with the bugs behind switches. Use `scipy.integrate.solve_ivp` (DOP853 or RK45, events), `pymap3d` (geodetic/ECEF/ENU), `pymsis` (NRLMSISE-00), `astropy` (ITRS → GCRS → ecliptic), and `spiceypy` or `jplephem` (DE430/DE440). Read the existing GFS `.mat` files with `scipy.io.loadmat`.
+2. **Reproduce.** Match `results/no_sens` statistically (fragment count, mass distribution, impact density) and Table 6.
+3. **Fix R1–R13**, one commit each, recording how each fix moves the strewn field and the orbit.
+4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall.
+5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map.
+6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.
