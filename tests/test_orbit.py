@@ -20,12 +20,26 @@ def test_state_to_elements_curtis_example_4_3():
     assert math.degrees(elements.true_anomaly_rad) == pytest.approx(28.45, abs=0.05)
 
 
-def test_earth_state_is_plausible(observation, ephemeris):
-    """Mid-January: Earth near perihelion, ~0.98 AU and ~30.3 km/s from the barycentre."""
-    position, velocity = ephemeris.state_ssb_ecliptic(observation.epoch_utc)
-    assert np.linalg.norm(position) / AU_KM == pytest.approx(0.985, abs=0.01)
-    assert np.linalg.norm(velocity) == pytest.approx(30.27, abs=0.1)
-    assert abs(position[2]) < 5e4  # near the ecliptic plane [km]
+def test_earth_heliocentric_state(observation, ephemeris):
+    """2018-01-17: two weeks after perihelion (0.98329 AU on Jan 3), ~30.28 km/s.
+
+    Two-body estimate of the distance: q + a e (1 - cos M) with M = 13.8 deg
+    gives 0.98377 AU, plus up to 3e-5 AU for Earth's offset from the
+    Earth-Moon barycentre. The J2000 ecliptic is tilted ~8.5 arcsec from the
+    2018 ecliptic, so Earth can be several 1000 km out of the J2000 plane.
+    """
+    position, velocity = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    assert np.linalg.norm(position) / AU_KM == pytest.approx(0.98377, abs=5e-5)
+    assert np.linalg.norm(velocity) == pytest.approx(30.28, abs=0.02)
+    assert abs(position[2]) < 1e4  # [km]
+
+
+def test_sun_is_offset_from_the_barycentre(observation, ephemeris):
+    """The Sun-barycentre offset in 2018 is ~0.005 AU and ~10 m/s (R15)."""
+    heliocentric, v_helio = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    barycentric, v_bary = ephemeris.state_ssb_ecliptic(observation.epoch_utc)
+    assert 0.002 < np.linalg.norm(barycentric - heliocentric) / AU_KM < 0.01
+    assert 0.005 < np.linalg.norm(v_bary - v_helio) < 0.02
 
 
 def test_orbit_is_a_near_ecliptic_apollo(observation, ephemeris):

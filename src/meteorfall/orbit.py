@@ -26,8 +26,7 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
         3. Geocentric speed v_g = sqrt(v^2 - 2 GM / |r_end|).
         4. Direction: chord between the two points in GCRS, rotated to the
            ecliptic; position: start point in the ecliptic.
-        5. Add Earth's state relative to the Solar System barycentre and
-           convert with the Sun's GM.
+        5. Add Earth's heliocentric state and convert with the Sun's GM.
 
     Args:
         observation (FallObservation): Observed trajectory and epoch.
@@ -51,7 +50,7 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
     end_ecliptic = equatorial_to_ecliptic(to_inertial @ r_end)
     chord = end_ecliptic - start_ecliptic
 
-    earth_position_km, earth_velocity_km_s = ephemeris.state_ssb_ecliptic(observation.epoch_utc)
+    earth_position_km, earth_velocity_km_s = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
     position_km = start_ecliptic / 1000.0 + earth_position_km
     velocity_km_s = geocentric_speed * chord / np.linalg.norm(chord) / 1000.0 + earth_velocity_km_s
     return state_to_elements(position_km, velocity_km_s, MU_SUN_KM3_S2)

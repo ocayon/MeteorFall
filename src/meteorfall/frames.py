@@ -53,11 +53,11 @@ def equatorial_to_ecliptic(vector: np.ndarray) -> np.ndarray:
 
 
 class EarthEphemeris:
-    """Earth's barycentric state from a JPL SPK kernel.
+    """Earth's state from a JPL SPK kernel.
 
     Args:
         spk_path (Path): Path to a DE4xx ``.bsp`` file containing segments
-            (0, 3) and (3, 399).
+            (0, 3), (3, 399) and (0, 10).
     """
 
     def __init__(self, spk_path: Path) -> None:
@@ -76,16 +76,31 @@ class EarthEphemeris:
             path = download_file(DE440S_URL, cache=True)
         return cls(Path(path))
 
+    def _barycentric(self, epoch_utc: datetime, *segments: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
+        """Sum of SPK segments at ``epoch_utc``: equatorial position [km], velocity [km/s]."""
+        from astropy.time import Time
+
+        tdb = Time(epoch_utc, scale="utc").tdb
+        position, velocity = np.zeros(3), np.zeros(3)
+        for segment in segments:
+            p, v = self._kernel[segment].compute_and_differentiate(tdb.jd1, tdb.jd2)
+            position, velocity = position + p, velocity + v / 86400.0
+        return position, velocity
+
     def state_ssb_ecliptic(self, epoch_utc: datetime) -> tuple[np.ndarray, np.ndarray]:
         """Earth's position [km] and velocity [km/s] relative to the Solar System
         barycentre, in the J2000 ecliptic frame (SPICE ``ECLIPJ2000``).
         """
-        from astropy.time import Time
+        position, velocity = self._barycentric(epoch_utc, (0, 3), (3, 399))
+        return equatorial_to_ecliptic(position), equatorial_to_ecliptic(velocity)
 
-        tdb = Time(epoch_utc, scale="utc").tdb
-        jd1, jd2 = tdb.jd1, tdb.jd2
-        p_emb, v_emb = self._kernel[0, 3].compute_and_differentiate(jd1, jd2)
-        p_earth, v_earth = self._kernel[3, 399].compute_and_differentiate(jd1, jd2)
-        position = equatorial_to_ecliptic(p_emb + p_earth)
-        velocity = equatorial_to_ecliptic((v_emb + v_earth) / 86400.0)
-        return position, velocity
+    def state_heliocentric_ecliptic(self, epoch_utc: datetime) -> tuple[np.ndarray, np.ndarray]:
+        """Earth's position [km] and velocity [km/s] relative to the Sun, in the
+        J2000 ecliptic frame. Use this with the Sun's GM for heliocentric elements.
+        """
+        earth_position, earth_velocity = self._barycentric(epoch_utc, (0, 3), (3, 399))
+        sun_position, sun_velocity = self._barycentric(epoch_utc, (0, 10))
+        return (
+            equatorial_to_ecliptic(earth_position - sun_position),
+            equatorial_to_ecliptic(earth_velocity - sun_velocity),
+        )
