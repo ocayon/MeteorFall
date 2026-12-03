@@ -8,7 +8,7 @@ prints the elements next to Brown et al. (2019), with the NEO group, the
 belt zone and the Tisserand parameter. Used to record the effect of each
 change.
 
-    python scripts/hamburg_summary.py --runs 33 --seed 2020
+    python scripts/hamburg_summary.py --runs 33 --seed 2020 [--calibrated]
 """
 
 import argparse
@@ -23,6 +23,8 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=33, help="number of Monte Carlo falls")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed")
+    parser.add_argument("--calibrated", action="store_true",
+                        help="fragmentation events of Brown et al. (2019) instead of the thesis cascade")  # fmt: skip
     parser.add_argument("--clones", type=int, default=10000, help="number of orbit Monte Carlo clones")
     parser.add_argument("--skip-orbit", action="store_true", help="do not compute the orbit")
     return parser.parse_args()
@@ -41,13 +43,13 @@ def print_field_table(rows: dict[str, mf.FieldStatistics]) -> None:
 def main() -> None:
     args = parse_arguments()
     observation = mf.hamburg_2018()
-    properties = mf.hamburg_2018_thesis_baseline()
+    properties = mf.hamburg_2018_calibrated() if args.calibrated else mf.hamburg_2018_thesis_baseline()
     atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
     gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
     wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg)
     frame = mf.TrackFrame.from_observation(observation)
 
-    unbroken = replace(properties, strength_pa=1e15)
+    unbroken = replace(properties, strength_pa=1e15, events=())
     single = {}
     for label, profile in (("wind", wind), ("calm", mf.WindProfile.calm())):
         result = mf.simulate_fall(observation, unbroken, atmosphere, profile, mf.NumpyRandomSource(0))

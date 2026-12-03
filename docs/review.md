@@ -160,6 +160,22 @@ A release-height test separates the causes. Single fragments of 5, 20 and 100 g 
 
 Values are the along-track impact position; the recoveries' median is −0.5 km. The release height accounts for about 5 km of the offset. The rest points to the deceleration: the model body still moves at 9 km/s at the observed endpoint, where Brown et al. released fragments at about 3 km/s (end of luminous flight). Fitting the mass, shape coefficient and breakups to the observed deceleration and flares (fragmentation v2) and better winds come next.
 
+**Calibrated fragmentation (event model).** `mf.hamburg_2018_calibrated()` replaces the cascade with the fragmentation events Brown et al. observed: 225 kg (their best fit); a minor event at 0.3 MPa (48 km, ~1 %); flare 1 at 5.6 MPa (onset 26.5 km, ~50 % to dust); flare 2, terminal, at 6.7 MPa (onset ~24 km against 22.6 km observed, > 90 % to dust). The model body reaches 7 MPa after flare 1 only in some runs, so flare 2 is set slightly below Brown et al.'s "> 7 MPa". 100 runs each, fragments of 1–110 g:
+
+| Fragmentation, wind | Breakups | Ground [kg] | Largest [kg] | Median along [km] | Mean cross [km] | Cross spread [km] | Along per decade [km] |
+|---|---|---|---|---|---|---|---|
+| Thesis cascade, GFS 01:08 UT | 189 | 17.3 | 0.28 | −5.88 | −1.11 | 0.49 | 4.77 |
+| Thesis cascade, GFS 03 UT | 189 | 17.3 | 0.28 | −5.65 | −0.03 | 0.27 | 4.65 |
+| Thesis cascade, calm | 189 | 17.4 | 0.28 | −1.16 | −0.05 | 0.01 | 1.82 |
+| Calibrated, GFS 01:08 UT | 3 | 2.2 | 0.41 | −5.74 | −0.78 | 0.43 | 3.36 |
+| Calibrated, GFS 03 UT | 3 | 2.2 | 0.41 | −5.46 | +0.48 | 0.37 | 3.25 |
+| Calibrated, calm | 3 | 2.2 | 0.41 | −0.44 | −0.05 | 0.01 | 0.99 |
+| Recovered (Brown et al., Table 4) | | | | −0.53 | −0.39 | 0.44 | 0.72 |
+
+- The calibrated fragmentation matches the flare heights, the end mass (2.2 kg on the ground against Brown et al.'s ~1 kg) and, without wind, the along-track position and the mass sorting of the finds.
+- With wind, the field moves 5.3 km up-track. The wind is needed (it gives the observed cross-track spread, and the wind time moves the field across the track as Brown et al. found), but its along-track drift is too large. Brown et al. report the same: "the finds of tens of gram-sized fragments on Bass Lake are several kilometers west of our prediction from the endpoint release".
+- What is left is dark flight: the drag is a constant supersonic $K$, while a body's drag coefficient roughly halves below Mach 1, so the model stones fall too slowly and drift too long; and the GFS wind itself (6-hourly, 0.5°). Next: Mach-dependent drag, ERA5 winds, and fragment shapes in the Monte Carlo.
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.
@@ -174,7 +190,7 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 3. **Fixes** (done). R1, R3–R7, R9, R12, R13, R15 and R16, one commit each, with their effect in the Fix Log.
 4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall. This also removes the choice of position behind R16, which moves $\Omega$ by 0.09°.
 5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
-6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.
+6. **Fragmentation v2** (event model done). `MeteoroidProperties.events` prescribes the observed fragmentation events of the main body (dynamic pressure, dust fraction, shed fragments with a power-law mass distribution); without events the thesis cascade (R2) runs as before. Calibrated on Hamburg (above). Next: sample the event parameters in the Monte Carlo, and extend to more falls ([validation_data.md](validation_data.md)).
 7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels up to 1 hPa) via `cdsapi`, so the wind no longer stops at 30 km. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight. Add a DEM for the ground height.
 8. **Turbulence and wind uncertainty in the Monte Carlo.**
    - Draw a wind perturbation per run, correlated in altitude, e.g. Gaussian with a ~1 km correlation length and an amplitude from radiosonde-minus-analysis statistics.

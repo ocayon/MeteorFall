@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .fragmentation import FragmentationEvent
 from .geodesy import ecef_to_enu_vector, ecef_to_lla, enu_to_ecef_vector, geodetic_height, lla_to_ecef
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -141,8 +142,12 @@ class MeteoroidProperties:
         shape_density_coefficient (float): K = Gamma A rho_m^(-2/3) [m^2 kg^(-2/3)].
         ablation_coefficient (float): sigma = Lambda / (2 Q Gamma) [s^2 m^-2].
         bulk_density_kg_m3 (float): Bulk density [kg/m^3].
-        strength_pa (float): Aerodynamic strength of the initial body [Pa].
+        strength_pa (float): Aerodynamic strength of the initial body [Pa]
+            (thesis cascade; not used when ``events`` are given).
         strength_scaling_exponent (float): alpha in S_c = S_p (m_p / m_c)^alpha.
+        events (tuple[FragmentationEvent, ...]): Observed fragmentation events
+            of the main body, in order. Empty: the thesis cascade of binary
+            breakups (:func:`~meteorfall.fragmentation.split_in_two`).
     """
 
     mass_kg: float
@@ -151,6 +156,7 @@ class MeteoroidProperties:
     bulk_density_kg_m3: float
     strength_pa: float
     strength_scaling_exponent: float
+    events: tuple[FragmentationEvent, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -218,6 +224,40 @@ def hamburg_2018_reference_orbit() -> dict[str, tuple[float, float]]:
         "Q": (4.5, 0.1),
         "T_J": (2.99, 0.003),
     }
+
+
+def hamburg_2018_calibrated() -> MeteoroidProperties:
+    """Hamburg with the fragmentation events observed by Brown et al. (2019).
+
+    Mass 225 kg, their best fit, with K and sigma of their FM model (the same
+    as the thesis). The main body fragments at three observed events:
+
+    1. 0.3 MPa (48 km): minor, about 1 % of the mass ("not conclusive").
+    2. 5.6 MPa: flare 1, onset 26.5 km, about 50 % of the mass to dust. The
+       pressure is that of the model body at 26.5 km; Brown et al. give > 5 MPa.
+    3. 6.7 MPa: flare 2, terminal, more than 90 % of the rest to dust (the end
+       mass of their model is about 1 kg). Brown et al. give > 7 MPa at the
+       22.6 km onset; the model body, after losing half its mass at flare 1,
+       reaches 7 MPa only in some runs, so the event is set at 6.7 MPa and
+       starts at about 24 km.
+
+    The shed-fragment fractions and counts are not observed; they are set to
+    give about 2 kg on the ground with the largest stones of a few hundred grams.
+    """
+    return MeteoroidProperties(
+        mass_kg=225.0,
+        shape_density_coefficient=0.0046,
+        ablation_coefficient=0.004e-6,
+        bulk_density_kg_m3=3400.0,
+        strength_pa=0.3e6,
+        strength_scaling_exponent=0.25,
+        events=(
+            FragmentationEvent(0.3e6, dust_fraction=(0.003, 0.007), fragment_fraction=(0.0005, 0.002), n_fragments=10),
+            FragmentationEvent(5.6e6, dust_fraction=(0.4, 0.6), fragment_fraction=(0.002, 0.01), n_fragments=20),
+            FragmentationEvent(6.7e6, dust_fraction=(0.97, 0.995), fragment_fraction=(0.0, 0.0), n_fragments=50,
+                               terminal=True),  # fmt: skip
+        ),
+    )
 
 
 def hamburg_2018_thesis_baseline() -> MeteoroidProperties:

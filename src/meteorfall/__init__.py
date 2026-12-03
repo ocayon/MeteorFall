@@ -7,6 +7,7 @@ from .cases import (
     RecoveredMeteorite,
     TrajectoryUncertainty,
     hamburg_2018,
+    hamburg_2018_calibrated,
     hamburg_2018_data_dir,
     hamburg_2018_recoveries,
     hamburg_2018_reference_orbit,

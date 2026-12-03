@@ -10,6 +10,7 @@ code, so random numbers are drawn in the same order).
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 import os
 import warnings
 
@@ -19,7 +20,7 @@ from scipy.integrate import solve_ivp
 from .atmosphere import AtmosphereTable
 from .cases import FallObservation, MeteoroidProperties
 from .dynamics import FragmentDynamics, IntegrationSettings
-from .fragmentation import BreakupConditions, Fragment, split_in_two
+from .fragmentation import BreakupConditions, Fragment, apply_event, split_in_two
 from .geodesy import ecef_to_lla, geodetic_height
 from .integrator import STEP_TOO_SMALL, CompiledFragmentModel
 from .randomness import NumpyRandomSource, RandomSource
@@ -132,15 +133,17 @@ class FallResult:
 
     def mass_budget(self) -> MassBudget:
         """Split the initial mass into ground, vapour, dust and lost fragments."""
-        by_id = {r.fragment_id: r for r in self.records}
+        # Children start where and when their parent broke up: sum their masses by birth time
+        born_mass: dict[float, float] = {}
+        for record in self.records[1:]:
+            born_mass[record.start_time_s] = born_mass.get(record.start_time_s, 0.0) + record.start_state[6]
         end_mass = {outcome: 0.0 for outcome in Outcome}
         vapour = dust = 0.0
         for record in self.records:
             vapour += record.start_state[6] - record.end_state[6]
             end_mass[record.outcome] += record.end_state[6]
             if record.outcome is Outcome.BREAKUP:
-                children = (by_id[record.fragment_id + suffix].start_state[6] for suffix in ("1", "2"))
-                dust += record.end_state[6] - sum(children)
+                dust += record.end_state[6] - born_mass.get(record.end_time_s, 0.0)
         return MassBudget(
             initial=float(self.records[0].start_state[6]),
             ground=end_mass[Outcome.GROUND],
@@ -269,7 +272,10 @@ def simulate_fall(
             return integrate_fragment(fragment, dynamics)
 
     result = FallResult()
-    pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), properties.strength_pa)]
+    events = properties.events
+    initial_strength = events[0].dynamic_pressure_pa if events else properties.strength_pa
+    pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), initial_strength)]
+    next_event = {"1": 0} if events else {}  # fragment id of the main body -> index of its next event
     while pending:
         fragment = pending.pop()
         if fragment.state[6] < settings.min_fragment_mass_kg:
@@ -288,9 +294,27 @@ def simulate_fall(
             height = geodetic_height(*record.end_state[:3])
             conditions = BreakupConditions(atmosphere.density(height), atmosphere.temperature_at(height))
             parent = Fragment(fragment.fragment_id, record.end_time_s, record.end_state, fragment.strength_pa)
-            children = split_in_two(
-                parent, conditions, properties.bulk_density_kg_m3, properties.strength_scaling_exponent, random
-            )
+            event_index = next_event.pop(fragment.fragment_id, None)
+            if event_index is None:
+                children = split_in_two(
+                    parent, conditions, properties.bulk_density_kg_m3, properties.strength_scaling_exponent, random
+                )
+            else:
+                following = event_index + 1
+                next_strength = events[following].dynamic_pressure_pa if following < len(events) else math.inf
+                main, children = apply_event(
+                    parent,
+                    events[event_index],
+                    next_strength,
+                    conditions,
+                    properties.bulk_density_kg_m3,
+                    properties.strength_scaling_exponent,
+                    random,
+                )
+                if main is not None:
+                    if following < len(events):
+                        next_event[main.fragment_id] = following
+                    children = [main, *children]
             pending.extend(reversed(children))
     result.n_random_draws = getattr(random, "n_drawn", 0)
     return result

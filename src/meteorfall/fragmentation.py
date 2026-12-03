@@ -125,3 +125,133 @@ def split_in_two(
         state = np.concatenate([position, child_velocity, [child_mass]])
         children.append(Fragment(f"{parent.fragment_id}{index}", parent.time_s, state, strength))
     return children
+
+
+# Event model ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FragmentationEvent:
+    """A fragmentation of the main body, as observed in a fireball light curve.
+
+    The main body breaks when its dynamic pressure reaches
+    ``dynamic_pressure_pa``. It releases a fraction of its mass as dust (which
+    ablates at once and makes the flare), sheds a fraction as fragments, and
+    keeps the rest. A terminal event destroys the main body: everything that is
+    not dust becomes fragments. Fractions are drawn uniformly from their ranges.
+
+    Attributes:
+        dynamic_pressure_pa (float): Dynamic pressure at the start of the event [Pa].
+        dust_fraction (tuple[float, float]): Range of the fraction of the main
+            body's mass released as dust.
+        fragment_fraction (tuple[float, float]): Range of the fraction shed as
+            fragments (ignored for a terminal event).
+        n_fragments (int): Number of fragments shed.
+        mass_index (float): s of the cumulative mass distribution of the shed
+            fragments, N(>m) proportional to m^-s.
+        terminal (bool): The main body does not survive the event.
+    """
+
+    dynamic_pressure_pa: float
+    dust_fraction: tuple[float, float]
+    fragment_fraction: tuple[float, float]
+    n_fragments: int
+    mass_index: float = 1.0
+    terminal: bool = False
+
+
+SMALLEST_RELATIVE_MASS = 1e-4
+"""Lower end of the power-law mass distribution of shed fragments, relative to its upper end."""
+
+
+def power_law_weights(n: int, mass_index: float, random: RandomSource) -> np.ndarray:
+    """n weights from a truncated power law, N(>x) ~ x^-s on [1e-4, 1], normalised to sum to 1.
+
+    Args:
+        n (int): Number of weights.
+        mass_index (float): s of the cumulative distribution.
+        random (RandomSource): Source of uniform random numbers (n draws).
+
+    Returns:
+        np.ndarray: Weights, summing to 1.
+    """
+    low = SMALLEST_RELATIVE_MASS ** (-mass_index)
+    weights = np.array([(low - random.uniform() * (low - 1.0)) ** (-1.0 / mass_index) for _ in range(n)])
+    return weights / weights.sum()
+
+
+def _draw(bounds: tuple[float, float], random: RandomSource) -> float:
+    low, high = bounds
+    return low + (high - low) * random.uniform()
+
+
+def apply_event(
+    parent: Fragment,
+    event: FragmentationEvent,
+    next_strength_pa: float,
+    conditions: BreakupConditions,
+    bulk_density: float,
+    strength_scaling_exponent: float,
+    random: RandomSource,
+) -> tuple[Fragment | None, list[Fragment]]:
+    """Fragment the main body at an observed event.
+
+    Shed fragments get a lateral velocity from the separation law of
+    :func:`split_in_two` (radius ratio to the main body, or to the largest
+    fragment after a terminal event) and a strength scaled from the event's
+    dynamic pressure, S = S_event (m_main / m)^alpha. The dust keeps the
+    parent velocity; the surviving main body closes the momentum balance and
+    gets ``next_strength_pa``. After a terminal event the fragments keep their
+    lateral kicks without a balancing main body (a small momentum excess).
+
+    Args:
+        parent (Fragment): Main body at the event (its strength is the event's pressure).
+        event (FragmentationEvent): The event.
+        next_strength_pa (float): Strength of the surviving main body [Pa].
+        conditions (BreakupConditions): Flow conditions at the event.
+        bulk_density (float): Meteoroid bulk density [kg/m^3].
+        strength_scaling_exponent (float): alpha of the strength scaling.
+        random (RandomSource): Source of uniform random numbers.
+
+    Returns:
+        tuple[Fragment | None, list[Fragment]]: Surviving main body (None after
+        a terminal event) and the shed fragments. Ids are "<parent>[0]" for the
+        main body and "<parent>[1]", "<parent>[2]", ... for the fragments, so
+        they cannot collide with the "<parent>1", "<parent>2" of binary splits.
+    """
+    position = parent.state[:3]
+    velocity = parent.state[3:6]
+    mass = parent.state[6]
+    speed = float(np.linalg.norm(velocity))
+    mach = speed / math.sqrt(GAMMA_AIR * R_AIR * conditions.air_temperature)
+
+    dust = _draw(event.dust_fraction, random) * mass
+    if event.terminal:
+        shed_mass = mass - dust
+    else:
+        shed_mass = min(_draw(event.fragment_fraction, random) * mass, mass - dust)
+    main_mass = 0.0 if event.terminal else mass - dust - shed_mass
+    masses = shed_mass * power_law_weights(event.n_fragments, event.mass_index, random)
+    reference_mass = main_mass if main_mass > 0.0 else float(masses.max())
+
+    fragments = []
+    momentum_shed = np.zeros(3)
+    for index, fragment_mass in enumerate(masses, start=1):
+        radius_ratio = min(1.0, (fragment_mass / reference_mass) ** (1.0 / 3.0))
+        lateral_speed = (
+            normalised_separation_velocity(radius_ratio, mach)
+            * math.sqrt(conditions.air_density / bulk_density)
+            * speed
+        )
+        fragment_velocity = velocity + lateral_speed * lateral_direction(velocity, random)
+        momentum_shed += fragment_mass * fragment_velocity
+        strength = parent.strength_pa * (mass / fragment_mass) ** strength_scaling_exponent
+        state = np.concatenate([position, fragment_velocity, [fragment_mass]])
+        fragments.append(Fragment(f"{parent.fragment_id}[{index}]", parent.time_s, state, strength))
+
+    main = None
+    if main_mass > 0.0:
+        main_velocity = (mass * velocity - momentum_shed - dust * velocity) / main_mass
+        state = np.concatenate([position, main_velocity, [main_mass]])
+        main = Fragment(f"{parent.fragment_id}[0]", parent.time_s, state, next_strength_pa)
+    return main, fragments
