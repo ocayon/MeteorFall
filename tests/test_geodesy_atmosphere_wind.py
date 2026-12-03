@@ -70,3 +70,43 @@ def test_wind_is_zero_outside_profile(wind):
     assert wind.velocity_at(-1.0) == (0.0, 0.0, 0.0)
     assert wind.velocity_at(30000.0) == (0.0, 0.0, 0.0)
     assert any(abs(c) > 1.0 for c in wind.velocity_at(10000.0))
+
+
+def test_us76_temperature_and_density():
+    assert mf.us76_temperature(0.0) == pytest.approx(288.15)
+    assert mf.us76_temperature(11000.0, geopotential=True) == pytest.approx(216.65)
+    assert mf.us76_density(0.0) == pytest.approx(1.225, rel=1e-4)
+    assert mf.us76_density(10000.0) == pytest.approx(0.41351, rel=1e-4)
+
+
+def synthetic_subset(east_per_pa: float, omega_pa_s: float) -> mf.GfsWindSubset:
+    """GFS-like subset with east wind proportional to pressure and uniform omega."""
+    levels = np.array([1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 50000.0, 85000.0, 100000.0])
+    vertical_levels = levels[levels >= 10000.0]
+    lat, lon = np.array([43.0, 42.0]), np.array([276.0, 277.0])
+    east = np.broadcast_to(east_per_pa * levels, (2, 2, levels.size)).copy()
+    north = np.zeros_like(east)
+    vertical = np.full((2, 2, vertical_levels.size), omega_pa_s)
+    return mf.GfsWindSubset(
+        lon_deg=lon, lat_deg=lat, pressure_pa=levels, pressure_vertical_pa=vertical_levels,
+        east=(east, east), north=(north, north), vertical=(vertical, vertical),
+        time_first_s=0.0, time_second_s=21600.0, time_event_s=4109.0,
+    )
+
+
+def test_profile_places_pressure_levels_at_geometric_height():
+    profile = mf.profile_from_gfs(synthetic_subset(east_per_pa=1e-3, omega_pa_s=0.0), 42.5, -83.5)
+    for z in (2000.0, 10000.0, 25000.0):
+        east, north, up = ecef_to_enu_vector(np.array(profile.velocity_at(z)), 42.5, -83.5)
+        assert east == pytest.approx(1e-3 * mf.us76_pressure(z), rel=1e-9)
+        assert north == pytest.approx(0.0, abs=1e-9)
+
+
+def test_pressure_velocity_is_converted_to_upward_speed():
+    """omega = +1 Pa/s (sinking air) is w = -1 / (rho g): -0.08 m/s at the ground, -0.25 m/s at 10 km."""
+    profile = mf.profile_from_gfs(synthetic_subset(east_per_pa=0.0, omega_pa_s=1.0), 42.5, -83.5)
+    for z in (500.0, 10000.0):
+        _, _, up = ecef_to_enu_vector(np.array(profile.velocity_at(z)), 42.5, -83.5)
+        assert up == pytest.approx(-1.0 / (mf.us76_density(z) * 9.80665), rel=1e-9)
+    _, _, up_above_100_hpa = ecef_to_enu_vector(np.array(profile.velocity_at(20000.0)), 42.5, -83.5)
+    assert up_above_100_hpa == 0.0

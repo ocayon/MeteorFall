@@ -1,11 +1,12 @@
 """Wind model: GFS analyses on pressure levels reduced to one vertical profile.
 
 Thesis Sec. 4.8. The profile is evaluated at a single site (the end of the
-luminous trajectory), every 500 m from 0 to 30 km. Each altitude is mapped
-to pressure with the US Standard Atmosphere 1976, the GFS fields are
-interpolated linearly in (longitude, latitude, pressure) and in time
-between the two analyses that bracket the event, and the ENU wind is rotated
-to ECEF. Above the top of the profile the wind is zero.
+luminous trajectory), every 500 m from 0 to 30 km. Each geometric altitude
+is mapped to pressure with the US Standard Atmosphere 1976, the GFS fields
+are interpolated linearly in (longitude, latitude, pressure) and in time
+between the two analyses that bracket the event, the GFS pressure velocity
+omega [Pa/s] is converted to an upward speed w = -omega / (rho g), and the
+ENU wind is rotated to ECEF. Above the top of the profile the wind is zero.
 """
 
 from dataclasses import dataclass
@@ -14,7 +15,8 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 
-from .atmosphere import us76_pressure
+from .atmosphere import us76_density, us76_pressure
+from .constants import G0
 from .geodesy import enu_to_ecef_vector
 
 
@@ -101,7 +103,7 @@ class GfsWindSubset:
         return first + weight * (second - first)
 
     def wind_enu(self, lat_deg: float, lon_deg: float, pressure_pa: float) -> tuple[float, float, float]:
-        """East, north and vertical components at one point, at the event time.
+        """Eastward and northward wind [m/s] and pressure velocity [Pa/s] at the event time.
 
         Values outside the grids are NaN, as with MATLAB ``interp3``.
         """
@@ -185,26 +187,25 @@ def profile_from_gfs(
 ) -> WindProfile:
     """Build the vertical wind profile at one site (thesis ``wind_interp.m``).
 
-    As in the thesis code:
-
-    * altitudes are mapped to pressure with US76 treating the geometric
-      altitude as geopotential (MATLAB ``atmoscoesa`` convention);
-    * the GFS vertical component is used as an upward speed in m/s;
-    * missing values (pressure outside the GFS levels, e.g. the vertical
-      component above 100 hPa or the surface below 1000 hPa) are set to zero.
+    Each geometric altitude is mapped to pressure with US76. The pressure
+    velocity omega is converted to an upward speed with the hydrostatic
+    relation w = -omega / (rho g), using the US76 density. Missing values
+    (pressure outside the GFS levels, e.g. omega above 100 hPa or the surface
+    below 1000 hPa) are set to zero.
 
     Args:
         subset (GfsWindSubset): GFS fields around the site.
         lat_deg (float): Latitude of the profile [deg].
         lon_deg (float): Longitude of the profile [deg].
-        altitude_m (np.ndarray): Altitudes of the profile [m].
+        altitude_m (np.ndarray): Geometric altitudes of the profile [m].
 
     Returns:
         WindProfile: Wind in ECEF axes.
     """
     velocity = np.zeros((len(altitude_m), 3))
     for k, z in enumerate(altitude_m):
-        east, north, up = subset.wind_enu(lat_deg, lon_deg, us76_pressure(float(z), geopotential=True))
+        east, north, omega = subset.wind_enu(lat_deg, lon_deg, us76_pressure(float(z)))
+        up = -omega / (us76_density(float(z)) * G0)
         east, north, up = (0.0 if np.isnan(c) else c for c in (east, north, up))
         velocity[k] = enu_to_ecef_vector(east, north, up, lat_deg, lon_deg % 360.0)
     return WindProfile(altitude_m=np.asarray(altitude_m, dtype=float), velocity_ecef=velocity)

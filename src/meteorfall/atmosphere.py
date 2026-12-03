@@ -1,8 +1,8 @@
 """Atmosphere models.
 
-* :func:`us76_pressure` - US Standard Atmosphere 1976 pressure (used by the
-  legacy wind model to map altitude to pressure level, like MATLAB
-  ``atmoscoesa``).
+* :func:`us76_pressure`, :func:`us76_temperature`, :func:`us76_density` - US
+  Standard Atmosphere 1976 below 86 km, used by the wind model to place the
+  GFS pressure levels in altitude and to convert pressure velocity.
 * :class:`AtmosphereTable` - air density and temperature tabulated in
   altitude from NRLMSISE-00 (``pymsis``), interpolated log-linearly. The
   thesis code called NRLMSISE-00 at every right-hand-side evaluation at the
@@ -53,6 +53,29 @@ def _us76_bases() -> list[tuple[float, float, float, float]]:
 _US76_BASES = _us76_bases()
 
 
+def _us76_layer(height_m: float, geopotential: bool) -> tuple[float, float, float, float, float]:
+    """Geopotential offset in the layer and the layer's (h_base, lapse, T_base, p_base)."""
+    h = height_m if geopotential else _US76_R0 * height_m / (_US76_R0 + height_m)
+    for h_base, lapse, temperature, pressure in reversed(_US76_BASES):
+        if h >= h_base:
+            break
+    return h - h_base, lapse, temperature, pressure, h_base
+
+
+def us76_temperature(height_m: float, geopotential: bool = False) -> float:
+    """US Standard Atmosphere 1976 temperature below 86 km.
+
+    Args:
+        height_m (float): Altitude [m]; geometric unless ``geopotential``.
+        geopotential (bool): Treat ``height_m`` as geopotential altitude.
+
+    Returns:
+        float: Temperature [K].
+    """
+    dh, lapse, temperature, _, _ = _us76_layer(height_m, geopotential)
+    return temperature + lapse * dh
+
+
 def us76_pressure(height_m: float, geopotential: bool = False) -> float:
     """US Standard Atmosphere 1976 static pressure below 86 km.
 
@@ -64,14 +87,15 @@ def us76_pressure(height_m: float, geopotential: bool = False) -> float:
     Returns:
         float: Pressure [Pa].
     """
-    h = height_m if geopotential else _US76_R0 * height_m / (_US76_R0 + height_m)
-    for h_base, lapse, temperature, pressure in reversed(_US76_BASES):
-        if h >= h_base:
-            break
-    dh = h - h_base
+    dh, lapse, temperature, pressure, _ = _us76_layer(height_m, geopotential)
     if lapse == 0.0:
         return pressure * math.exp(-G0 * dh / (_US76_R * temperature))
     return pressure * ((temperature + lapse * dh) / temperature) ** (-G0 / (_US76_R * lapse))
+
+
+def us76_density(height_m: float, geopotential: bool = False) -> float:
+    """US Standard Atmosphere 1976 density below 86 km [kg/m^3]."""
+    return us76_pressure(height_m, geopotential) / (_US76_R * us76_temperature(height_m, geopotential))
 
 
 @dataclass

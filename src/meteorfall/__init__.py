@@ -1,6 +1,6 @@
 """MeteorFall: meteoroid atmospheric flight, strewn field and pre-encounter orbit."""
 
-from .atmosphere import AtmosphereTable, us76_pressure
+from .atmosphere import AtmosphereTable, us76_density, us76_pressure, us76_temperature
 from .cases import (
     FallObservation,
     MeteoroidProperties,

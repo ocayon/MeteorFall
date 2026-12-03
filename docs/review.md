@@ -124,6 +124,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R4 | Lateral direction drawn with a uniform azimuth around the parent velocity | None measurable yet (mean cross-track −1.11 → −1.12 km): with R3 still present almost every secondary gets zero lateral speed |
 | R3 | Table looked up by radius ratio; $V_T=\hat V_T\sqrt{\rho_a/\rho_m}\,V$ with the tabulated normalised velocity used once | Secondaries without lateral speed 71 % → 12 %, mean lateral speed 2.9 → 7.6 m/s (one run). Field statistics unchanged within noise (cross-track spread 0.487 → 0.488 km): breakups occur at 34–48 km, where drag damps a few m/s quickly, so the wind dominates the spread |
 | R9 | Separation table defined at all Mach numbers; fragments born below 1 g not integrated; 3600 s window with a warning on timeout; mass budget | Ground fragments per run 183.2 → 183.6 (gram-sized fragments that timed out after 1000 s now land); field unchanged. The budget of one run shows where the 150 kg go: 11.5 kg ground, 10.1 kg ablated, 128.4 kg dust (R2) |
+| R5 | GFS pressure velocity converted, $w=-\omega/(\rho g)$; pressure levels placed at geometric (not geopotential) height | Vertical wind max 0.16 → 0.02 m/s; horizontal wind changes ≤ 0.66 m/s (27 km). Field unchanged (median along-track −6.01 → −5.99 km) |
 
 ## Thesis Text Errata
 
