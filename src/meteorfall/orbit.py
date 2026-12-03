@@ -12,11 +12,15 @@ the method of Ceplecha (1987), as in Brown et al. (2019):
    the zenith, so the radiant is moved away from the zenith by
    dz = 2 atan((v_c - v_g) / (v_c + v_g) tan(z_c / 2)).
 5. The geocentric velocity (v_g along the geocentric radiant) plus Earth's
-   heliocentric velocity gives the heliocentric state, converted to
-   Keplerian elements with the Sun's GM.
+   heliocentric velocity gives the heliocentric velocity. The meteoroid is
+   placed at the Earth's centre (Ceplecha 1987, Eqs. 41 and 48, where the
+   node is the solar longitude). The state is converted to Keplerian
+   elements with the Sun's GM.
 
-The thesis code (``orbit_elem.m``) applied step 2 to the speed only and
-skipped step 4 (review finding R12).
+The thesis code (``orbit_elem.m``) applied step 2 to the speed only,
+skipped step 4 (review finding R12) and placed the meteoroid at the start
+point of the trajectory (R16). At Hamburg's inclination of 0.6 deg, that
+offset of ~6400 km moves the node by 0.09 deg.
 """
 
 from dataclasses import dataclass
@@ -154,6 +158,9 @@ def geocentric_radiant(observation: FallObservation) -> GeocentricRadiant:
 def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) -> KeplerianElements:
     """Heliocentric Keplerian elements of the meteoroid before the encounter.
 
+    Analytic reduction of Ceplecha (1987): geocentric velocity at infinity
+    plus Earth's heliocentric velocity, at the Earth's position.
+
     Args:
         observation (FallObservation): Observed trajectory, entry speed and epoch.
         ephemeris (EarthEphemeris): Earth ephemeris.
@@ -163,6 +170,5 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
     """
     radiant = geocentric_radiant(observation)
     earth_position_km, earth_velocity_km_s = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
-    position_km = equatorial_to_ecliptic(radiant.position_gcrs_m) / 1000.0 + earth_position_km
     velocity_km_s = equatorial_to_ecliptic(radiant.geocentric_velocity_m_s) / 1000.0 + earth_velocity_km_s
-    return state_to_elements(position_km, velocity_km_s, MU_SUN_KM3_S2)
+    return state_to_elements(earth_position_km, velocity_km_s, MU_SUN_KM3_S2)

@@ -34,7 +34,7 @@ Classification: Apollo, H4 chondrite. The cosmic-ray exposure age is about 12 Ma
 Two points about the trajectory inputs:
 
 - The slope of 66.14° is the **elevation** of the trajectory, so the radiant is about 24° from the zenith. The abstract of Brown et al. calls it a "zenith angle", but their conclusions and the endpoint geometry give elevation.
-- The Ω uncertainty of ±0.03° probably understates the real error. For low-inclination, slow meteoroids the analytic method can differ from a numerical integration by up to about 0.15° in Ω (Clark & Wiegert 2011; Jansen-Sturgeon et al. 2019).
+- The Ω uncertainty of ±0.03° probably understates the real error. For low-inclination, slow meteoroids the analytic method can differ from a numerical integration by up to about 0.15° in Ω (Clark & Wiegert 2011; Jansen-Sturgeon et al. 2019). Within the analytic method alone, placing the meteoroid at the trajectory start point instead of at the Earth moves Ω by 0.09° (review finding R16).
 
 ## Orbit Determination Method
 

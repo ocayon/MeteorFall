@@ -108,6 +108,10 @@ Symbolic `solve` runs inside every fragmentation event (for three linear equatio
 
 Earth's state is taken relative to the SSB (`observer = '0'`), but the elements use $\mu_\odot$. The Sun–SSB offset is about 0.005–0.01 AU and about 10 m/s. Use `observer = 'SUN'`.
 
+### R16. Heliocentric position of the meteoroid (low)
+
+The heliocentric position is the Earth's plus the geocentric position of the trajectory start point. Ceplecha (1987, Eqs. 41 and 48), which Brown et al. followed, places the meteoroid at the Earth itself, so that the node is the solar longitude. The velocity is the same in both. The node is ill-conditioned at low inclination: for Hamburg ($i$ = 0.6°) the start point lies 2500 km off the ecliptic plane, which moves $\Omega$ by 0.09°, three times the ±0.03° that Brown et al. quote. Neither position is exact (the meteoroid was nowhere near either while outside the Earth's sphere of influence); the numerical orbit of orbit v2 removes the choice. Use the Earth's position, as the method being compared with does.
+
 ### Model assumption to revisit
 
 Thesis Sec. 5 assumes that "the orbit of the meteoroid intersects the orbit of the Earth, meaning that the Earth's gravity does not have a significant effect". That reasoning does not hold: Earth's gravity is exactly what the $v_g$ and zenith-attraction corrections remove. For a slow (~11 km/s geocentric) meteoroid, the Earth–Moon perturbations during the ~1–2 days inside the Hill sphere are not negligible either. The standard modern approach is to integrate the state numerically backwards with Sun, planets and Moon (e.g. REBOUND/ASSIST) for a few days, to well outside the Hill sphere, and to read the osculating heliocentric elements there. Monte Carlo sampling of the trajectory uncertainty then gives element uncertainties to compare with Brown et al.
@@ -130,6 +134,7 @@ Each fix is one commit that starts with its finding number, in the order below. 
 | R15 | Earth's heliocentric state (Earth − Sun) instead of barycentric, with $\mu_\odot$ | $a$ 2.862 → 2.781 AU, $e$ 0.674 → 0.666, $\Omega$ 296.04 → 296.57°, $\omega$ 211.04 → 210.41°, $i$ unchanged. Brown et al.: 2.73, 0.661, 296.42°, 211.65°, 0.60° |
 | R13 | $v_g$ evaluated at the start point (83 km), where the entry speed was measured | $v_g$ +54 m/s; $a$ 2.781 → 2.812 AU, $e$ 0.666 → 0.669; angles change < 0.03° |
 | R12 | Ceplecha (1987) reduction: rotation correction applied to the velocity vector, zenith attraction (Δz = 3.97°) | Geocentric radiant (74.33°, 24.69°), $v_g$ = 11.105 km/s (Brown: 74.29°, 24.71°, 11.1 km/s). Orbit $a$ 2.812 → 2.726 AU, $e$ 0.669 → 0.660, $i$ 1.414 → 0.596°, $\Omega$ 296.569 → 296.506°, $\omega$ 210.429 → 211.589°: all within Brown et al.'s 1σ except $\Omega$ (0.085° off, ±0.03° quoted) |
+| R16 | Meteoroid placed at the Earth's position (Ceplecha 1987, Eq. 41), not at the trajectory start point | $\Omega$ 296.506 → 296.413°, $\omega$ 211.589 → 211.679°; $a$, $e$, $i$ change < 0.001. All five elements now within Brown et al.'s 1σ ($\Omega$ 0.008° off) |
 
 Not fixed as code changes:
 
@@ -166,8 +171,8 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 
 1. **Port** (done). One-to-one translation with `scipy.integrate.solve_ivp` (RK45, events), `pymsis` (NRLMSISE-00), `erfa`/`astropy` (ITRS → GCRS) and `jplephem` (DE430/DE440).
 2. **Reproduce** (done, tag `thesis-reproduction`). Same fragment tree as the MATLAB code for the same random draws; `results/no_sens` statistics and Table 6 matched. The bugs are not kept behind switches: the tag preserves the faithful port.
-3. **Fixes** (done). R1, R3–R7, R9, R12, R13 and R15, one commit each, with their effect in the Fix Log.
-4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall. This also settles the 0.085° in $\Omega$.
+3. **Fixes** (done). R1, R3–R7, R9, R12, R13, R15 and R16, one commit each, with their effect in the Fix Log.
+4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall. This also removes the choice of position behind R16, which moves $\Omega$ by 0.09°.
 5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
 6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.
 7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels up to 1 hPa) via `cdsapi`, so the wind no longer stops at 30 km. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight. Add a DEM for the ground height.

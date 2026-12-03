@@ -89,13 +89,24 @@ def test_geocentric_radiant_matches_brown_et_al_2019(observation):
 
 
 def test_orbit_matches_brown_et_al_2019(observation, ephemeris):
-    """Within the 1-sigma uncertainties of Brown et al. (2019), except Omega:
-    analytic reductions differ by up to ~0.15 deg in Omega at low inclination
-    (Clark & Wiegert 2011), more than their quoted +-0.03 deg."""
+    """Within the 1-sigma uncertainties of Brown et al. (2019), who used the same
+    analytic reduction (Ceplecha 1987)."""
     elements = mf.orbit_from_entry(observation, ephemeris).as_degrees()
     assert elements["a"] == pytest.approx(2.73, abs=0.05)
     assert elements["e"] == pytest.approx(0.661, abs=0.006)
     assert elements["i"] == pytest.approx(0.604, abs=0.11)
     assert elements["argp"] == pytest.approx(211.65, abs=0.3)
-    assert elements["raan"] == pytest.approx(296.421, abs=0.15)
+    assert elements["raan"] == pytest.approx(296.421, abs=0.03)
     assert elements["a"] * (1.0 - elements["e"]) == pytest.approx(0.926, abs=0.002)  # perihelion
+
+
+def test_node_is_at_the_earth(observation, ephemeris):
+    """Ceplecha (1987, Eq. 48): the meteoroid is placed at the Earth, so the line of
+    nodes passes through the Earth's heliocentric position (ecliptic longitude)."""
+    elements = mf.orbit_from_entry(observation, ephemeris)
+    earth, _ = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    earth_longitude = math.degrees(math.atan2(earth[1], earth[0])) % 360.0
+    node = math.degrees(elements.raan_rad) % 180.0
+    # Earth sits 5400 km below the J2000 ecliptic (ecliptic precession since 2000),
+    # which moves the node by ~0.2 deg at i = 0.6 deg
+    assert node == pytest.approx(earth_longitude % 180.0, abs=0.3)
