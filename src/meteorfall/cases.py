@@ -1,13 +1,14 @@
 """Fall observations and meteoroid properties, with the Hamburg (2018) case."""
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
+import math
 from pathlib import Path
 
 import numpy as np
 
-from .geodesy import lla_to_ecef
+from .geodesy import ecef_to_enu_vector, ecef_to_lla, enu_to_ecef_vector, geodetic_height, lla_to_ecef
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -71,6 +72,65 @@ class FallObservation:
         velocity = self.entry_speed_m_s * self.direction_ecef
         return np.concatenate([self.start_ecef, velocity, [mass_kg]])
 
+    @property
+    def radiant_slope_azimuth_deg(self) -> tuple[float, float]:
+        """Elevation and azimuth (from north, through east) of the radiant at the end point [deg]."""
+        east, north, up = ecef_to_enu_vector(-self.direction_ecef, self.end_lat_deg, self.end_lon_deg)
+        return math.degrees(math.asin(up)), math.degrees(math.atan2(east, north)) % 360.0
+
+    def with_offsets(self, slope_deg: float = 0.0, azimuth_deg: float = 0.0, speed_m_s: float = 0.0) -> "FallObservation":
+        """The same fall with the radiant turned and the entry speed changed.
+
+        The end point stays fixed (it is the best-determined point of the
+        trajectory); the start point moves along the new line to the same height.
+
+        Args:
+            slope_deg (float): Change of the radiant elevation [deg].
+            azimuth_deg (float): Change of the radiant azimuth [deg].
+            speed_m_s (float): Change of the entry speed [m/s].
+
+        Returns:
+            FallObservation: The perturbed observation.
+        """
+        slope, azimuth = self.radiant_slope_azimuth_deg
+        slope = math.radians(slope + slope_deg)
+        azimuth = math.radians(azimuth + azimuth_deg)
+        radiant = enu_to_ecef_vector(
+            math.cos(slope) * math.sin(azimuth),
+            math.cos(slope) * math.cos(azimuth),
+            math.sin(slope),
+            self.end_lat_deg,
+            self.end_lon_deg,
+        )
+        end = self.end_ecef
+        length = float(np.linalg.norm(self.start_ecef - end))
+        for _ in range(8):
+            height = geodetic_height(*(end + length * radiant))
+            length += (self.start_height_m - height) / math.sin(slope)
+        lat, lon, height = ecef_to_lla(*(end + length * radiant))
+        return replace(
+            self,
+            start_lat_deg=lat,
+            start_lon_deg=lon,
+            start_height_m=height,
+            entry_speed_m_s=self.entry_speed_m_s + speed_m_s,
+        )
+
+
+@dataclass(frozen=True)
+class TrajectoryUncertainty:
+    """One-sigma uncertainties of an observed trajectory (independent, Gaussian).
+
+    Attributes:
+        slope_deg (float): Radiant elevation [deg].
+        azimuth_deg (float): Radiant azimuth [deg].
+        speed_m_s (float): Entry speed [m/s].
+    """
+
+    slope_deg: float
+    azimuth_deg: float
+    speed_m_s: float
+
 
 @dataclass(frozen=True)
 class MeteoroidProperties:
@@ -126,6 +186,38 @@ def hamburg_2018() -> FallObservation:
         entry_speed_m_s=15.83e3,
         ground_height_m=260.0,
     )
+
+
+def hamburg_2018_uncertainty(fit_only: bool = False) -> TrajectoryUncertainty:
+    """Trajectory uncertainties of Brown et al. (2019), Table 2.
+
+    Args:
+        fit_only (bool): The lower bounds from the Monte Carlo of the
+            trajectory fit, instead of the best overall estimate.
+
+    Returns:
+        TrajectoryUncertainty: Slope, azimuth and speed uncertainties.
+    """
+    if fit_only:
+        return TrajectoryUncertainty(slope_deg=0.02, azimuth_deg=0.13, speed_m_s=10.0)
+    return TrajectoryUncertainty(slope_deg=0.29, azimuth_deg=1.2, speed_m_s=50.0)
+
+
+def hamburg_2018_reference_orbit() -> dict[str, tuple[float, float]]:
+    """Orbit of Brown et al. (2019), Table 3: value and 1-sigma of each quantity.
+
+    Keys: a [AU], e, i [deg], raan [deg], argp [deg], q [AU], Q [AU], T_J.
+    """
+    return {
+        "a": (2.73, 0.05),
+        "e": (0.661, 0.006),
+        "i": (0.604, 0.11),
+        "raan": (296.421, 0.03),
+        "argp": (211.65, 0.3),
+        "q": (0.926, 0.001),
+        "Q": (4.5, 0.1),
+        "T_J": (2.99, 0.003),
+    }
 
 
 def hamburg_2018_thesis_baseline() -> MeteoroidProperties:

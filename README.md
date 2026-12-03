@@ -10,7 +10,8 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](docs/reproduction.md))
 - [x] Bug fixes from the review, one commit each, with their effect on the results ([fix log](docs/review.md#fix-log)). The orbit now agrees with Brown et al. (2019) within 1σ in all five elements
 - [ ] Orbit determination by backward N-body integration with uncertainties
-- [ ] Source-region mapping (NEO group, Tisserand parameter, resonances, source-region probabilities)
+- [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([results](docs/source_region.md#orbit-monte-carlo-analytic-method))
+- [ ] Escape-route probabilities from a NEO population model
 
 ## Documentation
 

@@ -32,6 +32,8 @@ The fragment records keep only start and end states, so `reintegrate_fragments` 
 
 Colours follow one rule across the figures: model results are blue, observations and published values (recoveries, the observed trajectory, Brown et al.) are orange, and context (planets, resonances, boundaries) is grey. Fragment mass uses a single-hue blue ramp. Where the model and a reference coincide, the reference is drawn as a wide translucent band under the model line, or as a larger marker under the model marker.
 
+`orbit_uncertainty.png` is a close-up of the orbit Monte Carlo clones in (a, e) and (a, i), with T_J = 3 and the resonances on either side; `source_region.png` shows the same clones as a cloud.
+
 ## Animation
 
 `approach.gif` (about 300 frames at 20 frames per second, 600 × 600 pixels) is one continuous camera move. `approach_<stage>.png` holds one still per stage, and `approach.mp4` is written as well when ffmpeg is on the path.

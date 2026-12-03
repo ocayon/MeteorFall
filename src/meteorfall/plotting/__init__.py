@@ -8,7 +8,7 @@ full set for the Hamburg fall; ``docs/plotting.md`` describes it.
 
 from .approach import ApproachAnimator, ApproachScene, Stage, Storyboard, animate_approach, build_approach_scene
 from .solar_system import OrbitSolution, plot_heliocentric_orbit
-from .source_region import plot_source_region, tisserand_jupiter
+from .source_region import plot_orbit_samples, plot_source_region
 from .strewn import plot_strewn_field
 from .trajectory import FragmentPath, plot_atmospheric_trajectory, reintegrate_fragments
 
@@ -23,8 +23,8 @@ __all__ = [
     "build_approach_scene",
     "plot_atmospheric_trajectory",
     "plot_heliocentric_orbit",
+    "plot_orbit_samples",
     "plot_source_region",
     "plot_strewn_field",
     "reintegrate_fragments",
-    "tisserand_jupiter",
 ]

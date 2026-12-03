@@ -28,10 +28,11 @@ import math
 
 import numpy as np
 
-from .cases import FallObservation
-from .constants import GM_EARTH, MU_SUN_KM3_S2, OMEGA_EARTH
+from .cases import FallObservation, TrajectoryUncertainty
+from .constants import AU_KM, GM_EARTH, MU_SUN_KM3_S2, OMEGA_EARTH
 from .frames import EarthEphemeris, ecef_to_gcrs_matrix, equatorial_to_ecliptic
 from .kepler import KeplerianElements, state_to_elements
+from .source_region import SourceRegionSummary, tisserand_jupiter
 
 
 def geocentric_speed(speed_m_s: float, radius_m: float) -> float:
@@ -168,7 +169,119 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
     Returns:
         KeplerianElements: Heliocentric elements in the J2000 ecliptic frame.
     """
-    radiant = geocentric_radiant(observation)
-    earth_position_km, earth_velocity_km_s = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    earth_state = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    return _heliocentric_elements(geocentric_radiant(observation), *earth_state)
+
+
+def _heliocentric_elements(
+    radiant: GeocentricRadiant, earth_position_km: np.ndarray, earth_velocity_km_s: np.ndarray
+) -> KeplerianElements:
+    """Elements of the geocentric velocity added to the Earth's heliocentric state."""
     velocity_km_s = equatorial_to_ecliptic(radiant.geocentric_velocity_m_s) / 1000.0 + earth_velocity_km_s
     return state_to_elements(earth_position_km, velocity_km_s, MU_SUN_KM3_S2)
+
+
+@dataclass(frozen=True)
+class OrbitSamples:
+    """Heliocentric elements of Monte Carlo clones of an observed fall.
+
+    Attributes:
+        a_au (np.ndarray): Semi-major axis [AU].
+        eccentricity (np.ndarray): Eccentricity.
+        inclination_deg (np.ndarray): Inclination [deg].
+        raan_deg (np.ndarray): Longitude of the ascending node [deg].
+        argp_deg (np.ndarray): Argument of perihelion [deg].
+        offsets (np.ndarray): Offsets drawn for each clone, shape (n, 3):
+            radiant elevation [deg], radiant azimuth [deg], entry speed [m/s].
+    """
+
+    a_au: np.ndarray
+    eccentricity: np.ndarray
+    inclination_deg: np.ndarray
+    raan_deg: np.ndarray
+    argp_deg: np.ndarray
+    offsets: np.ndarray
+
+    @property
+    def perihelion_au(self) -> np.ndarray:
+        """Perihelion distance q [AU]."""
+        return self.a_au * (1.0 - self.eccentricity)
+
+    @property
+    def aphelion_au(self) -> np.ndarray:
+        """Aphelion distance Q [AU]."""
+        return self.a_au * (1.0 + self.eccentricity)
+
+    @property
+    def tisserand(self) -> np.ndarray:
+        """Tisserand parameter with respect to Jupiter."""
+        return tisserand_jupiter(self.a_au, self.eccentricity, np.radians(self.inclination_deg))
+
+    def columns(self) -> dict[str, np.ndarray]:
+        """All quantities by short name: a, e, i, raan, argp, q, Q, T_J."""
+        return {
+            "a": self.a_au,
+            "e": self.eccentricity,
+            "i": self.inclination_deg,
+            "raan": self.raan_deg,
+            "argp": self.argp_deg,
+            "q": self.perihelion_au,
+            "Q": self.aphelion_au,
+            "T_J": self.tisserand,
+        }
+
+    def statistics(self) -> dict[str, tuple[float, float]]:
+        """Median and standard deviation of each quantity in :meth:`columns`."""
+        return {name: (float(np.median(x)), float(np.std(x))) for name, x in self.columns().items()}
+
+    def source_region(self) -> SourceRegionSummary:
+        """NEO groups, belt zones and T_J of the clones."""
+        return SourceRegionSummary.from_elements(self.a_au, self.eccentricity, np.radians(self.inclination_deg))
+
+
+def orbit_monte_carlo(
+    observation: FallObservation,
+    uncertainty: TrajectoryUncertainty,
+    ephemeris: EarthEphemeris,
+    n_samples: int = 10000,
+    seed: int = 0,
+) -> OrbitSamples:
+    """Orbits of clones of the fall with the radiant and speed drawn from their uncertainty.
+
+    Each clone keeps the end point and the start height, turns the radiant by
+    Gaussian offsets in elevation and azimuth, and changes the entry speed
+    (:meth:`FallObservation.with_offsets`). Every clone is reduced with
+    :func:`orbit_from_entry`.
+
+    Args:
+        observation (FallObservation): Nominal observation.
+        uncertainty (TrajectoryUncertainty): One-sigma uncertainties.
+        ephemeris (EarthEphemeris): Earth ephemeris.
+        n_samples (int): Number of clones.
+        seed (int): Random seed.
+
+    Returns:
+        OrbitSamples: Elements of the clones.
+    """
+    sigma = np.array([uncertainty.slope_deg, uncertainty.azimuth_deg, uncertainty.speed_m_s])
+    offsets = np.random.default_rng(seed).standard_normal((n_samples, 3)) * sigma
+    earth_state = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
+    elements = np.empty((n_samples, 5))
+    for k, (slope, azimuth, speed) in enumerate(offsets):
+        clone = observation.with_offsets(slope, azimuth, speed)
+        orbit = _heliocentric_elements(geocentric_radiant(clone), *earth_state)
+        elements[k] = (
+            orbit.semi_major_axis_km / AU_KM,
+            orbit.eccentricity,
+            orbit.inclination_rad,
+            orbit.raan_rad,
+            orbit.argument_of_periapsis_rad,
+        )
+    return OrbitSamples(
+        a_au=elements[:, 0],
+        eccentricity=elements[:, 1],
+        inclination_deg=np.degrees(elements[:, 2]),
+        raan_deg=np.degrees(elements[:, 3]) % 360.0,
+        argp_deg=np.degrees(elements[:, 4]) % 360.0,
+        offsets=offsets,
+    )

@@ -112,6 +112,25 @@ Published Hamburg values for checking (Brown et al. 2019):
 
 Brown et al. conclude that Hamburg most likely came from the middle-to-outer belt, with no single dominant escape route. A link to (6) Hebe is possible but "problematic".
 
+## Orbit Monte Carlo (analytic method)
+
+`mf.orbit_monte_carlo` draws clones of the trajectory: the end point stays fixed, the radiant is turned by Gaussian offsets in elevation and azimuth, and the entry speed changes. Each clone is reduced with the Ceplecha (1987) method. With Brown et al.'s best-estimate errors (±0.29°, ±1.2°, ±0.05 km/s), 10000 clones (`scripts/hamburg_summary.py`, figure `orbit_uncertainty.png`) give:
+
+| | Clones, median ± sd | Brown et al. 2019 |
+|---|---|---|
+| $a$ [AU] | 2.725 ± 0.055 | 2.73 ± 0.05 |
+| $e$ | 0.660 ± 0.007 | 0.661 ± 0.006 |
+| $i$ [°] | 0.60 ± 0.13 | 0.604 ± 0.11 |
+| $\Omega$ [°] | 296.414 ± 0.060 | 296.421 ± 0.03 |
+| $\omega$ [°] | 211.69 ± 0.40 | 211.65 ± 0.3 |
+| $q$ / $Q$ [AU] | 0.926 ± 0.001 / 4.52 ± 0.11 | 0.926 ± 0.001 / 4.5 ± 0.1 |
+| $T_J$ | 2.997 ± 0.036 | 2.99 ± 0.003 |
+
+- The trajectory errors reproduce Brown et al.'s element errors, except $\Omega$ (twice as wide) and $T_J$ (ten times as wide). $T_J$ follows $a$ ($\partial T_J/\partial a pprox -0.5$), so ±0.05 AU in $a$ cannot give ±0.003 in $T_J$.
+- The speed moves $a$ and $e$ together; the azimuth drives $i$ and $\Omega$.
+- All clones are Apollos. 54% have $T_J < 3$, so the orbit cannot be called asteroidal or cometary from $T_J$ alone.
+- The present $a$ lies between the 3:1 (−0.22 AU) and 5:2 (+0.10 AU) resonances in 96% of the clones (mid belt). That is a label, not an origin: escape-route probabilities need the NEO model (next section). Brown et al. give 3:1 36%, JFC 35%, 5:2 16%, ν6 12%.
+
 ## Planned Output
 
 For each fall:

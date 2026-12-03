@@ -110,3 +110,35 @@ def test_node_is_at_the_earth(observation, ephemeris):
     # Earth sits 5400 km below the J2000 ecliptic (ecliptic precession since 2000),
     # which moves the node by ~0.2 deg at i = 0.6 deg
     assert node == pytest.approx(earth_longitude % 180.0, abs=0.3)
+
+
+def test_zero_offsets_keep_the_observation(observation):
+    clone = observation.with_offsets()
+    assert np.linalg.norm(clone.start_ecef - observation.start_ecef) < 1e-6
+    assert clone.entry_speed_m_s == observation.entry_speed_m_s
+
+
+def test_offsets_turn_the_radiant_about_the_end_point(observation):
+    clone = observation.with_offsets(slope_deg=0.3, azimuth_deg=-1.0, speed_m_s=50.0)
+    slope, azimuth = observation.radiant_slope_azimuth_deg
+    assert clone.radiant_slope_azimuth_deg == pytest.approx((slope + 0.3, azimuth - 1.0), abs=1e-9)
+    assert clone.start_height_m == pytest.approx(observation.start_height_m, abs=1e-3)
+    assert np.allclose(clone.end_ecef, observation.end_ecef)
+    assert clone.entry_speed_m_s == observation.entry_speed_m_s + 50.0
+
+
+def test_monte_carlo_without_uncertainty_gives_the_nominal_orbit(observation, ephemeris):
+    nominal = mf.orbit_from_entry(observation, ephemeris).as_degrees()
+    samples = mf.orbit_monte_carlo(observation, mf.TrajectoryUncertainty(0.0, 0.0, 0.0), ephemeris, n_samples=3)
+    assert samples.a_au == pytest.approx(nominal["a"], abs=1e-12)
+    assert samples.raan_deg == pytest.approx(nominal["raan"], abs=1e-9)
+
+
+def test_monte_carlo_reproduces_the_uncertainties_of_brown_et_al(observation, ephemeris):
+    """Brown et al.'s trajectory errors give their element errors, except T_J (see docs/source_region.md)."""
+    statistics = mf.orbit_monte_carlo(observation, mf.hamburg_2018_uncertainty(), ephemeris, n_samples=2000).statistics()
+    reference = mf.hamburg_2018_reference_orbit()
+    for name in ("a", "e", "i", "argp", "q", "Q"):
+        assert statistics[name][1] == pytest.approx(reference[name][1], rel=0.5), name
+        assert statistics[name][0] == pytest.approx(reference[name][0], abs=reference[name][1]), name
+    assert statistics["T_J"][1] > 5 * reference["T_J"][1]

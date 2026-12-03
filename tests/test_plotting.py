@@ -27,10 +27,10 @@ from meteorfall.plotting import (  # noqa: E402
     build_approach_scene,
     plot_atmospheric_trajectory,
     plot_heliocentric_orbit,
+    plot_orbit_samples,
     plot_source_region,
     plot_strewn_field,
     reintegrate_fragments,
-    tisserand_jupiter,
 )
 from meteorfall.plotting.approach import format_countdown, scale_bar  # noqa: E402
 from meteorfall.plotting.style import format_mass  # noqa: E402
@@ -168,11 +168,6 @@ def test_source_region_figure():
     render(plot_source_region([OrbitSolution("Model", BROWN_LIKE), OrbitSolution("Reference", BROWN_LIKE, 0.05)]))
 
 
-def test_tisserand_parameter_of_the_reference_orbit():
-    """Brown et al. (2019) give T_J = 2.99 for Hamburg."""
-    assert tisserand_jupiter(2.73, 0.661, math.radians(0.604)) == pytest.approx(2.99, abs=0.01)
-
-
 def test_scene_meets_the_luminous_trajectory(tiny_scene):
     """The translated two-body path reaches the first observed point at the epoch."""
     entry_frames = [k for k, t in enumerate(tiny_scene.fall_time_s) if tiny_scene.stages[k] is Stage.FALL and t >= 0]
@@ -203,3 +198,24 @@ def test_labels():
     assert scale_bar(0.3)[1] == "200 m"
     assert format_countdown(700 * 86400.0) == "T \N{MINUS SIGN} 700 days"
     assert format_countdown(1.25) == "T \N{MINUS SIGN} 1.2 s"
+
+
+def synthetic_clones(n=300):
+    rng = np.random.default_rng(1)
+    a = 2.73 + 0.05 * rng.standard_normal(n)
+    return mf.OrbitSamples(
+        a_au=a,
+        eccentricity=0.661 + 0.12 * (a - 2.73),
+        inclination_deg=0.6 + 0.1 * rng.standard_normal(n),
+        raan_deg=np.full(n, 296.4),
+        argp_deg=np.full(n, 211.7),
+        offsets=np.zeros((n, 3)),
+    )
+
+
+def test_source_region_figure_with_clones():
+    render(plot_source_region([OrbitSolution("Model", BROWN_LIKE)], samples=synthetic_clones()))
+
+
+def test_orbit_samples_figure():
+    render(plot_orbit_samples(synthetic_clones(), [OrbitSolution("Model", BROWN_LIKE), OrbitSolution("Reference", BROWN_LIKE, 0.05)]))

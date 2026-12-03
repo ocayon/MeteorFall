@@ -2,8 +2,11 @@
 
 Runs a Monte Carlo set of falls and prints fragment counts and the field
 statistics of fragments between 1 g and 110 g next to those of the
-recovered meteorites, the drift of a single unbroken body, and the orbit
-next to Brown et al. (2019). Used to record the effect of each change.
+recovered meteorites, and the drift of a single unbroken body. Then runs
+the orbit Monte Carlo (clones drawn from the trajectory uncertainty) and
+prints the elements next to Brown et al. (2019), with the NEO group, the
+belt zone and the Tisserand parameter. Used to record the effect of each
+change.
 
     python scripts/hamburg_summary.py --runs 33 --seed 2020
 """
@@ -16,13 +19,11 @@ import numpy as np
 
 import meteorfall as mf
 
-BROWN_2019_ORBIT = {"a": 2.73, "e": 0.661, "i": 0.604, "raan": 296.421, "argp": 211.65}
-
-
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=33, help="number of Monte Carlo falls")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed")
+    parser.add_argument("--clones", type=int, default=10000, help="number of orbit Monte Carlo clones")
     parser.add_argument("--skip-orbit", action="store_true", help="do not compute the orbit")
     return parser.parse_args()
 
@@ -67,12 +68,33 @@ def main() -> None:
     print_field_table({"model": summary.field, "recovered": mf.recovered_statistics(mf.hamburg_2018_recoveries(), frame)})
 
     if not args.skip_orbit:
-        elements = mf.orbit_from_entry(observation, mf.EarthEphemeris.default()).as_degrees()
-        print("\n| Orbit | a [AU] | e | i [deg] | raan [deg] | argp [deg] |")
-        print("|---|---|---|---|---|---|")
-        print("| model | " + " | ".join(f"{elements[k]:.4f}" for k in BROWN_2019_ORBIT) + " |")
-        print("| Brown et al. 2019 | " + " | ".join(f"{v}" for v in BROWN_2019_ORBIT.values()) + " |")
+        print_orbit_table(observation, args.clones, args.seed)
 
+
+def print_orbit_table(observation: mf.FallObservation, n_clones: int, seed: int) -> None:
+    ephemeris = mf.EarthEphemeris.default()
+    elements = mf.orbit_from_entry(observation, ephemeris).as_degrees()
+    nominal = {**elements, "q": elements["a"] * (1.0 - elements["e"]), "Q": elements["a"] * (1.0 + elements["e"])}
+    nominal["T_J"] = mf.tisserand_jupiter(elements["a"], elements["e"], np.radians(elements["i"]))
+    reference = mf.hamburg_2018_reference_orbit()
+    clones = {
+        label: mf.orbit_monte_carlo(observation, mf.hamburg_2018_uncertainty(fit_only), ephemeris, n_clones, seed)
+        for label, fit_only in (("best estimate", False), ("fit only", True))
+    }
+    statistics = {label: samples.statistics() for label, samples in clones.items()}
+    print(f"\nOrbit: nominal, and median ± sd of {n_clones} clones for Brown et al.'s two sets of trajectory errors")
+    print("| | nominal | clones, best-estimate errors | clones, fit-only errors | Brown et al. 2019 |")
+    print("|---|---|---|---|---|")
+    for name, (value, sigma) in reference.items():
+        cells = [f"{statistics[label][name][0]:.4f} ± {statistics[label][name][1]:.4f}" for label in clones]
+        print(f"| {name} | {nominal[name]:.4f} | {' | '.join(cells)} | {value} ± {sigma} |")
+    for label, samples in clones.items():
+        region = samples.source_region()
+        print(f"\n{label}: NEO groups {region.group_fractions}; belt zone of the present a "
+              f"{ {k: round(v, 3) for k, v in region.zone_fractions.items()} }; T_J < 3 in "
+              f"{100.0 * region.fraction_comet_like:.0f}% of the clones")
+    distances = clones["best estimate"].source_region().resonance_distance_au
+    print("a minus resonance [AU]: " + ", ".join(f"{name} {d:+.3f}" for name, d in distances.items()))
 
 if __name__ == "__main__":
     main()

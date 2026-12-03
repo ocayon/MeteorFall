@@ -5,16 +5,20 @@ from .cases import (
     FallObservation,
     MeteoroidProperties,
     RecoveredMeteorite,
+    TrajectoryUncertainty,
     hamburg_2018,
     hamburg_2018_data_dir,
     hamburg_2018_recoveries,
+    hamburg_2018_reference_orbit,
     hamburg_2018_thesis_baseline,
+    hamburg_2018_uncertainty,
 )
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .frames import EarthEphemeris
 from .kepler import KeplerianElements, state_to_elements
-from .orbit import GeocentricRadiant, geocentric_radiant, orbit_from_entry
+from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_from_entry, orbit_monte_carlo
 from .randomness import NumpyRandomSource, SequenceRandomSource
+from .source_region import SourceRegionSummary, belt_zone, neo_group, tisserand_jupiter
 from .simulation import FallResult, FragmentRecord, MassBudget, Outcome, run_monte_carlo, simulate_fall
 from .strewn_field import FieldStatistics, MassRange, MonteCarloSummary, TrackFrame, recovered_statistics
 from .wind import GfsWindSubset, WindProfile, profile_from_gfs

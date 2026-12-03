@@ -7,6 +7,7 @@ Runs a Monte Carlo set of falls, computes the orbit, and writes into
     atmospheric_trajectory.png  fragment tree of one run, height against distance and time
     heliocentric_orbit.png      orbit among the planets, top and side view
     source_region.png           (a, e) and (a, i) with resonances and NEO boundaries
+    orbit_uncertainty.png       close-up of the orbit clones drawn from the trajectory errors
     approach.gif                animation from the Solar System down to the strewn field
     approach.mp4                the same, if ffmpeg is installed
     approach_<stage>.png        one still per animation stage
@@ -34,6 +35,7 @@ from meteorfall.plotting import (
     build_approach_scene,
     plot_atmospheric_trajectory,
     plot_heliocentric_orbit,
+    plot_orbit_samples,
     plot_source_region,
     plot_strewn_field,
     reintegrate_fragments,
@@ -42,21 +44,23 @@ from meteorfall.plotting import (
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / "figures"
 SOURCE = "Brown et al. (2019)"
 
-# Brown et al. (2019), Table 3. The true anomaly is not published; the figures use only the orbit shape.
-BROWN_2019_ORBIT = OrbitSolution(
-    label=SOURCE,
-    elements=mf.KeplerianElements(
-        semi_major_axis_km=2.73 * AU_KM,
-        eccentricity=0.661,
-        inclination_rad=math.radians(0.604),
-        raan_rad=math.radians(296.421),
-        argument_of_periapsis_rad=math.radians(211.65),
-        true_anomaly_rad=math.nan,
-    ),
-    sigma_a_au=0.05,
-    sigma_e=0.006,
-    sigma_i_deg=0.11,
-)
+def reference_orbit() -> OrbitSolution:
+    """Brown et al. (2019), Table 3. The true anomaly is not published; the figures use only the orbit shape."""
+    reference = mf.hamburg_2018_reference_orbit()
+    return OrbitSolution(
+        label=SOURCE,
+        elements=mf.KeplerianElements(
+            semi_major_axis_km=reference["a"][0] * AU_KM,
+            eccentricity=reference["e"][0],
+            inclination_rad=math.radians(reference["i"][0]),
+            raan_rad=math.radians(reference["raan"][0]),
+            argument_of_periapsis_rad=math.radians(reference["argp"][0]),
+            true_anomaly_rad=math.nan,
+        ),
+        sigma_a_au=reference["a"][1],
+        sigma_e=reference["e"][1],
+        sigma_i_deg=reference["i"][1],
+    )
 
 QUICK_STORYBOARD = Storyboard(
     heliocentric_frames=8, zoom_frames=6, geocentric_frames=6, descent_frames=6, fall_frames=8, field_frames=6,
@@ -121,8 +125,11 @@ def main() -> None:
     model_min_mass = dynamics.settings.min_fragment_mass_kg
 
     ephemeris = PlanetEphemeris.default()
-    model_orbit = OrbitSolution("Model", mf.orbit_from_entry(observation, mf.EarthEphemeris.default()))
-    orbits = [model_orbit, BROWN_2019_ORBIT]
+    earth_ephemeris = mf.EarthEphemeris.default()
+    model_orbit = OrbitSolution("Model", mf.orbit_from_entry(observation, earth_ephemeris))
+    orbits = [model_orbit, reference_orbit()]
+    clones = mf.orbit_monte_carlo(observation, mf.hamburg_2018_uncertainty(), earth_ephemeris,
+                                  n_samples=2000 if args.quick else 10000, seed=args.seed)  # fmt: skip
     epoch = observation.epoch_utc
     tracks = {name: ephemeris.orbit_track(name, epoch) for name in PLANETS}
     positions = {name: ephemeris.heliocentric_ecliptic(name, [epoch])[0] for name in PLANETS}
@@ -133,7 +140,8 @@ def main() -> None:
         save(plot_atmospheric_trajectory(fragment_paths, observation, frame, f"Observed, {SOURCE}"),
              "atmospheric_trajectory.png"),  # fmt: skip
         save(plot_heliocentric_orbit(orbits, tracks, positions, epoch), "heliocentric_orbit.png"),
-        save(plot_source_region(orbits), "source_region.png"),
+        save(plot_source_region(orbits, samples=clones), "source_region.png"),
+        save(plot_orbit_samples(clones, orbits), "orbit_uncertainty.png"),
     ]
 
     if not args.no_animation:

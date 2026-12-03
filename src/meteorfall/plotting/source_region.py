@@ -13,39 +13,30 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import numpy as np
 
+from ..orbit import OrbitSamples
+from ..source_region import (
+    AMOR_PERIHELION_LIMIT_AU,
+    EARTH_APHELION_AU,
+    EARTH_PERIHELION_AU,
+    JUPITER_RESONANCES_AU,
+    NU6_LOW_INCLINATION_AU,
+    tisserand_eccentricity,
+    tisserand_jupiter,
+)
 from .solar_system import MAIN_BELT_AU, OrbitSolution
 from .style import LIGHT, Theme, add_header, header_height_ratios, new_figure, theme_context
 
-JUPITER_A_AU = 5.2026
-"""Semi-major axis of Jupiter [AU], for the Tisserand parameter."""
-
-JUPITER_RESONANCES_AU = {"4:1": 2.065, "3:1": 2.501, "5:2": 2.824, "7:3": 2.957, "2:1": 3.277}
-"""Jupiter mean-motion resonances, a = a_J (p/q)^(2/3) [AU]."""
-
-NU6_AU = 2.1
-"""Approximate location of the nu6 secular resonance at low inclination [AU]."""
-
-APOLLO_AMOR_Q_AU = 1.017
-AMOR_OUTER_Q_AU = 1.3
-ATEN_ATIRA_Q_AU = 0.983
-
 SEMI_MAJOR_AXIS_RANGE_AU = (0.5, 4.5)
 
+CLONE_STYLE = {"s": 2.0, "alpha": 0.12, "linewidths": 0.0, "rasterized": True, "zorder": 4}
+"""Monte Carlo clones: small translucent dots in the model colour."""
 
-def tisserand_jupiter(a_au: np.ndarray, eccentricity: np.ndarray, inclination_rad: np.ndarray) -> np.ndarray:
-    """Tisserand parameter with respect to Jupiter, T_J = a_J/a + 2 cos i sqrt(a/a_J (1 - e^2))."""
-    return JUPITER_A_AU / a_au + 2.0 * np.cos(inclination_rad) * np.sqrt(a_au / JUPITER_A_AU * (1.0 - eccentricity**2))
-
-
-def tisserand_eccentricity(a_au: np.ndarray, tisserand: float = 3.0) -> np.ndarray:
-    """Eccentricity at which T_J equals ``tisserand`` for i = 0 (NaN where there is none)."""
-    root = (tisserand - JUPITER_A_AU / a_au) / 2.0
-    one_minus_e2 = root**2 * JUPITER_A_AU / a_au
-    valid = (root >= 0.0) & (one_minus_e2 <= 1.0)
-    return np.where(valid, np.sqrt(np.clip(1.0 - one_minus_e2, 0.0, 1.0)), np.nan)
+CLONE_LABEL = "Model clones"
 
 
-def plot_source_region(orbits: Sequence[OrbitSolution], theme: Theme = LIGHT) -> Figure:
+def plot_source_region(
+    orbits: Sequence[OrbitSolution], theme: Theme = LIGHT, samples: OrbitSamples | None = None
+) -> Figure:
     """(a, e) and (a, i) diagrams with resonances, NEO boundaries and T_J = 3.
 
     Args:
@@ -53,6 +44,8 @@ def plot_source_region(orbits: Sequence[OrbitSolution], theme: Theme = LIGHT) ->
             model (small circle, slot 1 colour), the second a reference (larger
             diamond under it, slot 2), with error bars from its uncertainties.
         theme (Theme): Colours.
+        samples (OrbitSamples | None): Monte Carlo clones of the model orbit,
+            drawn as a cloud in the model colour.
 
     Returns:
         Figure: The figure.
@@ -84,6 +77,8 @@ def plot_source_region(orbits: Sequence[OrbitSolution], theme: Theme = LIGHT) ->
             _draw_resonances(axes, top, theme)
             axes.set_ylim(0.0, top)
         _draw_neo_boundaries(eccentricity_axes, theme)
+        if samples is not None:
+            _draw_clones(eccentricity_axes, inclination_axes, samples, theme)
 
         for orbit, marker in zip(orbits, markers):
             tisserand = float(tisserand_jupiter(orbit.a_au, orbit.elements.eccentricity, orbit.elements.inclination_rad))
@@ -103,9 +98,106 @@ def plot_source_region(orbits: Sequence[OrbitSolution], theme: Theme = LIGHT) ->
         inclination_axes.set_xlabel("Semi-major axis a [AU]")
         inclination_axes.set_ylabel("Inclination i [\N{DEGREE SIGN}]")
         inclination_axes.set_title("Inclination")
-        handles, labels = inclination_axes.get_legend_handles_labels()
-        figure.legend(handles, labels, loc="outside lower center", ncols=len(orbits))
+        _add_legend(figure, inclination_axes)
     return figure
+
+
+def plot_orbit_samples(samples: OrbitSamples, orbits: Sequence[OrbitSolution], theme: Theme = LIGHT) -> Figure:
+    """Close-up of the Monte Carlo clones in (a, e) and (a, i), with T_J = 3 and the resonances on either side.
+
+    Args:
+        samples (OrbitSamples): Monte Carlo clones of the model orbit.
+        orbits (Sequence[OrbitSolution]): Model and, optionally, a reference
+            orbit with its uncertainties (as in :func:`plot_source_region`).
+        theme (Theme): Colours.
+
+    Returns:
+        Figure: The figure.
+    """
+    region = samples.source_region()
+    median_a = float(np.median(samples.a_au))
+    bracketing = [
+        max((a for a in JUPITER_RESONANCES_AU.values() if a < median_a), default=median_a),
+        min((a for a in JUPITER_RESONANCES_AU.values() if a > median_a), default=median_a),
+    ]
+    a_range = _padded_range(samples.a_au, [orbit.a_au for orbit in orbits] + bracketing, pad=0.08)
+    e_range = _padded_range(samples.eccentricity, [orbit.elements.eccentricity for orbit in orbits])
+    i_range = _padded_range(samples.inclination_deg, [orbit.inclination_deg for orbit in orbits])
+    width, height = 7.5, 4.6
+    with theme_context(theme):
+        figure = new_figure(width, height)
+        grid = figure.add_gridspec(2, 2, height_ratios=header_height_ratios(height, 0.55, [1.0]))
+        add_header(
+            figure,
+            grid[0, :],
+            "Orbit uncertainty from the trajectory errors",
+            f"{region.n_orbits} clones of the observed trajectory; "
+            f"T\N{LATIN SUBSCRIPT SMALL LETTER J} = {region.tisserand_median:.3f} \N{PLUS-MINUS SIGN} "
+            f"{region.tisserand_std:.3f}, {100.0 * region.fraction_comet_like:.0f}% of the clones below 3 "
+            "(Jupiter-family-comet side).",
+            theme,
+        )
+        eccentricity_axes = figure.add_subplot(grid[1, 0])
+        inclination_axes = figure.add_subplot(grid[1, 1], sharex=eccentricity_axes)
+        for axes in (eccentricity_axes, inclination_axes):
+            for name, a_au in JUPITER_RESONANCES_AU.items():
+                if a_range[0] < a_au < a_range[1]:
+                    axes.axvline(a_au, color=theme.ink_secondary, linewidth=0.75, zorder=1)
+                    axes.annotate(f"{name} resonance", (a_au, 1.0), xycoords=("data", "axes fraction"),
+                                  xytext=(-3.0, -3.0), textcoords="offset points", rotation=90.0, ha="right",
+                                  va="top", color=theme.ink_secondary, fontsize=7.5)  # fmt: skip
+        a_line = np.linspace(*a_range, 200)
+        eccentricity_axes.plot(a_line, tisserand_eccentricity(a_line), color=theme.ink, linestyle="--", linewidth=1.0,
+                               zorder=2, label="T\N{LATIN SUBSCRIPT SMALL LETTER J} = 3 (i = 0)")  # fmt: skip
+        _draw_clones(eccentricity_axes, inclination_axes, samples, theme)
+        markers = [
+            {"marker": "o", "s": 40.0, "color": theme.model, "zorder": 7},
+            {"marker": "D", "s": 90.0, "color": theme.observed, "zorder": 6},
+        ]
+        for orbit, marker in zip(orbits, markers):
+            for axes, value, sigma in (
+                (eccentricity_axes, orbit.elements.eccentricity, orbit.sigma_e),
+                (inclination_axes, orbit.inclination_deg, orbit.sigma_i_deg),
+            ):
+                axes.errorbar(orbit.a_au, value, xerr=orbit.sigma_a_au or None, yerr=sigma or None,
+                              color=marker["color"], elinewidth=1.0, capsize=0.0, linestyle="", zorder=5)  # fmt: skip
+                axes.scatter(orbit.a_au, value, edgecolors=theme.surface, linewidths=1.5, label=orbit.label, **marker)
+        eccentricity_axes.set_xlim(*a_range)
+        eccentricity_axes.set_ylim(*e_range)
+        inclination_axes.set_ylim(*i_range)
+        eccentricity_axes.set_xlabel("Semi-major axis a [AU]")
+        eccentricity_axes.set_ylabel("Eccentricity e")
+        eccentricity_axes.set_title("Eccentricity")
+        inclination_axes.set_xlabel("Semi-major axis a [AU]")
+        inclination_axes.set_ylabel("Inclination i [\N{DEGREE SIGN}]")
+        inclination_axes.set_title("Inclination")
+        _add_legend(figure, eccentricity_axes)
+    return figure
+
+
+def _draw_clones(eccentricity_axes: Axes, inclination_axes: Axes, samples: OrbitSamples, theme: Theme) -> None:
+    """Monte Carlo clones as a cloud in both panels."""
+    label = f"{CLONE_LABEL} (n = {samples.a_au.size})"
+    eccentricity_axes.scatter(samples.a_au, samples.eccentricity, color=theme.model, label=label, **CLONE_STYLE)
+    inclination_axes.scatter(samples.a_au, samples.inclination_deg, color=theme.model, label=label, **CLONE_STYLE)
+
+
+def _add_legend(figure: Figure, axes: Axes) -> None:
+    """Legend below the panels from the entries of ``axes``; the clone marker drawn opaque and larger."""
+    handles, labels = axes.get_legend_handles_labels()
+    legend = figure.legend(handles, labels, loc="outside lower center", ncols=len(labels))
+    for handle, label in zip(legend.legend_handles, labels):
+        if label.startswith(CLONE_LABEL):
+            handle.set_alpha(0.7)
+            handle.set_sizes([16.0])
+
+
+def _padded_range(values: np.ndarray, extra: Sequence[float], pad: float = 0.15) -> tuple[float, float]:
+    """Range of the 0.5-99.5 percentiles of ``values`` and the ``extra`` points, padded on both sides."""
+    low = min(float(np.percentile(values, 0.5)), *extra)
+    high = max(float(np.percentile(values, 99.5)), *extra)
+    margin = pad * (high - low)
+    return low - margin, high + margin
 
 
 def _draw_resonances(axes: Axes, top: float, theme: Theme) -> None:
@@ -117,7 +209,7 @@ def _draw_resonances(axes: Axes, top: float, theme: Theme) -> None:
         axes.axvline(a_au, color=theme.ink_secondary, linewidth=0.75, zorder=1)
         axes.text(a_au, top, name, rotation=90.0, ha="right", va="top", color=theme.ink_secondary, fontsize=7.5,
                   zorder=1)  # fmt: skip
-    axes.text(NU6_AU, 0.5 * top, "\N{GREEK SMALL LETTER NU}6 (low i)", rotation=90.0, ha="left", va="center",
+    axes.text(NU6_LOW_INCLINATION_AU, 0.5 * top, "\N{GREEK SMALL LETTER NU}6 (low i)", rotation=90.0, ha="left", va="center",
               color=theme.ink_secondary, fontsize=7.5, zorder=1)  # fmt: skip
 
 
@@ -127,9 +219,9 @@ def _draw_neo_boundaries(axes: Axes, theme: Theme) -> None:
     above_one = a[a > 1.0]
     below_one = a[a < 1.0]
     curves = [
-        (above_one, 1.0 - APOLLO_AMOR_Q_AU / above_one, theme.ink, "-", f"q = {APOLLO_AMOR_Q_AU} AU", 3.55),
-        (above_one, 1.0 - AMOR_OUTER_Q_AU / above_one, theme.ink_secondary, "-", f"q = {AMOR_OUTER_Q_AU} AU", 3.55),
-        (below_one, ATEN_ATIRA_Q_AU / below_one - 1.0, theme.ink, "-", f"Q = {ATEN_ATIRA_Q_AU} AU", 0.72),
+        (above_one, 1.0 - EARTH_APHELION_AU / above_one, theme.ink, "-", f"q = {EARTH_APHELION_AU} AU", 3.55),
+        (above_one, 1.0 - AMOR_PERIHELION_LIMIT_AU / above_one, theme.ink_secondary, "-", f"q = {AMOR_PERIHELION_LIMIT_AU} AU", 3.55),
+        (below_one, EARTH_PERIHELION_AU / below_one - 1.0, theme.ink, "-", f"Q = {EARTH_PERIHELION_AU} AU", 0.72),
         (a, tisserand_eccentricity(a), theme.ink, "--", "Tⱼ = 3 (i = 0)", 3.9),
     ]
     for x, e, colour, style, label, label_a in curves:
