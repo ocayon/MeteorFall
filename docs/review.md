@@ -128,6 +128,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R6 | NRLMSISE-00 driven by the observed indices (F10.7 = 71.1, F10.7A = 71.5, Ap ≈ 1) instead of 150/150/4 | Density −0.33 % below 60 km, +0.9 % at 80 km. Unbroken-body impact +11 m along-track; field unchanged within noise |
 | R7 | Sidereal rotation rate and IERS GM⊕ | Impact points move by < 2 m; orbit $a$ −0.002 AU, angles < 0.002°. The ground stays at 260 m: a DEM and the geoid (≈ −35 m in Michigan) are left for the terrain and wind update |
 | R15 | Earth's heliocentric state (Earth − Sun) instead of barycentric, with $\mu_\odot$ | $a$ 2.862 → 2.781 AU, $e$ 0.674 → 0.666, $\Omega$ 296.04 → 296.57°, $\omega$ 211.04 → 210.41°, $i$ unchanged. Brown et al.: 2.73, 0.661, 296.42°, 211.65°, 0.60° |
+| R13 | $v_g$ evaluated at the start point (83 km), where the entry speed was measured | $v_g$ +54 m/s; $a$ 2.781 → 2.812 AU, $e$ 0.666 → 0.669; angles change < 0.03° |
 
 ## Thesis Text Errata
 

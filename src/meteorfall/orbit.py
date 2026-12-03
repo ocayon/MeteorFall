@@ -2,7 +2,7 @@
 
 :func:`orbit_from_entry` follows ``orbit_elem.m`` (thesis Table 6,
 "initial recording"): the speed is corrected for Earth's rotation and
-gravity, the direction is the observed chord, and Earth's barycentric state
+gravity, the direction is the observed chord, and Earth's heliocentric state
 is added before converting to Keplerian elements with the Sun's GM.
 """
 
@@ -16,6 +16,19 @@ from .frames import EarthEphemeris, ecef_to_gcrs_matrix, equatorial_to_ecliptic
 from .kepler import KeplerianElements, state_to_elements
 
 
+def geocentric_speed(speed_m_s: float, radius_m: float) -> float:
+    """Speed outside Earth's gravity well, v_g = sqrt(v^2 - 2 GM / r) [m/s].
+
+    Args:
+        speed_m_s (float): Inertial (rotation-corrected) speed at ``radius_m`` [m/s].
+        radius_m (float): Geocentric distance where the speed was measured [m].
+
+    Returns:
+        float: Geocentric speed [m/s].
+    """
+    return math.sqrt(speed_m_s * speed_m_s - 2.0 * GM_EARTH / radius_m)
+
+
 def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) -> KeplerianElements:
     """Heliocentric elements from the observed entry (thesis ``orbit_elem.m``).
 
@@ -23,7 +36,8 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
         1. Velocity along the observed chord, magnitude ``entry_speed``, ECEF.
         2. Earth-rotation correction of the velocity at the start point; only
            its magnitude is kept.
-        3. Geocentric speed v_g = sqrt(v^2 - 2 GM / |r_end|).
+        3. Geocentric speed v_g = sqrt(v^2 - 2 GM / |r_start|), at the point
+           where the entry speed was measured.
         4. Direction: chord between the two points in GCRS, rotated to the
            ecliptic; position: start point in the ecliptic.
         5. Add Earth's heliocentric state and convert with the Sun's GM.
@@ -43,7 +57,7 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
     rotation_speed = OMEGA_EARTH * np.linalg.norm(r_start) * math.cos(lat)
     velocity = velocity + rotation_speed * np.array([-math.sin(lon), math.cos(lon), 0.0])
     speed = float(np.linalg.norm(velocity))
-    geocentric_speed = math.sqrt(speed * speed - 2.0 * GM_EARTH / np.linalg.norm(r_end))
+    speed_outside = geocentric_speed(speed, float(np.linalg.norm(r_start)))
 
     to_inertial = ecef_to_gcrs_matrix(observation.epoch_utc)
     start_ecliptic = equatorial_to_ecliptic(to_inertial @ r_start)
@@ -52,5 +66,5 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
 
     earth_position_km, earth_velocity_km_s = ephemeris.state_heliocentric_ecliptic(observation.epoch_utc)
     position_km = start_ecliptic / 1000.0 + earth_position_km
-    velocity_km_s = geocentric_speed * chord / np.linalg.norm(chord) / 1000.0 + earth_velocity_km_s
+    velocity_km_s = speed_outside * chord / np.linalg.norm(chord) / 1000.0 + earth_velocity_km_s
     return state_to_elements(position_km, velocity_km_s, MU_SUN_KM3_S2)
