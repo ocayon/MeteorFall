@@ -2,7 +2,7 @@
 
 Every plotting function takes its data as arguments and returns a
 matplotlib ``Figure`` (or ``FuncAnimation``); the only computation here is
-the geometry needed for drawing. ``scripts/make_figures.py`` builds the
+the geometry needed for drawing. ``scripts/analyse.py`` builds the
 full set for any fall in ``data/``; ``docs/plotting.md`` describes it.
 """
 

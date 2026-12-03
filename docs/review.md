@@ -196,7 +196,7 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 
 Where the meteorites were found, the calibrated model with GFS wind lands stones about 8 times heavier than the finds (300–400 g at the end-point projection, where 20–60 g were found): its mass sorting is shifted up-track. Without wind the masses agree (−0.03 decades), but nothing spreads the stones across the track. The wind direction and spread are needed; its along-track drift is too strong.
 
-**Monte Carlo with the uncertain inputs sampled.** `mf.FallUncertainty` draws, for each run, the trajectory within Brown et al.'s errors, one wind scenario (GFS interpolated to 01:08, 01:30, 02:00, 02:30 or 03:00 UT, since when the wind changed is not known), a factor of 0.95–1.05 on the event pressures and, for each fragment, a factor of 0.67–1.33 on $K$ for its shape (0.67 is a sphere; the upper end is an assumption). `scripts/hamburg_monte_carlo.py` (now `scripts/run_case.py hamburg_2018`), 1000 runs in 47 s; 2 runs were discarded because the main body never reached the pressure-triggered terminal flare (superseded by the height-anchored flares below).
+**Monte Carlo with the uncertain inputs sampled.** `mf.FallUncertainty` draws, for each run, the trajectory within Brown et al.'s errors, one wind scenario (GFS interpolated to 01:08, 01:30, 02:00, 02:30 or 03:00 UT, since when the wind changed is not known), a factor of 0.95–1.05 on the event pressures and, for each fragment, a factor of 0.67–1.33 on $K$ for its shape (0.67 is a sphere; the upper end is an assumption). `scripts/hamburg_monte_carlo.py` (now `scripts/analyse.py hamburg_2018`), 1000 runs in 47 s; 2 runs were discarded because the main body never reached the pressure-triggered terminal flare (superseded by the height-anchored flares below).
 
 - Field of 1–110 g stones: median along −4.11 km (finds −0.53), cross spread 0.48 km (0.44).
 - At the finds: 82 % are covered by at least one run, 15 % of runs put a stone within 250 m, and the stones there are 7 times heavier than the finds (median log₁₀ ratio −0.83). Later wind times do worse (03 UT: −1.19).
@@ -216,7 +216,7 @@ The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Ga
 
 **Flares anchored at their observed heights (current state).** The fragments of the pressure-triggered case stopped glowing (slowed below 3 km/s) at a median of 22.9 km, while the luminous trajectory was observed down to 19.73 km: flare 2 fired at ~24 km instead of 22.6 km, so the stones began their dark flight too high. `FragmentationEvent.height_m` now triggers an event when the main body descends through its observed height, and `mf.hamburg_2018_calibrated()` places the three events at 48, 26.5 and 22.6 km. Without any fitting, the model's dynamic pressures there are 0.30, 5.6 and 7.2 MPa, as Brown et al. report (~0.3, > 5, > 7 MPa), and its fragments glow down to a median of 20.1 km (lowest 19.2 km; `meteorfall.diagnostics.luminous_end`). No run needs discarding any more.
 
-The Monte Carlo (`scripts/run_case.py hamburg_2018`, 1000 runs in 37 s, ERA5 at the fall time and every half hour to 03 UT, event heights ±300 m, fragment shapes $K$ × 0.67–1.33):
+The Monte Carlo (`scripts/analyse.py hamburg_2018`, 1000 runs in 37 s, ERA5 at the fall time and every half hour to 03 UT, event heights ±300 m, fragment shapes $K$ × 0.67–1.33):
 
 | | Model | Finds |
 |---|---|---|

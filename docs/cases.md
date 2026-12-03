@@ -19,9 +19,25 @@ case.results_dir                      # results/hamburg_2018/
 ```
 
 ```bash
-python scripts/run_case.py hamburg_2018 --runs 1000    # Monte Carlo and comparison with the finds
-python scripts/make_figures.py hamburg_2018            # figures and the animation
+python scripts/analyse.py hamburg_2018    # downloads missing winds and terrain, runs, writes results/hamburg_2018/
 ```
+
+## Inputs: the Minimum and What Can Be Added
+
+| | Input | What it gives |
+|---|---|---|
+| **Required** | `title`; `observation`: `epoch_utc`, `start` and `end` of the luminous trajectory, `entry_speed_m_s` | The orbit and the source-region labels |
+| Optional | `trajectory_uncertainty` | Orbit clones (uncertainty of the orbit and of T_J), and trajectory errors drawn in the Monte Carlo |
+| Optional | `meteoroid` (mass, drag, ablation, density, strength, fragmentation `events`) | The full flight, the luminous end, the strewn field |
+| Optional | `dark_flight_release` (where the stones left the luminous flight, with errors and a stone mass range) | The strewn field from the dark flight alone, when no fragmentation model is published |
+| Optional | `recoveries` | Comparison of the strewn field with each find |
+| Optional | `reference_orbit` | Comparison of the orbit with the published one |
+| Optional | `material` (class, exposure age, density, notes) | The material section of the report |
+| Optional | `monte_carlo` (`event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor`) | Inputs drawn for each run |
+| Optional | `wind.times_utc`, `wind.sounding` | Wind scenarios (default: the fall time only); a radiosonde-format profile |
+| Fetched if missing | ERA5 pressure levels and near-surface fields for the wind times; the terrain over the end point and 25 km of ground track before it, with the geoid height | The wind (default source) and the ground |
+
+`mf.check_inputs(case)` (in `meteorfall.case`) stops on a missing required input and lists the optional ones that are absent; the report repeats that list.
 
 ## The Folder
 
@@ -60,7 +76,9 @@ Every block has a `source` entry, and notes where a value needs explaining.
 2. Write the finds to `recovered_meteorites.csv` (dates, coordinates and masses only).
 3. Fetch the winds: `python scripts/fetch_era5.py --time <ISO time> --lat <deg> --lon <deg> --output data/<fall>/era5_wind_subset_<date>.npz`. Save the matching near-surface fields with `mf.fetch_arco_era5_surface(...).save(...)`. Fetch one pair of files per pair of hours spanned by the wind times.
 4. Fetch the terrain over the strewn field: `mf.fetch_terrain((lat_s, lat_n), (lon_w, lon_e), geoid_height_m).save("data/<fall>/terrain.npz")`, with the EGM96 geoid height of the site from GeographicLib's GeoidEval.
-5. Write `data/<fall>/README.md` with the sources and attributions, and run `python scripts/run_case.py <fall>`.
+5. Write `data/<fall>/README.md` with the sources and attributions, and run `python scripts/analyse.py <fall>`.
+
+Steps 3 and 4 are optional: `scripts/analyse.py` fetches the ERA5 subsets and the terrain it does not find (`ensure_inputs`).
 
 The candidates and their data are listed in [validation_data.md](validation_data.md).
 

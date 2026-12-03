@@ -2,13 +2,13 @@
 
 ## Overview
 
-`meteorfall.plotting` draws the results of the model with plain matplotlib. Every function takes its data as arguments and returns a `Figure` (the animation returns a `FuncAnimation`), so the same functions work for any fall. `scripts/make_figures.py <fall>` builds the full set for a fall in `data/<fall>/` into `results/<fall>/figures/`, which is not under version control.
+`meteorfall.plotting` draws the results of the model with plain matplotlib. Every function takes its data as arguments and returns a `Figure` (the animation returns a `FuncAnimation`), so the same functions work for any fall. `scripts/analyse.py <fall>` builds the full set for a fall in `data/<fall>/` into `results/<fall>/figures/` (not under version control), together with the report (`meteorfall.analysis`).
 
 ```
-python scripts/make_figures.py hamburg_2018                  # best configuration, 1000 runs, about 3 minutes
-python scripts/make_figures.py hamburg_2018 --meteoroid thesis --wind gfs --flat --runs 33
-python scripts/make_figures.py hamburg_2018 --quick          # 2 runs and a 42-frame animation, for a fast check
-python scripts/make_figures.py hamburg_2018 --no-animation
+python scripts/analyse.py hamburg_2018                  # best configuration, 1000 runs, a few minutes
+python scripts/analyse.py hamburg_2018 --meteoroid thesis --wind gfs --flat --runs 33
+python scripts/analyse.py hamburg_2018 --quick          # 4 runs and a 42-frame animation, for a fast check
+python scripts/analyse.py hamburg_2018 --no-animation
 ```
 
 | Option | Default | Effect |

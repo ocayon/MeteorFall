@@ -59,13 +59,18 @@ orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
 
-`scripts/hamburg_summary.py` runs a Monte Carlo set and compares the strewn field with the 26 recovered meteorites (Brown et al. 2019, Table 4) and the orbit with Brown et al.
+### Analysing a fall
+
 Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. `mf.load_case("hamburg_2018")` reads it; adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). For any fall:
 
 ```bash
-python scripts/run_case.py hamburg_2018 --runs 1000     # Monte Carlo and comparison with the finds -> results/hamburg_2018/summary.md
-python scripts/make_figures.py hamburg_2018             # figures and animation -> results/hamburg_2018/figures/
+python scripts/analyse.py hamburg_2018      # everything: downloads missing winds and terrain, runs, writes results/hamburg_2018/
+python scripts/analyse.py novo_mesto_2020
 ```
+
+`results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/`, `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`. The minimum input is the observed trajectory; [docs/cases.md](docs/cases.md) lists what each optional input adds.
+
+Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix) and `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)).
 
 ## License
 
