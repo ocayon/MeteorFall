@@ -21,22 +21,27 @@
    - Escape-route probabilities and parent bodies (planned / outside the model)
    - Limits: slow, low-inclination, near-parabolic and unobserved falls; size and composition
 
+4. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
+   - Ranked falls with trajectories, finds, winds and open data packages
+   - Asteroids observed before impact (orbits independent of the fireball)
+   - Databases and APIs (meteorite orbits, Meteoritical Bulletin, CNEOS, JPL), conventions, recommended next falls
+
 ## Review
 
-4. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
+5. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
    - Ranked findings for the trajectory model (wind coupling, fragmentation cascade, separation law)
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
    - Python port plan
 
-5. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+6. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
    - MATLAB reference harness and its overrides
    - Component and end-to-end comparisons (same random draws)
    - Run time, MATLAB vs Python
 
 ## Figures
 
-6. **[plotting.md](plotting.md)** - Figures and the approach animation
+7. **[plotting.md](plotting.md)** - Figures and the approach animation
    - Strewn field against the recovered meteorites, atmospheric flight of one fall
    - Heliocentric orbit among the planets, source-region (a, e) and (a, i) diagrams
    - Animation from the Solar System down to the strewn field, and how to regenerate it
