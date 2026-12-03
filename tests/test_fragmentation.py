@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from meteorfall.fragmentation import BreakupConditions, Fragment, split_in_two
-from meteorfall.randomness import SequenceRandomSource
+from meteorfall.fragmentation import BreakupConditions, Fragment, lateral_direction, split_in_two
+from meteorfall.randomness import NumpyRandomSource, SequenceRandomSource
 from meteorfall.separation import separation_coefficient
 
 PARENT = Fragment(
@@ -55,6 +55,24 @@ def test_lateral_velocity_is_perpendicular():
     assert np.linalg.norm(kick) > 1.0
     cosine = kick @ parent_velocity / (np.linalg.norm(kick) * np.linalg.norm(parent_velocity))
     assert abs(cosine) < 1e-12
+
+
+@pytest.mark.parametrize("velocity", [PARENT.state[3:6], np.array([0.0, 0.0, -1.0]), np.array([1.0, 0.0, 0.0])])
+def test_lateral_direction_is_isotropic(velocity):
+    random = NumpyRandomSource(7)
+    directions = np.array([lateral_direction(velocity, random) for _ in range(20000)])
+    np.testing.assert_allclose(np.linalg.norm(directions, axis=1), 1.0)
+    np.testing.assert_allclose(directions @ velocity, 0.0, atol=1e-9 * np.linalg.norm(velocity))
+    assert np.linalg.norm(directions.mean(axis=0)) < 0.02  # no preferred side
+    unit = velocity / np.linalg.norm(velocity)
+    np.testing.assert_allclose(np.cov(directions.T) + np.outer(unit, unit) / 2.0, np.eye(3) / 2.0, atol=0.01)
+
+
+def test_lateral_direction_uses_one_draw():
+    random = SequenceRandomSource([0.25])
+    direction = lateral_direction(np.array([0.0, 0.0, -1.0]), random)
+    assert random.n_drawn == 1
+    assert direction @ direction == pytest.approx(1.0)
 
 
 @pytest.mark.parametrize(

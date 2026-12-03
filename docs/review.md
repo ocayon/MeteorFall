@@ -121,6 +121,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | Finding | Change | Effect on the Hamburg results |
 |---|---|---|
 | R1 | Position advances with the ground velocity; drag, ablation and breakup use the air-relative velocity | Median along-track −1.26 → −5.94 km, mean cross-track −0.17 → −1.11 km, cross-track spread 0.02 → 0.48 km. Unbroken-body wind drift 0.07 → 0.48 km |
+| R4 | Lateral direction drawn with a uniform azimuth around the parent velocity | None measurable yet (mean cross-track −1.11 → −1.12 km): with R3 still present almost every secondary gets zero lateral speed |
 
 ## Thesis Text Errata
 

@@ -53,16 +53,25 @@ class BreakupConditions:
 
 
 def lateral_direction(velocity: np.ndarray, random: RandomSource) -> np.ndarray:
-    """Unit vector perpendicular to ``velocity``, as drawn in the thesis code.
+    """Unit vector perpendicular to ``velocity`` with a uniformly random azimuth.
 
-    The x and y components are drawn from U(0, 1) and z is solved from
-    the perpendicularity condition.
+    The azimuth is drawn from U(0, 2 pi) in an orthonormal basis of the plane
+    perpendicular to the velocity, so no lateral direction is preferred.
+
+    Args:
+        velocity (np.ndarray): Parent velocity (any frame).
+        random (RandomSource): Source of uniform random numbers (one draw).
+
+    Returns:
+        np.ndarray: Unit vector perpendicular to ``velocity``.
     """
-    dx = random.uniform()
-    dy = random.uniform()
-    dz = -(velocity[0] * dx + velocity[1] * dy) / velocity[2]
-    direction = np.array([dx, dy, dz])
-    return direction / np.linalg.norm(direction)
+    along = velocity / np.linalg.norm(velocity)
+    helper = np.array([0.0, 0.0, 1.0]) if abs(along[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    first = np.cross(along, helper)
+    first /= np.linalg.norm(first)
+    second = np.cross(along, first)
+    azimuth = 2.0 * math.pi * random.uniform()
+    return math.cos(azimuth) * first + math.sin(azimuth) * second
 
 
 def split_in_two(
@@ -75,7 +84,7 @@ def split_in_two(
     """Split a fragment into a primary, a secondary and dust.
 
     Random draws, in order: primary mass fraction, secondary mass fraction,
-    and the two components of the lateral direction.
+    and the azimuth of the lateral velocity.
 
     Args:
         parent (Fragment): The fragment at the breakup point.
