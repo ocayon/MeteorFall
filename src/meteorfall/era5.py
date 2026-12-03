@@ -341,36 +341,201 @@ class Era5WindSubset:
         )
 
 
+ERA5_SURFACE_FIELDS = ("surface_pressure", "surface_geopotential", "east_10m", "north_10m", "east_100m", "north_100m")
+"""Names of the field arrays of :class:`Era5SurfaceSubset`."""
+
+ARCO_SURFACE_VARIABLES = {
+    "surface_pressure": "surface_pressure",
+    "surface_geopotential": "geopotential_at_surface",
+    "east_10m": "10m_u_component_of_wind",
+    "north_10m": "10m_v_component_of_wind",
+    "east_100m": "100m_u_component_of_wind",
+    "north_100m": "100m_v_component_of_wind",
+}
+"""ARCO-ERA5 array names of the single-level fields."""
+
+
+@dataclass(frozen=True)
+class Era5SurfaceColumn:
+    """ERA5 near-surface values at one site and time.
+
+    Attributes:
+        surface_pressure_pa (float): Surface pressure [Pa].
+        ground_height_m (float): Height of the ERA5 ground (model orography, ~30 km
+            resolution) above mean sea level [m].
+        east_10m (float): Eastward wind 10 m above the ground [m/s].
+        north_10m (float): Northward wind 10 m above the ground [m/s].
+        east_100m (float): Eastward wind 100 m above the ground [m/s].
+        north_100m (float): Northward wind 100 m above the ground [m/s].
+    """
+
+    surface_pressure_pa: float
+    ground_height_m: float
+    east_10m: float
+    north_10m: float
+    east_100m: float
+    north_100m: float
+
+
+@dataclass(frozen=True)
+class Era5SurfaceSubset:
+    """ERA5 single-level fields near the ground, in a box around a site, at the two bracketing hours.
+
+    The pressure levels end at 1000 hPa, which can lie below the ground
+    (values there are extrapolated by ECMWF) or above it. These fields give
+    the bottom of the profile: the surface pressure, the ERA5 ground height,
+    and the winds 10 m and 100 m above the ground. Field arrays have shape
+    (time, lat, lon).
+
+    Attributes:
+        lat_deg (np.ndarray): Latitudes [deg], ascending.
+        lon_deg (np.ndarray): Longitudes [deg], ascending and continuous.
+        time_utc (np.ndarray): The two hours, ``datetime64[s]`` (UTC).
+        surface_pressure (np.ndarray): Surface pressure [Pa].
+        surface_geopotential (np.ndarray): Geopotential of the ground [m^2 s^-2].
+        east_10m, north_10m, east_100m, north_100m (np.ndarray): Wind components [m/s].
+        source (str): Where the data came from.
+        attribution (str): Copernicus licence attribution of the data.
+    """
+
+    lat_deg: np.ndarray
+    lon_deg: np.ndarray
+    time_utc: np.ndarray
+    surface_pressure: np.ndarray
+    surface_geopotential: np.ndarray
+    east_10m: np.ndarray
+    north_10m: np.ndarray
+    east_100m: np.ndarray
+    north_100m: np.ndarray
+    source: str = ""
+    attribution: str = field(default_factory=_attribution)
+
+    @classmethod
+    def load(cls, path: Path) -> "Era5SurfaceSubset":
+        """Load a subset saved with :meth:`save`."""
+        with np.load(path) as data:
+            return cls(
+                **{name: data[name] for name in ("lat_deg", "lon_deg", "time_utc", *ERA5_SURFACE_FIELDS)},
+                source=str(data["source"]),
+                attribution=str(data["attribution"]),
+            )
+
+    def save(self, path: Path) -> None:
+        """Save as a compressed ``.npz`` file (fields as float32, no pickled objects)."""
+        np.savez_compressed(
+            path,
+            lat_deg=np.asarray(self.lat_deg, dtype=float),
+            lon_deg=np.asarray(self.lon_deg, dtype=float),
+            time_utc=np.asarray(self.time_utc, dtype="datetime64[s]"),
+            source=np.array(self.source),
+            attribution=np.array(self.attribution),
+            **{name: np.asarray(getattr(self, name), dtype=np.float32) for name in ERA5_SURFACE_FIELDS},
+        )
+
+    def column(self, lat_deg: float, lon_deg: float, epoch_utc: datetime) -> Era5SurfaceColumn:
+        """Near-surface values at one site and time (bilinear in space, linear in time)."""
+        times = np.asarray(self.time_utc, dtype="datetime64[s]")
+        weight = float((np.datetime64(_naive_utc(epoch_utc), "us") - times[0]) / (times[1] - times[0]))
+        if not 0.0 <= weight <= 1.0:
+            raise ValueError(f"{epoch_utc} UTC is outside the surface subset hours {times[0]} to {times[1]}")
+        lon = float(self.lon_deg[0] + (lon_deg - self.lon_deg[0]) % 360.0)
+        fields = np.stack([np.asarray(getattr(self, name), dtype=float) for name in ERA5_SURFACE_FIELDS])
+        interpolator = RegularGridInterpolator((self.lat_deg, self.lon_deg), np.moveaxis(fields, (2, 3), (0, 1)))
+        at_site = interpolator(np.array([[lat_deg, lon]]))[0]  # (field, time)
+        values = at_site[:, 0] + weight * (at_site[:, 1] - at_site[:, 0])
+        pressure, geopotential, east_10m, north_10m, east_100m, north_100m = (float(v) for v in values)
+        return Era5SurfaceColumn(
+            pressure, float(geometric_height_from_geopotential(geopotential)), east_10m, north_10m, east_100m, north_100m
+        )
+
+
+def fetch_arco_era5_surface(
+    lat_deg: float, lon_deg: float, epoch_utc: datetime, box_deg: float = 1.0
+) -> Era5SurfaceSubset:
+    """Fetch the ERA5 single-level fields near the ground from ARCO-ERA5 (anonymous).
+
+    Each variable is stored one global field per hour, a few MB, so a plain
+    xarray read is used.
+
+    Args:
+        lat_deg (float): Latitude of the site [deg].
+        lon_deg (float): Longitude of the site [deg].
+        epoch_utc (datetime): Event time (UTC); the two bracketing hours are fetched.
+        box_deg (float): Half-width of the box [deg].
+
+    Returns:
+        Era5SurfaceSubset: The fields.
+    """
+    import xarray as xr
+
+    first, second = bracketing_hours(epoch_utc)
+    dataset = xr.open_zarr(ARCO_ERA5_STORE, chunks=None, storage_options={"token": "anon"})
+    n_steps = int(round(box_deg / GRID_STEP_DEG))
+    lat_index = int(round((90.0 - lat_deg) / GRID_STEP_DEG))
+    lat_rows = np.arange(lat_index - n_steps, lat_index + n_steps + 1)[::-1]  # ascending latitude
+    lon_center = int(round((lon_deg % 360.0) / GRID_STEP_DEG))
+    lon_offsets = np.arange(-n_steps, n_steps + 1)
+    lon_columns = (lon_center + lon_offsets) % 1440
+    hours = [np.datetime64(first, "s"), np.datetime64(second, "s")]
+    fields = {}
+    for name, variable in ARCO_SURFACE_VARIABLES.items():
+        array = dataset[variable].sel(time=hours).isel(latitude=lat_rows, longitude=lon_columns)
+        fields[name] = np.asarray(array.values, dtype=float)
+    return Era5SurfaceSubset(
+        lat_deg=90.0 - lat_rows * GRID_STEP_DEG,
+        lon_deg=(lon_center + lon_offsets) * GRID_STEP_DEG,
+        time_utc=np.array(hours, dtype="datetime64[s]"),
+        source=f"ARCO-ERA5 (ERA5) {ARCO_ERA5_STORE}, retrieved {datetime.now(timezone.utc):%Y-%m-%d}",
+        **fields,
+    )
+
+
 def profile_from_era5(
     subset: Era5WindSubset,
     lat_deg: float,
     lon_deg: float,
     altitude_m: np.ndarray = np.arange(0.0, 30000.0 + 1.0, 500.0),
     epoch_utc: datetime | None = None,
+    surface: Era5SurfaceSubset | None = None,
 ) -> WindProfile:
     """Build the vertical wind profile at one site from ERA5.
 
     The level values of :meth:`Era5WindSubset.column` are interpolated
-    linearly in geometric height. Below the lowest level (1000 hPa, usually
-    within a few hundred metres of sea level) the lowest-level wind is kept;
-    above the top level (1 hPa, about 48 km) the wind is zero.
+    linearly in geometric height; above the top level (1 hPa, about 48 km)
+    the wind is zero.
+
+    Near the ground the pressure levels are not enough: 1000 hPa can lie
+    below the ground (ECMWF extrapolates values there) or above it. With
+    ``surface``, levels at a pressure above the surface pressure are dropped
+    and the bottom of the profile is the 10 m and 100 m wind above the ERA5
+    ground; below 10 m the 10 m wind is kept. Without it, the lowest level's
+    wind is kept down to the ground.
 
     Args:
-        subset (Era5WindSubset): ERA5 fields around the site.
+        subset (Era5WindSubset): ERA5 pressure-level fields around the site.
         lat_deg (float): Latitude of the profile [deg].
         lon_deg (float): Longitude of the profile [deg].
         altitude_m (np.ndarray): Uniform, ascending geometric altitudes of the profile [m].
         epoch_utc (datetime | None): Time (UTC); default the event time of the subset.
+        surface (Era5SurfaceSubset | None): ERA5 near-surface fields at the same hours.
 
     Returns:
         WindProfile: Wind in ECEF axes.
     """
     column = subset.column(lat_deg, lon_deg, epoch_utc)
+    heights, east, north, up = column.height_m, column.east_m_s, column.north_m_s, column.up_m_s
+    if surface is not None:
+        near = surface.column(lat_deg, lon_deg, subset.epoch_utc if epoch_utc is None else epoch_utc)
+        above = (column.pressure_pa < near.surface_pressure_pa) & (column.height_m > near.ground_height_m + 100.0)
+        heights = np.concatenate([[near.ground_height_m + 10.0, near.ground_height_m + 100.0], heights[above]])
+        east = np.concatenate([[near.east_10m, near.east_100m], east[above]])
+        north = np.concatenate([[near.north_10m, near.north_100m], north[above]])
+        up = np.concatenate([[0.0, 0.0], up[above]])
     altitude = np.asarray(altitude_m, dtype=float)
-    above_top = altitude > column.height_m[-1]
+    above_top = altitude > heights[-1]
     components = []
-    for values in (column.east_m_s, column.north_m_s, column.up_m_s):
-        interpolated = np.interp(altitude, column.height_m, values)
+    for values in (east, north, up):
+        interpolated = np.interp(altitude, heights, values)
         interpolated[above_top] = 0.0
         components.append(interpolated)
     velocity = np.array(

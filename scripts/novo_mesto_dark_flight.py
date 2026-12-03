@@ -80,8 +80,9 @@ def main() -> None:
     winds = {"WRF": mf.profile_from_sounding(data / "wrf_wind_profile.txt", release.lat_deg, release.lon_deg)}
     era5_path = data / "era5_wind_subset_20200228.npz"
     if era5_path.exists():
+        surface = mf.Era5SurfaceSubset.load(data / "era5_surface_20200228.npz")
         winds["ERA5"] = mf.profile_from_era5(mf.Era5WindSubset.load(era5_path), release.lat_deg, release.lon_deg,
-                                             epoch_utc=release.epoch_utc)  # fmt: skip
+                                             epoch_utc=release.epoch_utc, surface=surface)  # fmt: skip
     wmpl = list(csv.DictReader(line for line in data.joinpath("wmpl_common_release_endpoints.csv").open(encoding="utf-8")
                                if not line.startswith("#")))  # fmt: skip
     finds = mf.novo_mesto_2020_recoveries()

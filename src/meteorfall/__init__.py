@@ -24,7 +24,7 @@ from .cases import (
     novo_mesto_2020_recoveries,
 )
 from .dynamics import FragmentDynamics, IntegrationSettings
-from .era5 import Era5WindSubset, fetch_era5, profile_from_era5
+from .era5 import Era5SurfaceSubset, Era5WindSubset, fetch_arco_era5_surface, fetch_era5, profile_from_era5
 from .frames import EarthEphemeris
 from .kepler import KeplerianElements, state_to_elements
 from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_from_entry, orbit_monte_carlo

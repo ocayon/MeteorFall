@@ -322,3 +322,41 @@ def test_fetch_hamburg_from_arco(tmp_path):
     committed = mf.hamburg_2018_data_dir() / "era5_wind_subset_20180117.npz"
     if committed.exists():
         np.testing.assert_array_equal(subset.east, era5.Era5WindSubset.load(committed).east)
+
+
+def synthetic_surface(ground_m: float = 1500.0) -> era5.Era5SurfaceSubset:
+    """Uniform near-surface fields: ground at ``ground_m``, 10 m wind 1 m/s east, 100 m wind 2 m/s east."""
+    lat_deg, lon_deg = np.arange(41.5, 43.25, 0.25), np.arange(275.25, 277.25, 0.25)
+    shape = (2, lat_deg.size, lon_deg.size)
+    return era5.Era5SurfaceSubset(
+        lat_deg=lat_deg,
+        lon_deg=lon_deg,
+        time_utc=np.array(["2018-01-17T01:00", "2018-01-17T02:00"], dtype="datetime64[s]"),
+        surface_pressure=np.full(shape, mf.us76_pressure(ground_m)),
+        surface_geopotential=np.full(shape, geopotential_of_height(np.array(ground_m))),
+        east_10m=np.full(shape, 1.0),
+        north_10m=np.zeros(shape),
+        east_100m=np.full(shape, 2.0),
+        north_100m=np.zeros(shape),
+        source="synthetic",
+    )
+
+
+def test_surface_fields_replace_levels_below_the_ground():
+    """Levels under the ground are dropped; the bottom is the 10 m and 100 m wind above the ERA5 ground."""
+    grid = np.arange(0.0, 32001.0, 10.0)
+    profile = era5.profile_from_era5(synthetic_subset(), LAT, LON, altitude_m=grid, surface=synthetic_surface())
+    assert profile_enu(profile, 1000.0) == pytest.approx([1.0, 0.0, 0.0], abs=1e-9)  # the 1000 m level is underground
+    assert profile_enu(profile, 1510.0) == pytest.approx([1.0, 0.0, 0.0], abs=1e-9)
+    assert profile_enu(profile, 1600.0) == pytest.approx([2.0, 0.0, 0.0], abs=1e-9)
+    upper = era5.profile_from_era5(synthetic_subset(), LAT, LON, altitude_m=grid)
+    assert profile_enu(profile, 5000.0) == pytest.approx(profile_enu(upper, 5000.0))  # above: the pressure levels
+
+
+def test_surface_subset_save_and_load(tmp_path):
+    surface = synthetic_surface()
+    surface.save(tmp_path / "surface.npz")
+    loaded = era5.Era5SurfaceSubset.load(tmp_path / "surface.npz")
+    column = loaded.column(LAT, LON, EPOCH)
+    assert column.ground_height_m == pytest.approx(1500.0, abs=1e-3)
+    assert column.east_100m == pytest.approx(2.0)

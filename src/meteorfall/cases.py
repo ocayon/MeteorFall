@@ -285,13 +285,13 @@ def hamburg_2018_winds(source: str = "era5") -> tuple["WindProfile", ...]:
     """Wind profiles at the end point for each of :data:`HAMBURG_2018_WIND_TIMES_UTC`.
 
     Args:
-        source (str): "era5" (hourly, cached subsets for 01-02 and 02-03 UT) or
-            "gfs" (00 and 06 UT analyses of the thesis).
+        source (str): "era5" (hourly, cached subsets for 01-02 and 02-03 UT, with
+            the near-surface fields) or "gfs" (00 and 06 UT analyses of the thesis).
 
     Returns:
         tuple[WindProfile, ...]: One profile per time.
     """
-    from .era5 import Era5WindSubset, profile_from_era5
+    from .era5 import Era5SurfaceSubset, Era5WindSubset, profile_from_era5
     from .wind import GfsWindSubset, profile_from_gfs
 
     site = hamburg_2018()
@@ -305,14 +305,17 @@ def hamburg_2018_winds(source: str = "era5") -> tuple["WindProfile", ...]:
         )
     if source != "era5":
         raise ValueError(f"unknown wind source {source!r}; use 'era5' or 'gfs'")
-    first = Era5WindSubset.load(data / "era5_wind_subset_20180117.npz")  # 01-02 UT
-    second = Era5WindSubset.load(data / "era5_wind_subset_20180117_0203.npz")  # 02-03 UT
-    return tuple(
-        profile_from_era5(
-            first if t <= datetime(2018, 1, 17, 2) else second, site.end_lat_deg, site.end_lon_deg, epoch_utc=t
-        )
-        for t in HAMBURG_2018_WIND_TIMES_UTC
-    )
+    hours = {  # pressure levels and near-surface fields, 01-02 and 02-03 UT
+        "first": (Era5WindSubset.load(data / "era5_wind_subset_20180117.npz"),
+                  Era5SurfaceSubset.load(data / "era5_surface_20180117.npz")),
+        "second": (Era5WindSubset.load(data / "era5_wind_subset_20180117_0203.npz"),
+                   Era5SurfaceSubset.load(data / "era5_surface_20180117_0203.npz")),
+    }  # fmt: skip
+    profiles = []
+    for t in HAMBURG_2018_WIND_TIMES_UTC:
+        levels, surface = hours["first" if t <= datetime(2018, 1, 17, 2) else "second"]
+        profiles.append(profile_from_era5(levels, site.end_lat_deg, site.end_lon_deg, epoch_utc=t, surface=surface))
+    return tuple(profiles)
 
 
 def hamburg_2018_fall_uncertainty(winds: tuple["WindProfile", ...]) -> "FallUncertainty":
