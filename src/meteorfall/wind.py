@@ -140,6 +140,25 @@ class WindProfile:
         """A profile with zero wind everywhere."""
         return cls(altitude_m=np.array([0.0, 1.0]), velocity_ecef=np.zeros((2, 3)))
 
+    @classmethod
+    def uniform(
+        cls, east_m_s: float, north_m_s: float, lat_deg: float, lon_deg: float, top_m: float = 30000.0
+    ) -> "WindProfile":
+        """A horizontal wind, constant from the ground up to ``top_m``.
+
+        Args:
+            east_m_s (float): Eastward wind [m/s].
+            north_m_s (float): Northward wind [m/s].
+            lat_deg (float): Latitude where the local axes are defined [deg].
+            lon_deg (float): Longitude where the local axes are defined [deg].
+            top_m (float): Height above which the wind is zero [m].
+
+        Returns:
+            WindProfile: Uniform wind in ECEF axes.
+        """
+        velocity = enu_to_ecef_vector(east_m_s, north_m_s, 0.0, lat_deg, lon_deg)
+        return cls(altitude_m=np.array([0.0, top_m]), velocity_ecef=np.vstack([velocity, velocity]))
+
     def velocity_at(self, height_m: float) -> tuple[float, float, float]:
         """Wind velocity [m/s] in ECEF axes at geodetic height ``height_m``.
 

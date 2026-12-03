@@ -114,6 +114,14 @@ Thesis Sec. 5 assumes that "the orbit of the meteoroid intersects the orbit of t
 
 Hamburg is the worst case for the analytic shortcut. Clark & Wiegert (2011) found that the Ceplecha method can be off in $\Omega$ by up to 0.15°, most strongly at low inclination. Jansen-Sturgeon et al. (2019) found the largest analytic-vs-numerical differences for slow meteoroids. Hamburg is both ($i$ = 0.6°, $v_g$ = 11.1 km/s). Brown et al. used the Ceplecha (1987) analytic method, so their $\Omega$ uncertainty of ±0.03° is probably optimistic. A numerical orbit in the port is therefore a genuine check, not just a reproduction. See [source_region.md](source_region.md).
 
+## Fix Log
+
+Each fix is one commit that starts with its finding number. Effects come from `scripts/hamburg_summary.py` (33 runs, seed 2020) and refer to fragments of 1–110 g. The recovered meteorites in that range have a median along-track position of −0.53 km, a mean cross-track position of −0.39 km and a cross-track spread of 0.44 km.
+
+| Finding | Change | Effect on the Hamburg results |
+|---|---|---|
+| R1 | Position advances with the ground velocity; drag, ablation and breakup use the air-relative velocity | Median along-track −1.26 → −5.94 km, mean cross-track −0.17 → −1.11 km, cross-track spread 0.02 → 0.48 km. Unbroken-body wind drift 0.07 → 0.48 km |
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.

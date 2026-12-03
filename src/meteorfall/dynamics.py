@@ -3,11 +3,13 @@
 State y = [x, y, z, vx, vy, vz, m] in ECEF:
 
     dr/dt = v
-    dv/dt = -K rho_a m^(-1/3) |v| v_r - GM r / |r|^3 - 2 Omega x v - Omega x (Omega x r)
-    dm/dt = -K sigma rho_a m^(2/3) |v|^3
+    dv/dt = -K rho_a m^(-1/3) |v_r| v_r - GM r / |r|^3 - 2 Omega x v - Omega x (Omega x r)
+    dm/dt = -K sigma rho_a m^(2/3) |v_r|^3
 
-with v_r = v - w the velocity relative to the wind w. The right-hand side is
-written with plain floats because it dominates the run time.
+with v the velocity relative to the ground and v_r = v - w the velocity
+relative to the air (wind w). Drag, ablation and the breakup criterion
+depend on v_r; the position and the Coriolis term on v. The right-hand side
+is written with plain floats because it dominates the run time.
 """
 
 from dataclasses import dataclass
@@ -65,38 +67,36 @@ class FragmentDynamics:
         self.omega = OMEGA_EARTH_LEGACY
 
     def rhs(self, t: float, y) -> list[float]:
-        """Time derivative of the state (thesis ``odefcn.m``)."""
+        """Time derivative of the state y = [x, y, z, vx, vy, vz, m]."""
         x, yy, z, vx, vy, vz, m = y
         r = math.sqrt(x * x + yy * yy + z * z)
-        speed = math.sqrt(vx * vx + vy * vy + vz * vz)
         height = geodetic_height(x, yy, z)
         rho = self.atmosphere.density(height)
         wx, wy, wz = self.wind.velocity_at(height)
-
-        # As in the thesis code: the wind is subtracted from the velocity
-        # before the derivative is assembled, so the position also advances
-        # with the air-relative velocity (review finding R1).
-        vx, vy, vz = vx - wx, vy - wy, vz - wz
+        ux, uy, uz = vx - wx, vy - wy, vz - wz  # velocity relative to the air
+        air_speed = math.sqrt(ux * ux + uy * uy + uz * uz)
 
         k = self.properties.shape_density_coefficient
         cube_root_mass = math.copysign(abs(m) ** (1.0 / 3.0), m)
-        drag = rho * k * speed / cube_root_mass
+        drag = rho * k * air_speed / cube_root_mass
         gravity = self.gm / (r * r * r)
         omega = self.omega
         return [
             vx,
             vy,
             vz,
-            -drag * vx - gravity * x + 2.0 * omega * vy + omega * omega * x,
-            -drag * vy - gravity * yy - 2.0 * omega * vx + omega * omega * yy,
-            -drag * vz - gravity * z,
-            -k * self.properties.ablation_coefficient * abs(m) ** (2.0 / 3.0) * rho * speed**3,
+            -drag * ux - gravity * x + 2.0 * omega * vy + omega * omega * x,
+            -drag * uy - gravity * yy - 2.0 * omega * vx + omega * omega * yy,
+            -drag * uz - gravity * z,
+            -k * self.properties.ablation_coefficient * abs(m) ** (2.0 / 3.0) * rho * air_speed**3,
         ]
 
     def dynamic_pressure(self, y) -> float:
-        """Stagnation pressure rho_a |v|^2 [Pa] used as breakup criterion."""
+        """Stagnation pressure rho_a |v_r|^2 [Pa] used as breakup criterion."""
         height = geodetic_height(y[0], y[1], y[2])
-        return self.atmosphere.density(height) * (y[3] * y[3] + y[4] * y[4] + y[5] * y[5])
+        wx, wy, wz = self.wind.velocity_at(height)
+        ux, uy, uz = y[3] - wx, y[4] - wy, y[5] - wz
+        return self.atmosphere.density(height) * (ux * ux + uy * uy + uz * uz)
 
     def events(self, strength_pa: float) -> list:
         """Terminal events: ground reached, mass below threshold, breakup."""
