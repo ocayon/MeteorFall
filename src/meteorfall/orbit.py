@@ -1,6 +1,6 @@
 """Pre-encounter heliocentric orbit from the observed entry (thesis Sec. 5).
 
-:func:`orbit_from_entry_thesis` reproduces ``orbit_elem.m`` (thesis Table 6,
+:func:`orbit_from_entry` follows ``orbit_elem.m`` (thesis Table 6,
 "initial recording"): the speed is corrected for Earth's rotation and
 gravity, the direction is the observed chord, and Earth's barycentric state
 is added before converting to Keplerian elements with the Sun's GM.
@@ -16,8 +16,8 @@ from .frames import EarthEphemeris, ecef_to_gcrs_matrix, equatorial_to_ecliptic
 from .kepler import KeplerianElements, state_to_elements
 
 
-def orbit_from_entry_thesis(observation: FallObservation, ephemeris: EarthEphemeris) -> KeplerianElements:
-    """Heliocentric elements as computed by the thesis code (``orbit_elem.m``).
+def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) -> KeplerianElements:
+    """Heliocentric elements from the observed entry (thesis ``orbit_elem.m``).
 
     Steps:
         1. Velocity along the observed chord, magnitude ``entry_speed``, ECEF.

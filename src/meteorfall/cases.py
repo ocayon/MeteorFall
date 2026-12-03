@@ -1,7 +1,8 @@
 """Fall observations and meteoroid properties, with the Hamburg (2018) case."""
 
+import csv
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -92,6 +93,25 @@ class MeteoroidProperties:
     strength_scaling_exponent: float
 
 
+@dataclass(frozen=True)
+class RecoveredMeteorite:
+    """A recovered meteorite.
+
+    Attributes:
+        found_on (date): Date of the find.
+        lat_deg (float): Latitude [deg].
+        lon_deg (float): Longitude [deg].
+        mass_kg (float): Mass [kg].
+        note (str): Free-text note from the source.
+    """
+
+    found_on: date
+    lat_deg: float
+    lon_deg: float
+    mass_kg: float
+    note: str = ""
+
+
 def hamburg_2018() -> FallObservation:
     """Hamburg (Michigan) fall of 2018-01-17, from Brown et al. (2019), Table 2."""
     return FallObservation(
@@ -126,3 +146,20 @@ def hamburg_2018_thesis_baseline() -> MeteoroidProperties:
 def hamburg_2018_data_dir() -> Path:
     """Directory with the Hamburg input data (wind) and reference results."""
     return DATA_DIR / "hamburg_2018"
+
+
+def hamburg_2018_recoveries() -> list[RecoveredMeteorite]:
+    """The 26 documented Hamburg recoveries, Brown et al. (2019), Table 4."""
+    path = hamburg_2018_data_dir() / "recovered_meteorites.csv"
+    with path.open(newline="", encoding="utf-8") as file:
+        rows = csv.DictReader(line for line in file if not line.startswith("#"))
+        return [
+            RecoveredMeteorite(
+                found_on=date.fromisoformat(row["date"]),
+                lat_deg=float(row["lat_deg"]),
+                lon_deg=float(row["lon_deg"]),
+                mass_kg=float(row["mass_g"]) / 1000.0,
+                note=row["note"],
+            )
+            for row in rows
+        ]

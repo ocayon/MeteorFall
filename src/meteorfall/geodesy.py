@@ -111,3 +111,28 @@ def enu_to_ecef_vector(east: float, north: float, up: float, lat_deg: float, lon
             cl * north + sl * up,
         ]
     )
+
+
+def ecef_to_enu_vector(vector: np.ndarray, lat_deg: float, lon_deg: float) -> np.ndarray:
+    """Rotate a vector from ECEF axes to the local East-North-Up frame.
+
+    Args:
+        vector (np.ndarray): Vector [x, y, z] in ECEF axes.
+        lat_deg (float): Geodetic latitude of the ENU origin [deg].
+        lon_deg (float): Longitude of the ENU origin [deg].
+
+    Returns:
+        np.ndarray: Vector [east, north, up].
+    """
+    lat = math.radians(lat_deg)
+    lon = math.radians(lon_deg)
+    sl, cl = math.sin(lat), math.cos(lat)
+    so, co = math.sin(lon), math.cos(lon)
+    x, y, z = vector
+    return np.array(
+        [
+            -so * x + co * y,
+            -sl * co * x - sl * so * y + cl * z,
+            cl * co * x + cl * so * y + sl * z,
+        ]
+    )

@@ -50,5 +50,4 @@ where = ["src"]
 testpaths = ["tests"]
 markers = [
   "slow: Monte Carlo runs (minutes); deselect with -m 'not slow'",
-  "matlab_reference: compares against outputs of the original MATLAB code",
 ]

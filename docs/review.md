@@ -4,7 +4,7 @@
 
 This page reviews the 2020 MATLAB code (`D:\TFG\PROGRAMA\HamburgMeteorite`, with `Orbit_calculation` for the backward-integration orbit) against the thesis text summarised in [model.md](model.md). Findings are ranked by their expected effect on the results. Each one records the file, what goes wrong, the expected effect, and the fix planned for the Python port.
 
-**Reproduction target.** The 96 runs saved in `HamburgMeteorite/results/no_sens/sim_*.mat` reproduce thesis Table 5 exactly: 182 fragments, 0.0938 kg mean fragment mass, mean impact point 42.448° N / 83.848° W. The port must first reproduce these statistics with the bugs left in (a "legacy" mode). Fixes then go in one at a time, so the effect of each one can be measured.
+**Reproduction target.** The 96 runs saved in `HamburgMeteorite/results/no_sens/sim_*.mat` reproduce thesis Table 5 exactly: 182 fragments, 0.0938 kg mean fragment mass, mean impact point 42.448° N / 83.848° W. The port reproduced them with the bugs left in (tag `thesis-reproduction`, [reproduction.md](reproduction.md)). The fixes then went in one commit at a time, each measured against the 26 recovered meteorites with `scripts/hamburg_summary.py`.
 
 ## Findings: Trajectory Model
 
@@ -123,9 +123,9 @@ Hamburg is the worst case for the analytic shortcut. Clark & Wiegert (2011) foun
 
 ## Python Port Plan
 
-1. **Legacy port.** Translate the code one-to-one, with the bugs behind switches. Use `scipy.integrate.solve_ivp` (DOP853 or RK45, events), `pymap3d` (geodetic/ECEF/ENU), `pymsis` (NRLMSISE-00), `astropy` (ITRS → GCRS → ecliptic), and `spiceypy` or `jplephem` (DE430/DE440). Read the existing GFS `.mat` files with `scipy.io.loadmat`.
-2. **Reproduce.** Match `results/no_sens` statistically (fragment count, mass distribution, impact density) and Table 6.
-3. **Fix R1–R4 and R12–R15** first, one commit each, recording how each fix moves the strewn field and the orbit.
+1. **Port** (done). One-to-one translation with `scipy.integrate.solve_ivp` (RK45, events), `pymsis` (NRLMSISE-00), `erfa`/`astropy` (ITRS → GCRS) and `jplephem` (DE430/DE440).
+2. **Reproduce** (done, tag `thesis-reproduction`). Same fragment tree as the MATLAB code for the same random draws; `results/no_sens` statistics and Table 6 matched. The bugs are not kept behind switches: the tag preserves the faithful port.
+3. **Fix R1–R4 and R12–R15** first, one commit each, recording how each fix moves the strewn field (against the recovered meteorites) and the orbit (against Brown et al.).
 4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall.
 5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
 6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.

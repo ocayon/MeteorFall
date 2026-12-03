@@ -47,9 +47,11 @@ wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg
 result = mf.simulate_fall(observation, properties, atmosphere, wind, mf.NumpyRandomSource(seed=1))
 print(result.n_breakups, result.impact_points[:3], result.impact_masses[:3])
 
-orbit = mf.orbit_from_entry_thesis(observation, mf.EarthEphemeris.default())
+orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
+
+`scripts/hamburg_summary.py` runs a Monte Carlo set and compares the strewn field with the 26 recovered meteorites (Brown et al. 2019, Table 4) and the orbit with Brown et al.
 
 ## License
 

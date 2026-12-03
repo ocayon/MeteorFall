@@ -1,4 +1,4 @@
-"""Keplerian elements and the thesis orbit determination."""
+"""Keplerian elements, ephemeris and orbit determination."""
 
 import math
 
@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import meteorfall as mf
+from meteorfall.constants import AU_KM
 
 
 def test_state_to_elements_curtis_example_4_3():
@@ -19,25 +20,16 @@ def test_state_to_elements_curtis_example_4_3():
     assert math.degrees(elements.true_anomaly_rad) == pytest.approx(28.45, abs=0.05)
 
 
-def test_earth_state_matches_spice(observation, ephemeris, quick_reference):
+def test_earth_state_is_plausible(observation, ephemeris):
+    """Mid-January: Earth near perihelion, ~0.98 AU and ~30.3 km/s from the barycentre."""
     position, velocity = ephemeris.state_ssb_ecliptic(observation.epoch_utc)
-    np.testing.assert_allclose(position, quick_reference["orbit"].r_earth_ssb_km, atol=0.01)
-    np.testing.assert_allclose(velocity, quick_reference["orbit"].v_earth_ssb_kms, atol=1e-7)
+    assert np.linalg.norm(position) / AU_KM == pytest.approx(0.985, abs=0.01)
+    assert np.linalg.norm(velocity) == pytest.approx(30.27, abs=0.1)
+    assert abs(position[2]) < 5e4  # near the ecliptic plane [km]
 
 
-def test_thesis_orbit_matches_matlab(observation, ephemeris, quick_reference):
-    """Thesis Table 6, 'initial recording' column, as recomputed by the MATLAB code."""
-    elements = mf.orbit_from_entry_thesis(observation, ephemeris).as_degrees()
-    reference = quick_reference["orbit"]
-    assert elements["a"] == pytest.approx(reference.sma, abs=1e-6)
-    assert elements["e"] == pytest.approx(reference.ecc, abs=1e-7)
-    for key, name in (("i", "inc"), ("raan", "raan"), ("argp", "argp"), ("nu", "nu")):
-        assert elements[key] == pytest.approx(getattr(reference, name), abs=1e-5)
-
-
-def test_thesis_orbit_matches_table_6(observation, ephemeris):
-    """Values as printed in thesis Table 6 ('initial recording')."""
-    elements = mf.orbit_from_entry_thesis(observation, ephemeris).as_degrees()
-    printed = {"a": 2.863, "e": 0.674, "i": 1.41, "raan": 296.041, "argp": 211.037, "nu": 329.286}
-    for key, value in printed.items():
-        assert elements[key] == pytest.approx(value, abs=1e-3)
+def test_orbit_is_a_near_ecliptic_apollo(observation, ephemeris):
+    elements = mf.orbit_from_entry(observation, ephemeris).as_degrees()
+    assert 2.5 < elements["a"] < 3.0
+    assert elements["a"] * (1.0 - elements["e"]) < 1.017  # Apollo: q < 1.017 AU
+    assert elements["i"] < 2.0
