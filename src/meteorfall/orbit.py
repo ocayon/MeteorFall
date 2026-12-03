@@ -11,7 +11,7 @@ import math
 import numpy as np
 
 from .cases import FallObservation
-from .constants import GM_EARTH_LEGACY, MU_SUN_KM3_S2, OMEGA_EARTH_LEGACY
+from .constants import GM_EARTH, MU_SUN_KM3_S2, OMEGA_EARTH
 from .frames import EarthEphemeris, ecef_to_gcrs_matrix, equatorial_to_ecliptic
 from .kepler import KeplerianElements, state_to_elements
 
@@ -41,10 +41,10 @@ def orbit_from_entry(observation: FallObservation, ephemeris: EarthEphemeris) ->
     velocity = observation.entry_speed_m_s * observation.direction_ecef
 
     lat, lon = math.radians(observation.start_lat_deg), math.radians(observation.start_lon_deg)
-    rotation_speed = OMEGA_EARTH_LEGACY * np.linalg.norm(r_start) * math.cos(lat)
+    rotation_speed = OMEGA_EARTH * np.linalg.norm(r_start) * math.cos(lat)
     velocity = velocity + rotation_speed * np.array([-math.sin(lon), math.cos(lon), 0.0])
     speed = float(np.linalg.norm(velocity))
-    geocentric_speed = math.sqrt(speed * speed - 2.0 * GM_EARTH_LEGACY / np.linalg.norm(r_end))
+    geocentric_speed = math.sqrt(speed * speed - 2.0 * GM_EARTH / np.linalg.norm(r_end))
 
     to_inertial = ecef_to_gcrs_matrix(observation.epoch_utc)
     start_ecliptic = equatorial_to_ecliptic(to_inertial @ r_start)

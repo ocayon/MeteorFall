@@ -126,6 +126,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R9 | Separation table defined at all Mach numbers; fragments born below 1 g not integrated; 3600 s window with a warning on timeout; mass budget | Ground fragments per run 183.2 → 183.6 (gram-sized fragments that timed out after 1000 s now land); field unchanged. The budget of one run shows where the 150 kg go: 11.5 kg ground, 10.1 kg ablated, 128.4 kg dust (R2) |
 | R5 | GFS pressure velocity converted, $w=-\omega/(\rho g)$; pressure levels placed at geometric (not geopotential) height | Vertical wind max 0.16 → 0.02 m/s; horizontal wind changes ≤ 0.66 m/s (27 km). Field unchanged (median along-track −6.01 → −5.99 km) |
 | R6 | NRLMSISE-00 driven by the observed indices (F10.7 = 71.1, F10.7A = 71.5, Ap ≈ 1) instead of 150/150/4 | Density −0.33 % below 60 km, +0.9 % at 80 km. Unbroken-body impact +11 m along-track; field unchanged within noise |
+| R7 | Sidereal rotation rate and IERS GM⊕ | Impact points move by < 2 m; orbit $a$ −0.002 AU, angles < 0.002°. The ground stays at 260 m: a DEM and the geoid (≈ −35 m in Michigan) are left for the terrain and wind update |
 
 ## Thesis Text Errata
 

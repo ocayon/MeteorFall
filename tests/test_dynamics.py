@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import meteorfall as mf
+from meteorfall.constants import GM_EARTH, OMEGA_EARTH
 from meteorfall.dynamics import FragmentDynamics
 from meteorfall.fragmentation import Fragment
 from meteorfall.geodesy import ecef_to_enu_vector, enu_to_ecef_vector, lla_to_ecef
@@ -50,3 +51,13 @@ def test_breakup_criterion_uses_air_relative_speed(properties, atmosphere):
     dynamics = FragmentDynamics(properties, atmosphere, wind, ground_height_m=0.0)
     state = np.concatenate([lla_to_ecef(LAT, LON, 5000.0), enu_to_ecef_vector(20.0, 0.0, 0.0, LAT, LON), [1.0]])
     assert dynamics.dynamic_pressure(state) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_body_at_rest_feels_gravity_and_sidereal_centrifugal_acceleration(properties):
+    """On the equator, at rest in the Earth-fixed frame and without air: -GM/r^2 + omega^2 r."""
+    vacuum = mf.AtmosphereTable(h0=0.0, dh=1e5, log_rho=[-200.0, -200.0, -200.0], temperature=[200.0] * 3)
+    dynamics = FragmentDynamics(properties, vacuum, mf.WindProfile.calm(), ground_height_m=0.0)
+    r = 6.4e6
+    derivative = dynamics.rhs(0.0, [r, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+    assert derivative[3] == pytest.approx(-GM_EARTH / r**2 + OMEGA_EARTH**2 * r, rel=1e-12)
+    assert OMEGA_EARTH == pytest.approx(2.0 * np.pi / 86164.0905, rel=1e-6)  # sidereal day

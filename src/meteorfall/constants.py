@@ -1,20 +1,15 @@
 """Physical constants.
 
-Names ending in ``_LEGACY`` reproduce the values hard-coded in the 2020
-thesis MATLAB code; the others are current reference values.
+The 2020 thesis code used G * M_E = 6.67e-11 * 5.9722e24 m^3 s^-2 and a
+rotation rate of 2 pi / 86400 rad/s (solar day); see the tag
+``thesis-reproduction``. ``AU_KM_LEGACY`` is its astronomical unit.
 """
 
 import math
 
-# Earth gravity
-G_LEGACY = 6.67e-11  # [m^3 kg^-1 s^-2]
-M_EARTH_LEGACY = 5.9722e24  # [kg]
-GM_EARTH_LEGACY = G_LEGACY * M_EARTH_LEGACY  # [m^3 s^-2]
+# Earth gravity and rotation
 GM_EARTH = 3.986004418e14  # [m^3 s^-2] (IERS 2010)
-
-# Earth rotation
-OMEGA_EARTH_LEGACY = 2.0 * math.pi / (24.0 * 3600.0)  # [rad/s] solar day
-OMEGA_EARTH = 7.292115e-5  # [rad/s] sidereal
+OMEGA_EARTH = 7.292115e-5  # [rad/s] sidereal (WGS 84)
 
 # WGS 84 ellipsoid
 WGS84_A = 6378137.0  # [m]

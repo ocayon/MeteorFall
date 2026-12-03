@@ -17,7 +17,7 @@ import math
 
 from .atmosphere import AtmosphereTable
 from .cases import MeteoroidProperties
-from .constants import GM_EARTH_LEGACY, OMEGA_EARTH_LEGACY
+from .constants import GM_EARTH, OMEGA_EARTH
 from .geodesy import geodetic_height
 from .wind import WindProfile
 
@@ -65,8 +65,8 @@ class FragmentDynamics:
         self.wind = wind
         self.ground_height_m = ground_height_m
         self.settings = settings
-        self.gm = GM_EARTH_LEGACY
-        self.omega = OMEGA_EARTH_LEGACY
+        self.gm = GM_EARTH
+        self.omega = OMEGA_EARTH
 
     def rhs(self, t: float, y) -> list[float]:
         """Time derivative of the state y = [x, y, z, vx, vy, vz, m]."""
