@@ -21,27 +21,32 @@
    - Escape-route probabilities and parent bodies (planned / outside the model)
    - Limits: slow, low-inclination, near-parabolic and unobserved falls; size and composition
 
-4. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
+5. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
    - Ranked falls with trajectories, finds, winds and open data packages
    - Asteroids observed before impact (orbits independent of the fireball)
    - Databases and APIs (meteorite orbits, Meteoritical Bulletin, CNEOS, JPL), conventions, recommended next falls
 
+4. **[wind.md](wind.md)** - Wind from ERA5
+   - Why ERA5 over GFS (hourly, 0.25°, geopotential heights, ensemble)
+   - Access without an account (ARCO-ERA5) or through the CDS API, setup, licence
+   - Hamburg: ERA5 against GFS
+
 ## Review
 
-5. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
+6. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
    - Ranked findings for the trajectory model (wind coupling, fragmentation cascade, separation law)
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
    - Python port plan
 
-6. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+7. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
    - MATLAB reference harness and its overrides
    - Component and end-to-end comparisons (same random draws)
    - Run time, MATLAB vs Python
 
 ## Figures
 
-7. **[plotting.md](plotting.md)** - Figures and the approach animation
+8. **[plotting.md](plotting.md)** - Figures and the approach animation
    - Strewn field against the recovered meteorites, atmospheric flight of one fall
    - Heliocentric orbit among the planets, source-region (a, e) and (a, i) diagrams
    - Animation from the Solar System down to the strewn field, and how to regenerate it

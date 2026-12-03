@@ -212,7 +212,7 @@ What would close it (100 runs each, calibrated case, GFS 01:08 UT):
 | Wind × 0.5 | −2.32 | 33 % | −0.81 |
 | Wind × 0.5 and sphere drag | −1.28 | 47 % | −0.29 |
 
-The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Gamma A$ = 1.04, 1.5 times a sphere's), and smaller stones may be more compact. The wind is the other: GFS may overstate the headwind at 10–25 km. ERA5 and radiosonde profiles will test the wind; falls with stone shapes and dark-flight data (Novo Mesto, Murrili, see [validation_data.md](validation_data.md)) can constrain the drag of fragments.
+The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Gamma A$ = 1.04, 1.5 times a sphere's), and smaller stones may be more compact. The wind is the other: GFS may overstate the headwind at 10–25 km. ERA5 does not remove the offset (median −4.57 km with ERA5 against −4.33 km with GFS; [wind.md](wind.md)), so the wind source is not the cause; radiosondes remain to be checked; falls with stone shapes and dark-flight data (Novo Mesto, Murrili, see [validation_data.md](validation_data.md)) can constrain the drag of fragments.
 
 ## Thesis Text Errata
 
@@ -229,7 +229,7 @@ The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Ga
 4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall. This also removes the choice of position behind R16, which moves $\Omega$ by 0.09°.
 5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
 6. **Fragmentation v2** (event model done). `MeteoroidProperties.events` prescribes the observed fragmentation events of the main body (dynamic pressure, dust fraction, shed fragments with a power-law mass distribution); without events the thesis cascade (R2) runs as before. Calibrated on Hamburg (above). Next: sample the event parameters in the Monte Carlo, and extend to more falls ([validation_data.md](validation_data.md)).
-7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels up to 1 hPa) via `cdsapi`, so the wind no longer stops at 30 km. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight. Add a DEM for the ground height.
+7. **Wind v2** (ERA5 done, [wind.md](wind.md)). Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels up to 1 hPa) via `cdsapi`, so the wind no longer stops at 30 km. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight. Add a DEM for the ground height.
 8. **Turbulence and wind uncertainty in the Monte Carlo.**
    - Draw a wind perturbation per run, correlated in altitude, e.g. Gaussian with a ~1 km correlation length and an amplitude from radiosonde-minus-analysis statistics.
    - Sample the spread between analyses or ensemble members (ERA5 EDA, GEFS).

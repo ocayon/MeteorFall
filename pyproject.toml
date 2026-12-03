@@ -40,6 +40,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+era5 = ["xarray", "zarr", "gcsfs"]
+cds = ["cdsapi", "h5netcdf"]
 dev = [
   "pytest",
 ]
