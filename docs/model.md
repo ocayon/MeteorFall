@@ -191,7 +191,7 @@ The model offers two choices for the input state:
 | Start point | 83.02 km, 42.320° N, 83.567° W | Brown et al.; the thesis Table 3 prints 43.320 (typo) |
 | End point | 19.73 km, 42.451° N, 83.857° W | Brown et al. |
 | Entry speed $v_0$ | 15.83 ± 0.05 km/s | Brown et al. |
-| Slope / radiant azimuth | 66.14° / 121.56° | Brown et al. (not used directly; the direction is $P_1\to P_2$) |
+| Slope (elevation) / radiant azimuth | 66.14° / 121.56° | Brown et al.; zenith distance ≈ 23.9°. Not used directly: the direction is $P_1\to P_2$ |
 | $K$, $\sigma$ | 0.0046 SI, 0.004 s² km⁻² | Brown et al. |
 | $\rho_m$ | 3400 kg/m³ | H chondrite |
 | $\alpha$ | 0.25 | Range 0.1–0.5 |

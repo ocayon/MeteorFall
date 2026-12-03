@@ -93,7 +93,7 @@ Symbolic `solve` runs inside every fragmentation event (for three linear equatio
 
 `orbit_elem.m` applies the Earth-rotation correction to the speed (`v0 = norm(v_ecef)`). It then takes the direction from `ecef2eci(P2) - ecef2eci(P1)` at the same epoch, which is the uncorrected ground-relative direction. It also never applies the zenith-attraction correction, the bending of the trajectory by Earth's gravity (Ceplecha 1987).
 
-- **Effect.** For Hamburg ($v_\infty$ = 15.8 km/s, $v_g\approx 11.1$ km/s, zenith distance ≈ 24°), zenith attraction alone moves the radiant by about **4°**: $\Delta z = 2\arctan\!\left(\frac{v-v_g}{v+v_g}\tan\frac{z}{2}\right)$. The rotation term adds up to about 1.2°. For a near-ecliptic orbit, this explains why $i$ comes out at 1.2–1.4° against 0.60 ± 0.11°, and why $\Omega$ and $\omega$ miss by 0.4–0.5°. $a$ and $e$ depend mostly on $v_g$, which is why they agree to within about 2–5%.
+- **Effect.** For Hamburg ($v_\infty$ = 15.83 km/s, $v_g$ = 11.1 km/s, zenith distance ≈ 24°), zenith attraction is estimated at about 4°: $\Delta z = 2\arctan\!\left(\frac{v-v_g}{v+v_g}\tan\frac{z}{2}\right)$. Rotation shifts the direction by up to about 1.2°. Brown et al. (2019, Table 3) give the net result of the full reduction: the apparent radiant (α, δ) = (72.83°, 27.37°) moves to the geocentric radiant (74.29°, 24.71°), a **2.97°** shift that the thesis code never applies. For a near-ecliptic orbit, this explains why $i$ comes out at 1.2–1.4° against 0.60 ± 0.11°, and why $\Omega$ and $\omega$ miss by 0.4–0.5°. $a$ and $e$ depend mostly on $v_g$, which is why they agree to within about 2–5%.
 - **Fix.** Either apply the full Ceplecha (1987) reduction (rotation-corrected velocity vector, then $v_g$, then zenith-attraction-corrected radiant), or better, integrate backwards numerically (see below).
 
 ### R13. Geocentric speed evaluated at the wrong point (low–medium)
@@ -112,6 +112,8 @@ Earth's state is taken relative to the SSB (`observer = '0'`), but the elements 
 
 Thesis Sec. 5 assumes that "the orbit of the meteoroid intersects the orbit of the Earth, meaning that the Earth's gravity does not have a significant effect". That reasoning does not hold: Earth's gravity is exactly what the $v_g$ and zenith-attraction corrections remove. For a slow (~11 km/s geocentric) meteoroid, the Earth–Moon perturbations during the ~1–2 days inside the Hill sphere are not negligible either. The standard modern approach is to integrate the state numerically backwards with Sun, planets and Moon (e.g. REBOUND/ASSIST) for a few days, to well outside the Hill sphere, and to read the osculating heliocentric elements there. Monte Carlo sampling of the trajectory uncertainty then gives element uncertainties to compare with Brown et al.
 
+Hamburg is the worst case for the analytic shortcut. Clark & Wiegert (2011) found that the Ceplecha method can be off in $\Omega$ by up to 0.15°, most strongly at low inclination. Jansen-Sturgeon et al. (2019) found the largest analytic-vs-numerical differences for slow meteoroids. Hamburg is both ($i$ = 0.6°, $v_g$ = 11.1 km/s). Brown et al. used the Ceplecha (1987) analytic method, so their $\Omega$ uncertainty of ±0.03° is probably optimistic. A numerical orbit in the port is therefore a genuine check, not just a reproduction. See [source_region.md](source_region.md).
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.
@@ -123,7 +125,8 @@ Thesis Sec. 5 assumes that "the orbit of the meteoroid intersects the orbit of t
 
 1. **Legacy port.** Translate the code one-to-one, with the bugs behind switches. Use `scipy.integrate.solve_ivp` (DOP853 or RK45, events), `pymap3d` (geodetic/ECEF/ENU), `pymsis` (NRLMSISE-00), `astropy` (ITRS → GCRS → ecliptic), and `spiceypy` or `jplephem` (DE430/DE440). Read the existing GFS `.mat` files with `scipy.io.loadmat`.
 2. **Reproduce.** Match `results/no_sens` statistically (fragment count, mass distribution, impact density) and Table 6.
-3. **Fix R1–R13**, one commit each, recording how each fix moves the strewn field and the orbit.
+3. **Fix R1–R4 and R12–R15** first, one commit each, recording how each fix moves the strewn field and the orbit.
 4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall.
-5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map.
+5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
 6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.
+7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels) via `cdsapi`. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight.

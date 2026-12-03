@@ -10,9 +10,15 @@
    - Orbit determination (geocentric correction, heliocentric Keplerian elements)
    - Hamburg (2018) inputs, results and sensitivity study
 
+2. **[source_region.md](source_region.md)** - Pre-encounter orbit and asteroid-belt source region
+   - Hamburg reference orbit (Brown et al. 2019)
+   - Analytic (Ceplecha 1987) vs numerical (REBOUND/ASSIST) orbit determination
+   - NEO groups, Tisserand parameter, Jupiter resonances
+   - Escape-route probability models (Granvik, NEOMOD, Deam et al.) and their size ranges
+
 ## Review
 
-2. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
+3. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
    - Ranked findings for the trajectory model (wind coupling, fragmentation cascade, separation law)
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
