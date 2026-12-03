@@ -8,7 +8,7 @@ code, so random numbers are drawn in the same order).
 """
 
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 import math
 import os
@@ -18,7 +18,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from .atmosphere import AtmosphereTable
-from .cases import FallObservation, MeteoroidProperties
+from .cases import FallObservation, MeteoroidProperties, TrajectoryUncertainty
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .fragmentation import BreakupConditions, Fragment, apply_event, split_in_two
 from .geodesy import ecef_to_lla, geodetic_height
@@ -95,10 +95,12 @@ class FallResult:
     Attributes:
         records (list[FragmentRecord]): One record per fragment, in integration order.
         n_random_draws (int): Random numbers consumed by the fragmentation model.
+        inputs (dict): Inputs drawn for this run by a :class:`FallUncertainty`.
     """
 
     records: list[FragmentRecord] = field(default_factory=list)
     n_random_draws: int = 0
+    inputs: dict = field(default_factory=dict)
 
     @property
     def n_breakups(self) -> int:
@@ -165,6 +167,12 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         FragmentRecord: Start and end of the integration and its outcome.
     """
     settings = dynamics.settings
+    if fragment.drag_factor != 1.0:
+        shaped = replace(
+            dynamics.properties,
+            shape_density_coefficient=dynamics.properties.shape_density_coefficient * fragment.drag_factor,
+        )
+        dynamics = FragmentDynamics(shaped, dynamics.atmosphere, dynamics.wind, dynamics.ground_height_m, dynamics.settings)
     solution = solve_ivp(
         dynamics.rhs,
         (fragment.time_s, fragment.time_s + settings.max_flight_time_s),
@@ -209,7 +217,9 @@ def integrate_fragment_compiled(fragment: Fragment, model: CompiledFragmentModel
     Returns:
         FragmentRecord: Start and end of the integration and its outcome.
     """
-    code, end_time, end_state, n_steps = model.integrate(fragment.time_s, fragment.state, fragment.strength_pa)
+    code, end_time, end_state, n_steps = model.integrate(
+        fragment.time_s, fragment.state, fragment.strength_pa, fragment.drag_factor
+    )
     if code == STEP_TOO_SMALL:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: step size too small")
     return FragmentRecord(
@@ -236,6 +246,7 @@ def simulate_fall(
     wind: WindProfile,
     random: RandomSource,
     settings: IntegrationSettings = IntegrationSettings(),
+    drag_factor_range: tuple[float, float] | None = None,
 ) -> FallResult:
     """Simulate one fall, from the first observed point to the ground.
 
@@ -246,6 +257,10 @@ def simulate_fall(
         wind (WindProfile): Wind profile.
         random (RandomSource): Source of random numbers for the fragmentation.
         settings (IntegrationSettings): Numerical settings.
+        drag_factor_range (tuple[float, float] | None): Range of a factor on K
+            drawn for each fragment born at a breakup (its shape), from
+            ``random`` after the breakup's own draws. None: every fragment
+            uses the calibrated K and no extra numbers are drawn.
 
     Returns:
         FallResult: All fragment integrations.
@@ -315,6 +330,13 @@ def simulate_fall(
                     if following < len(events):
                         next_event[main.fragment_id] = following
                     children = [main, *children]
+            if drag_factor_range is not None:
+                low, high = drag_factor_range
+                children = [
+                    child if child.fragment_id.endswith("[0]")
+                    else replace(child, drag_factor=low + (high - low) * random.uniform())
+                    for child in children
+                ]
             pending.extend(reversed(children))
     result.n_random_draws = getattr(random, "n_drawn", 0)
     return result
@@ -325,22 +347,86 @@ def simulate_fall(
 _WORKER_MODEL: dict = {}
 
 
-def _init_worker(observation, properties, atmosphere, wind, settings) -> None:
+@dataclass(frozen=True)
+class FallUncertainty:
+    """Uncertain inputs of a Monte Carlo set, drawn for each run.
+
+    Attributes:
+        trajectory (TrajectoryUncertainty | None): Radiant and speed errors;
+            each run turns the trajectory about its end point
+            (:meth:`FallObservation.with_offsets`).
+        winds (tuple[WindProfile, ...]): Wind scenarios (analysis times,
+            ensemble members); each run uses one, drawn uniformly. Empty: the
+            nominal wind.
+        event_pressure_factor (tuple[float, float] | None): Range of a factor
+            applied to all event pressures of a run.
+        fragment_drag_factor (tuple[float, float] | None): Range of a factor on
+            K drawn for each fragment born at a breakup (its shape); the main
+            body keeps the calibrated K.
+    """
+
+    trajectory: TrajectoryUncertainty | None = None
+    winds: tuple[WindProfile, ...] = ()
+    event_pressure_factor: tuple[float, float] | None = None
+    fragment_drag_factor: tuple[float, float] | None = None
+
+    def draw(
+        self,
+        observation: FallObservation,
+        properties: MeteoroidProperties,
+        wind: WindProfile,
+        rng: np.random.Generator,
+    ) -> tuple[FallObservation, MeteoroidProperties, WindProfile, dict]:
+        """Draw the inputs of one run.
+
+        Returns:
+            tuple: Observation, properties and wind of the run, and the drawn
+            values by name.
+        """
+        inputs: dict = {}
+        if self.trajectory is not None:
+            sigma = (self.trajectory.slope_deg, self.trajectory.azimuth_deg, self.trajectory.speed_m_s)
+            slope, azimuth, speed = rng.standard_normal(3) * sigma
+            observation = observation.with_offsets(slope, azimuth, speed)
+            inputs.update(slope_offset_deg=slope, azimuth_offset_deg=azimuth, speed_offset_m_s=speed)
+        if self.winds:
+            index = int(rng.integers(len(self.winds)))
+            wind = self.winds[index]
+            inputs["wind_index"] = index
+        if self.event_pressure_factor is not None and properties.events:
+            factor = float(rng.uniform(*self.event_pressure_factor))
+            events = tuple(replace(e, dynamic_pressure_pa=e.dynamic_pressure_pa * factor) for e in properties.events)
+            properties = replace(properties, events=events)
+            inputs["event_pressure_factor"] = factor
+        return observation, properties, wind, inputs
+
+
+def _init_worker(observation, properties, atmosphere, wind, settings, uncertainty) -> None:
     _WORKER_MODEL.update(
-        observation=observation, properties=properties, atmosphere=atmosphere, wind=wind, settings=settings
+        observation=observation,
+        properties=properties,
+        atmosphere=atmosphere,
+        wind=wind,
+        settings=settings,
+        uncertainty=uncertainty,
     )
 
 
 def _run_one(seed: np.random.SeedSequence) -> FallResult:
     model = _WORKER_MODEL
-    return simulate_fall(
-        model["observation"],
-        model["properties"],
-        model["atmosphere"],
-        model["wind"],
-        NumpyRandomSource(seed),
-        model["settings"],
+    observation, properties, wind = model["observation"], model["properties"], model["wind"]
+    uncertainty: FallUncertainty | None = model["uncertainty"]
+    inputs: dict = {}
+    drag_factor_range = None
+    if uncertainty is not None:
+        rng = np.random.default_rng(seed.spawn(1)[0])
+        observation, properties, wind, inputs = uncertainty.draw(observation, properties, wind, rng)
+        drag_factor_range = uncertainty.fragment_drag_factor
+    result = simulate_fall(
+        observation, properties, model["atmosphere"], wind, NumpyRandomSource(seed), model["settings"], drag_factor_range
     )
+    result.inputs = inputs
+    return result
 
 
 def run_monte_carlo(
@@ -352,6 +438,7 @@ def run_monte_carlo(
     seed: int = 0,
     settings: IntegrationSettings = IntegrationSettings(),
     n_workers: int | None = None,
+    uncertainty: FallUncertainty | None = None,
 ) -> list[FallResult]:
     """Run independent falls with different random draws, in parallel.
 
@@ -364,13 +451,16 @@ def run_monte_carlo(
         seed (int): Root seed; run i uses the i-th spawned child seed.
         settings (IntegrationSettings): Numerical settings.
         n_workers (int | None): Worker processes (default: CPU count - 1).
+        uncertainty (FallUncertainty | None): Inputs to draw for each run
+            (trajectory, wind scenario, event pressures, fragment shapes).
+            None: every run uses the nominal inputs.
 
     Returns:
         list[FallResult]: One result per run, in seed order.
     """
     seeds = np.random.SeedSequence(seed).spawn(n_runs)
     n_workers = n_workers or max(1, (os.cpu_count() or 2) - 1)
-    init_args = (observation, properties, atmosphere, wind, settings)
+    init_args = (observation, properties, atmosphere, wind, settings, uncertainty)
     if n_workers == 1:
         _init_worker(*init_args)
         return [_run_one(s) for s in seeds]

@@ -196,6 +196,24 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 
 Where the meteorites were found, the calibrated model with GFS wind lands stones about 8 times heavier than the finds (300–400 g at the end-point projection, where 20–60 g were found): its mass sorting is shifted up-track. Without wind the masses agree (−0.03 decades), but nothing spreads the stones across the track. The wind direction and spread are needed; its along-track drift is too strong.
 
+**Monte Carlo with the uncertain inputs sampled.** `mf.FallUncertainty` draws, for each run, the trajectory within Brown et al.'s errors, one wind scenario (GFS interpolated to 01:08, 01:30, 02:00, 02:30 or 03:00 UT, since when the wind changed is not known), a factor of 0.95–1.05 on the event pressures and, for each fragment, a factor of 0.67–1.33 on $K$ for its shape (0.67 is a sphere; the upper end is an assumption). `scripts/hamburg_monte_carlo.py`, 1000 runs in 47 s; 2 runs are discarded because the main body never reached the observed terminal flare.
+
+- Field of 1–110 g stones: median along −4.11 km (finds −0.53), cross spread 0.48 km (0.44).
+- At the finds: 82 % are covered by at least one run, 15 % of runs put a stone within 250 m, and the stones there are 7 times heavier than the finds (median log₁₀ ratio −0.83). Later wind times do worse (03 UT: −1.19).
+- The sampled inputs widen the field but do not move it: the median along-track position varies by 0.65 km from run to run, driven mostly by the event pressures (r = +0.27). The 3.6 km offset is systematic.
+
+What would close it (100 runs each, calibrated case, GFS 01:08 UT):
+
+| Change | Median along [km] | Runs with a stone at a find | Median log₁₀(m_find / m_model) |
+|---|---|---|---|
+| None | −4.33 | 19 % | −0.92 |
+| Fragments with sphere drag ($K$ × 0.67) | −2.85 | 38 % | −0.40 |
+| Wind × 0.7 | −3.13 | 28 % | −0.65 |
+| Wind × 0.5 | −2.32 | 33 % | −0.81 |
+| Wind × 0.5 and sphere drag | −1.28 | 47 % | −0.29 |
+
+The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Gamma A$ = 1.04, 1.5 times a sphere's), and smaller stones may be more compact. The wind is the other: GFS may overstate the headwind at 10–25 km. ERA5 and radiosonde profiles will test the wind; falls with stone shapes and dark-flight data (Novo Mesto, Murrili, see [validation_data.md](validation_data.md)) can constrain the drag of fragments.
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.

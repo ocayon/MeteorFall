@@ -32,12 +32,15 @@ class Fragment:
         time_s (float): Time since the first trajectory point [s].
         state (np.ndarray): [x, y, z, vx, vy, vz, m] in ECEF [m, m/s, kg].
         strength_pa (float): Aerodynamic strength (breakup dynamic pressure) [Pa].
+        drag_factor (float): Factor on the shape-density coefficient K for this
+            fragment (its shape); 1 for the calibrated K.
     """
 
     fragment_id: str
     time_s: float
     state: np.ndarray
     strength_pa: float
+    drag_factor: float = 1.0
 
 
 @dataclass(frozen=True)

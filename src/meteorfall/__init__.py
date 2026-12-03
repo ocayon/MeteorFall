@@ -20,7 +20,15 @@ from .kepler import KeplerianElements, state_to_elements
 from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_from_entry, orbit_monte_carlo
 from .randomness import NumpyRandomSource, SequenceRandomSource
 from .source_region import SourceRegionSummary, belt_zone, neo_group, tisserand_jupiter
-from .simulation import FallResult, FragmentRecord, MassBudget, Outcome, run_monte_carlo, simulate_fall
+from .simulation import (
+    FallResult,
+    FallUncertainty,
+    FragmentRecord,
+    MassBudget,
+    Outcome,
+    run_monte_carlo,
+    simulate_fall,
+)
 from .strewn_field import (
     FieldStatistics,
     FindComparison,

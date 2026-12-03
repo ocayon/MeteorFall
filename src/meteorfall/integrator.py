@@ -419,13 +419,16 @@ class CompiledFragmentModel:
             max_flight_time_s=max_flight_time_s,
         )
 
-    def integrate(self, time_s: float, state: np.ndarray, strength_pa: float) -> tuple[int, float, np.ndarray, int]:
+    def integrate(
+        self, time_s: float, state: np.ndarray, strength_pa: float, drag_factor: float = 1.0
+    ) -> tuple[int, float, np.ndarray, int]:
         """Integrate one fragment until its first terminal event.
 
         Args:
             time_s (float): Start time [s].
             state (np.ndarray): Start state [x, y, z, vx, vy, vz, m], ECEF.
             strength_pa (float): Breakup dynamic pressure of the fragment [Pa].
+            drag_factor (float): Factor on K for this fragment (shape).
 
         Returns:
             tuple[int, float, np.ndarray, int]: Outcome code (GROUND, ABLATED,
@@ -433,6 +436,7 @@ class CompiledFragmentModel:
         """
         params = self.params.copy()
         params[_STRENGTH] = strength_pa
+        params[_K] *= drag_factor
         return _integrate(
             float(time_s),
             np.ascontiguousarray(state, dtype=np.float64),
