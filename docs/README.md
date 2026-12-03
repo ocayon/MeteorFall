@@ -42,6 +42,6 @@
 9. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
 10. **[novo_mesto.md](novo_mesto.md)** - Novo Mesto (2020): an independent test of the dark flight
     - MeteorFall against WMPL for the same release and wind (agreement within 300 m)
-    - The drag each found stone needs (0.9-2.9 times a sphere), and why it does not explain Hamburg's offset
+    - Release points matter more than shape or material; why drag does not explain Hamburg's offset
 11. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
     - Ranked falls, asteroids observed before impact, databases and APIs, recommended next falls

@@ -29,7 +29,7 @@ python scripts/analyse.py hamburg_2018    # downloads missing winds and terrain,
 | **Required** | `title`; `observation`: `epoch_utc`, `start` and `end` of the luminous trajectory, `entry_speed_m_s` | The orbit and the source-region labels |
 | Optional | `trajectory_uncertainty` | Orbit clones (uncertainty of the orbit and of T_J), and trajectory errors drawn in the Monte Carlo |
 | Optional | `meteoroid` (mass, drag, ablation, density, strength, fragmentation `events`) | The full flight, the luminous end, the strewn field |
-| Optional | `dark_flight_release` (where the stones left the luminous flight, with errors and a stone mass range) | The strewn field from the dark flight alone, when no fragmentation model is published |
+| Optional | `dark_flight_release`: one or more points where the stones left the luminous flight, each with errors and a stone mass range | The strewn field from the dark flight alone, when no fragmentation model is published |
 | Optional | `recoveries` | Comparison of the strewn field with each find |
 | Optional | `reference_orbit` | Comparison of the orbit with the published one |
 | Optional | `material` (class, exposure age, density, notes) | The material section of the report |
@@ -64,7 +64,7 @@ ERA5 subsets are matched to the wind times by their hours; a wind time not cover
 | `reference_orbit` (optional) | Published elements as `[value, sigma]`: `a`, `e`, `i`, `raan`, `argp`, `q`, `Q`, `T_J` |
 | `meteoroid` (optional) | Named variants: `mass_kg`, `shape_density_coefficient`, `ablation_coefficient`, `bulk_density_kg_m3`, `strength_pa`, `strength_scaling_exponent`, and `events`. Each event has `height_m` and/or `dynamic_pressure_pa`, `dust_fraction` and `fragment_fraction` ranges, `n_fragments`, optionally `mass_index` and `terminal`. Without events the thesis cascade runs. |
 | `monte_carlo` (optional) | Ranges drawn for each run: `event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor` |
-| `dark_flight_release` (optional) | A published release point, for dark-flight-only tests |
+| `dark_flight_release` (optional) | One published release point or a list of them (e.g. the main mass and fragments seen separating earlier), each with `label`, position, speed, radiant direction, `uncertainty` and `stones` (mass range, stones per run, density) |
 | `wind` | `times_utc` of the wind scenarios; optionally `sounding`, a radiosonde-format file |
 | `recoveries` | Name of the finds file |
 

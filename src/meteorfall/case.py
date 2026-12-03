@@ -40,7 +40,7 @@ from .fragmentation import FragmentationEvent
 if TYPE_CHECKING:
     from .cases import RecoveredMeteorite
     from .simulation import FallUncertainty
-    from .release import ReleaseUncertainty, StoneModel
+    from .release import ReleasePoint, ReleaseUncertainty, StoneModel
     from .terrain import TerrainGrid
     from .wind import WindProfile
 
@@ -179,12 +179,29 @@ class Case:
         """Meteorite class, density, exposure age and their source (empty if not given)."""
         return dict(self.config.get("material", {}))
 
-    @property
-    def dark_flight_release(self) -> DarkFlightRelease | None:
-        """Published release point of the dark flight, if given."""
+    def _release_entries(self) -> list[dict]:
         entry = self.config.get("dark_flight_release")
         if entry is None:
-            return None
+            return []
+        return list(entry) if isinstance(entry, list) else [entry]
+
+    @property
+    def dark_flight_release(self) -> DarkFlightRelease | None:
+        """The (first) published release point of the dark flight, if given."""
+        entries = self._release_entries()
+        return self._release(entries[0]) if entries else None
+
+    @property
+    def release_points(self) -> list["ReleasePoint"]:
+        """All published release points, with their stones and errors (``dark_flight_release`` may be a list)."""
+        from .release import ReleasePoint
+
+        return [
+            ReleasePoint(self._release(e), self._stones(e), self._release_uncertainty(e), e.get("label", f"release {k + 1}"))
+            for k, e in enumerate(self._release_entries())
+        ]
+
+    def _release(self, entry: dict) -> DarkFlightRelease:
         return DarkFlightRelease(
             name=f"{self.title}, dark-flight release",
             epoch_utc=_epoch(entry["epoch_utc"]),
@@ -199,20 +216,25 @@ class Case:
 
     @property
     def release_uncertainty(self) -> "ReleaseUncertainty":
-        """One-sigma errors of the dark-flight release point (zeros if not given)."""
-        from .release import ReleaseUncertainty
-
-        entry = (self.config.get("dark_flight_release") or {}).get("uncertainty", {})
-        return ReleaseUncertainty(**{k: float(v) for k, v in entry.items() if k != "source"})
+        """One-sigma errors of the (first) dark-flight release point (zeros if not given)."""
+        entries = self._release_entries()
+        return self._release_uncertainty(entries[0] if entries else {})
 
     @property
     def stone_model(self) -> "StoneModel | None":
-        """Stones released at the dark-flight release point, if the release is given."""
+        """Stones released at the (first) dark-flight release point, if a release is given."""
+        entries = self._release_entries()
+        return self._stones(entries[0]) if entries else None
+
+    def _release_uncertainty(self, release: dict) -> "ReleaseUncertainty":
+        from .release import ReleaseUncertainty
+
+        entry = release.get("uncertainty", {})
+        return ReleaseUncertainty(**{k: float(v) for k, v in entry.items() if k != "source"})
+
+    def _stones(self, release: dict) -> "StoneModel":
         from .release import StoneModel
 
-        release = self.config.get("dark_flight_release")
-        if release is None:
-            return None
         entry = release.get("stones", {})
         density = float(entry.get("bulk_density_kg_m3", 3400.0))
         sphere_k = 0.58 * 1.209 * density ** (-2.0 / 3.0)  # Ceplecha's Gamma(4) times the sphere's shape factor

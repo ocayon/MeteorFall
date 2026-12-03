@@ -39,24 +39,37 @@ The test has two questions:
 
 The authors found the same pattern with WMPL (their Table 5): the two small stones match cones, the large one a sphere.
 
+**4. Release points: where the stones left the luminous flight.** The common release point (15.8 km) is where the main mass slowed to 3 km/s. The authors also tracked fragments seen separating earlier, at 20–22 km and several km up-track (`fragment_resolved_endpoints.csv`). Released from there as plain spheres, the stones land near their finds:
+
+| Release (height) | 48 g: distance to find | 203 g | 469 g |
+|---|---|---|---|
+| Common release (15.8 km), WRF | 3.9 km | 4.6 km | 0.89 km |
+| Fragment 12 (21.9 km), WRF / ERA5 | 1.28 / 0.86 km | 0.99 / 1.42 km | 3.73 / 3.30 km |
+| Fragment 14 (21.3 km), WRF / ERA5 | 1.11 / 0.87 km | 1.27 / 1.74 km | 3.48 / 3.02 km |
+
+The two small stones fit fragments that separated at about 21–22 km. The 469 g stone fits the main mass at 15.8 km.
+
+**5. Material and ablation are not the cause.** After the release a stone loses about 2 % of its mass, and still only 9 % with five times the ablation coefficient. That moves it by about 100 m. Extra mass loss also points the wrong way: a stone heavier at release flies further downrange, away from the up-track finds. An L5 chondrite is about as dense as Hamburg's H4, and the drag scales only as $\rho^{-2/3}$.
+
 ## What it Means
 
-**Fragment shapes spread the drag by a factor of about 3.** Three stones of one fall need 0.9 to 2.9 times the drag of a sphere. Irregular, tumbling stones scatter this much, so the drag of each fragment should be drawn from a wide distribution. It should not be fixed or fitted to one fall.
+**The release point matters more than the shape.** From the common release, the two small stones seemed to need 2–3 times a sphere's drag (result 3). From the points where their fragments were seen to separate, plain spheres land within about 1 km of them (result 4). The large drag factors of result 3 were mostly a release-point effect. `case.json` now lists all four release points, and the Monte Carlo (`scripts/analyse.py novo_mesto_2020`) releases stones from each.
+
+**Fragment shapes still spread the drag,** but how much is not settled by these three stones. The project keeps 1.0–2.0 times a sphere's drag for fragments, a physical range not fitted to any fall.
 
 **The Hamburg offset is not the drag of the fragments.**
 - Hamburg's fitted $K$ = 0.0046 is 1.48 times a sphere's. Its fragments are drawn between 1.0 and 2.0 times a sphere ($K$ × 0.67–1.33).
 - To land on the finds, Hamburg's stones would need less drag than a sphere. Even pure sphere drag left them 2.3 km short (review.md).
-- At Novo Mesto the stones have at least a sphere's drag, and mostly more.
-- Widening Hamburg's range to what Novo Mesto shows, 0.9–3.0 times a sphere ($K$ × 0.61–2.03), moves the Hamburg field further up-track: median −4.85 km against −3.91 km, with the finds at −0.53 km; 1000 runs, ERA5.
+- At Novo Mesto, spheres from the right release points land near the finds. Nothing here asks for less drag than a sphere.
 
-So Hamburg's remaining offset comes from something the two falls do not share: the wind there (GFS and ERA5 agree, but no measured profile has been checked yet), the trajectory end point, or the conditions at release.
+So Hamburg's remaining offset comes from something the two falls do not share: the wind there (GFS and ERA5 agree, but no measured profile has been checked yet), the trajectory end point, or where the stones left the luminous flight. Hamburg's flares are anchored at their observed heights, but individual fragments separating elsewhere were not tracked there.
 
-**What looking at fallen stones gives the model.** A fall with open data like this one calibrates the spread of the fragment drag: 0.9–3 times a sphere here. It also checks the dark-flight code against an independent one, and here the two agree within 300 m. Neither depends on Hamburg. Each further fall with stones and published dark flight (2023 CX1, Winchcombe; [validation_data.md](validation_data.md)) narrows the distribution. With three stones the estimate is rough.
+**What looking at fallen stones gives the model.** A fall with open data like this one checks the dark-flight code against an independent one, and here the two agree within 300 m. It also shows which assumption matters most: here, where each stone left the luminous flight. Neither depends on Hamburg. Each further fall with finds and published dark flight (2023 CX1, Žďár, Košice; [validation_data.md](validation_data.md)) adds to this.
 
 ## Not Done Here
 
 - **The full flight.** The fragmentation sequence (MetSim, ten events up to 9 MPa) and the terminal fragments (`terminal_fragments/`) are in the package. Running MeteorFall's entry and event model on them would test the fragmentation as well. Here the dark flight starts from the published release.
-- **Shapes in the Hamburg default.** The Hamburg Monte Carlo keeps $K$ × 0.67–1.33. Widening it to the Novo Mesto range is supported by evidence, but it makes the Hamburg comparison worse, and the reason for that offset should be found first.
+- **The full Monte Carlo with fragment releases** is in `results/novo_mesto_2020/report.md` (`scripts/analyse.py novo_mesto_2020`).
 
 ## Reference
 

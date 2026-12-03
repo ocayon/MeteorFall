@@ -119,7 +119,7 @@ def _dynamics(analysis: "Analysis", run: FallResult) -> FragmentDynamics:
     if analysis.properties is not None:
         properties = analysis.properties
     else:
-        stones = analysis.case.stone_model
+        stones = analysis.case.release_points[0].stones  # the reference K of the stones (drag factors are per stone)
         properties = MeteoroidProperties(1.0, stones.shape_density_coefficient, stones.ablation_coefficient,
                                          stones.bulk_density_kg_m3, math.inf, 0.25)  # fmt: skip
     return FragmentDynamics(properties, analysis.atmosphere, wind, analysis.case.observation.ground_height_m,
@@ -174,10 +174,12 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
     elif case.dark_flight_release is not None:
         mode = "dark flight from release"
         properties = None
-        stones = case.stone_model
-        configuration = (f"{stones.stones_per_run} stones per run from the published release point, "
+        points = case.release_points
+        n_stones = sum(p.stones.stones_per_run for p in points)
+        where = "the published release point" if len(points) == 1 else f"{len(points)} published release points"
+        configuration = (f"{n_stones} stones per run from {where}, "
                          f"{options.wind.upper()} wind, {ground}, {n_runs} runs")  # fmt: skip
-        figure_note = f"stones from the release point, {options.wind.upper()}, {short_ground}"
+        figure_note = f"stones from {where.replace('the published ', '').replace('published ', '')}, {options.wind.upper()}, {short_ground}"
     else:
         mode, properties, configuration = "orbit only", None, "orbit only (no meteoroid model or release point)"
         figure_note = ""
@@ -210,8 +212,8 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
         results = run_monte_carlo(observation, properties, atmosphere, winds[0], n_runs=n_runs, seed=options.seed,
                                   uncertainty=case.fall_uncertainty(winds), terrain=terrain)  # fmt: skip
     else:
-        results = release_monte_carlo(case.dark_flight_release, case.stone_model, atmosphere, winds, n_runs,
-                                      seed=options.seed, uncertainty=case.release_uncertainty, terrain=terrain)  # fmt: skip
+        results = release_monte_carlo(case.release_points, atmosphere, winds, n_runs, seed=options.seed,
+                                      terrain=terrain)  # fmt: skip
     seconds["monte_carlo"] = time.perf_counter() - start
     analysis.results = results
     analysis.representative = representative_run(results, frame, mass_range)
@@ -320,7 +322,8 @@ def make_figures(analysis: Analysis, figures_dir: Path, log=print) -> dict[str, 
                            note=analysis.figure_note, terrain=analysis.terrain), "strewn_field")  # fmt: skip
     note = f"Run {analysis.representative} of {len(analysis.results)}, the one closest to the median field."
     if analysis.mode == "dark flight from release":
-        note += f" Stones released at {case.dark_flight_release.height_m / 1e3:.1f} km; time from the release."
+        heights = sorted({f"{p.release.height_m / 1e3:.1f}" for p in case.release_points})
+        note += f" Stones released at {', '.join(heights)} km; time from the release."
     save(plot_atmospheric_trajectory(fragment_paths, observation, analysis.frame, f"Observed, {source}", note=note),
          "atmospheric_trajectory")  # fmt: skip
 
@@ -524,9 +527,12 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
     if analysis.field_summary is not None:
         stats = analysis.field_summary.field
         bullets.append(
-            f"**Strewn field:** {analysis.field_summary.ground_fragments_per_run:.0f} stones and "
-            f"{analysis.field_summary.ground_mass_per_run_kg:.2f} kg on the ground per run, largest "
-            f"{_fmt_mass(analysis.field_summary.largest_fragment_kg)}; stones of {_fmt_mass(analysis.mass_range.low_kg)}-"
+            (f"**Strewn field:** {analysis.field_summary.ground_fragments_per_run:.0f} stones and "
+             f"{analysis.field_summary.ground_mass_per_run_kg:.2f} kg on the ground per run, largest "
+             f"{_fmt_mass(analysis.field_summary.largest_fragment_kg)}; " if analysis.mode == "full flight" else
+             f"**Strewn field:** {analysis.field_summary.ground_fragments_per_run:.0f} stones released per run, sampled "
+             "over the published mass ranges; ")
+            + f"stones of {_fmt_mass(analysis.mass_range.low_kg)}-"
             f"{_fmt_mass(analysis.mass_range.high_kg)} centred {stats.median_along_km:+.2f} km along and "
             f"{stats.mean_cross_km:+.2f} km across the track from the end point."
         )
@@ -591,12 +597,15 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
             flight += (f"Mass budget of the run: {b.initial:.1f} kg at entry, {b.ground:.2f} kg on the ground, "
                        f"{b.vapour:.1f} kg ablated, {b.dust:.1f} kg released as dust.")  # fmt: skip
     elif analysis.mode == "dark flight from release":
-        release, stones = case.dark_flight_release, case.stone_model
-        flight = (f"No fragmentation model: stones are released at the published point "
-                  f"({release.lat_deg:.4f} deg, {release.lon_deg:.4f} deg, {release.height_m / 1e3:.1f} km, "
-                  f"{release.speed_m_s / 1e3:.1f} km/s), {stones.stones_per_run} per run, log-uniform in mass from "
-                  f"{_fmt_mass(stones.mass_range_kg[0])} to {_fmt_mass(stones.mass_range_kg[1])}, each with a drag "
-                  f"factor of {stones.drag_factor_range[0]:g}-{stones.drag_factor_range[1]:g} times a sphere's.")  # fmt: skip
+        rows = [[p.label, _lat_lon(p.release.lat_deg, p.release.lon_deg), f"{p.release.height_m / 1e3:.1f} km",
+                 f"{p.release.speed_m_s / 1e3:.1f} km/s", p.stones.stones_per_run,
+                 f"{_fmt_mass(p.stones.mass_range_kg[0])}-{_fmt_mass(p.stones.mass_range_kg[1])}",
+                 f"{p.stones.drag_factor_range[0]:g}-{p.stones.drag_factor_range[1]:g}"]
+                for p in case.release_points]  # fmt: skip
+        flight = ("No fragmentation model: stones are released where the published analysis says they left the luminous "
+                  "flight, each point perturbed within its errors, with masses drawn log-uniform in the range and a "
+                  "drag factor each (times a sphere's):\n\n"
+                  + _table(["Release", "Position", "Height", "Speed", "Stones per run", "Masses", "Drag factor"], rows))  # fmt: skip
     else:
         flight = "Not computed: the case has no meteoroid model and no release point."
 
@@ -610,7 +619,8 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
             found = recovered_statistics(recoveries, analysis.frame, analysis.mass_range)
         rows = [
             ["Stones on the ground per run", f"{analysis.field_summary.ground_fragments_per_run:.1f}", f"{len(recoveries)} found"],
-            ["Mass on the ground per run", f"{analysis.field_summary.ground_mass_per_run_kg:.2f} kg",
+            ["Mass on the ground per run", f"{analysis.field_summary.ground_mass_per_run_kg:.2f} kg"
+             + (" (stones sampled over a mass range: not a mass budget)" if analysis.mode == "dark flight from release" else ""),
              f"{sum(f.mass_kg for f in recoveries):.3f} kg found"],
             ["Largest stone (median over runs)", _fmt_mass(analysis.field_summary.largest_fragment_kg),
              _fmt_mass(max((f.mass_kg for f in recoveries), default=float("nan")))],
@@ -703,7 +713,8 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
     if analysis.mode == "full flight":
         rows.append(["Meteoroid and fragmentation", case.config["meteoroid"][options_variant(analysis)].get("source", "-")])
     if analysis.mode == "dark flight from release":
-        rows.append(["Release point", case.config["dark_flight_release"].get("source", "-")])
+        for entry in case._release_entries():
+            rows.append([f"Release: {entry.get('label', '-')}", entry.get("source", "-")])
     if "monte_carlo" in case.config:
         rows.append(["Monte Carlo ranges", case.config["monte_carlo"].get("source", "-")])
     times = ", ".join(f"{t:%Y-%m-%d %H:%M} UTC" for t in case.wind_times_utc)

@@ -1,8 +1,9 @@
 """Strewn field from a published dark-flight release point, for falls without a fragmentation model.
 
 Many fall papers publish where the meteorites left the luminous flight
-(height, speed, direction) instead of a fragmentation model. Each Monte Carlo
-run releases a set of stones there, with:
+(height, speed, direction) instead of a fragmentation model, often one point
+for the main mass and others for fragments seen separating earlier. Each
+Monte Carlo run releases stones from every point, with:
 
 * the release point and velocity perturbed within their one-sigma errors;
 * one wind scenario of the fall;
@@ -11,6 +12,7 @@ run releases a set of stones there, with:
 Each stone is then flown to the ground (or the terrain) without breaking.
 """
 
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 import math
@@ -75,20 +77,31 @@ class StoneModel:
     drag_factor_range: tuple[float, float] = (1.0, 1.0)
 
 
+@dataclass(frozen=True)
+class ReleasePoint:
+    """One release point with its stones and errors.
+
+    Attributes:
+        release (DarkFlightRelease): Where and how fast the stones leave the luminous flight.
+        stones (StoneModel): Stones released there in each run.
+        uncertainty (ReleaseUncertainty): One-sigma errors of the point.
+        label (str): Name, e.g. "main mass" or "fragment 12".
+    """
+
+    release: DarkFlightRelease
+    stones: StoneModel
+    uncertainty: ReleaseUncertainty = ReleaseUncertainty()
+    label: str = ""
+
+
 _WORKER: dict = {}
 
 
-def _init_worker(release, stones, uncertainty, atmosphere, winds, terrain) -> None:
-    _WORKER.update(release=release, stones=stones, uncertainty=uncertainty, atmosphere=atmosphere, winds=winds,
-                   terrain=terrain)  # fmt: skip
+def _init_worker(points, atmosphere, winds, terrain) -> None:
+    _WORKER.update(points=points, atmosphere=atmosphere, winds=winds, terrain=terrain)
 
 
-def _run_one(seed: np.random.SeedSequence) -> FallResult:
-    release: DarkFlightRelease = _WORKER["release"]
-    stones: StoneModel = _WORKER["stones"]
-    sigma: ReleaseUncertainty = _WORKER["uncertainty"]
-    winds: tuple[WindProfile, ...] = _WORKER["winds"]
-    rng = np.random.default_rng(seed)
+def _perturbed(release: DarkFlightRelease, sigma: ReleaseUncertainty, rng: np.random.Generator):
     offsets = rng.standard_normal(6) * np.array(
         [sigma.lat_deg, sigma.lon_deg, sigma.height_m, sigma.speed_m_s, sigma.azimuth_deg, sigma.elevation_deg]
     )
@@ -101,51 +114,53 @@ def _run_one(seed: np.random.SeedSequence) -> FallResult:
         radiant_azimuth_deg=release.radiant_azimuth_deg + offsets[4],
         radiant_elevation_deg=release.radiant_elevation_deg + offsets[5],
     )
+    return perturbed, offsets
+
+
+def _run_one(seed: np.random.SeedSequence) -> FallResult:
+    points: tuple[ReleasePoint, ...] = _WORKER["points"]
+    winds: tuple[WindProfile, ...] = _WORKER["winds"]
+    rng = np.random.default_rng(seed)
     wind_index = int(rng.integers(len(winds)))
-    observation = perturbed.observation()
-    low, high = stones.mass_range_kg
     result = FallResult()
-    for k in range(stones.stones_per_run):
-        mass = math.exp(rng.uniform(math.log(low), math.log(high)))
-        factor = float(rng.uniform(*stones.drag_factor_range))
-        stone = MeteoroidProperties(mass, stones.shape_density_coefficient * factor, stones.ablation_coefficient,
-                                    stones.bulk_density_kg_m3, math.inf, 0.25)  # fmt: skip
-        fall = simulate_fall(observation, stone, _WORKER["atmosphere"], winds[wind_index], NumpyRandomSource(0),
-                             STONE_SETTINGS, terrain=_WORKER["terrain"])  # fmt: skip
-        result.records.extend(replace(r, fragment_id=f"s{k + 1}", drag_factor=factor) for r in fall.records)
-    result.inputs = {
-        "wind_index": wind_index,
-        "release_lat_offset_deg": float(offsets[0]),
-        "release_lon_offset_deg": float(offsets[1]),
-        "release_height_offset_m": float(offsets[2]),
-        "release_speed_offset_m_s": float(offsets[3]),
-        "release_azimuth_offset_deg": float(offsets[4]),
-        "release_elevation_offset_deg": float(offsets[5]),
-    }
+    result.inputs = {"wind_index": wind_index}
+    for p, point in enumerate(points):
+        release, offsets = _perturbed(point.release, point.uncertainty, rng)
+        prefix = "release" if len(points) == 1 else f"release{p}"
+        for name, value in zip(("lat_offset_deg", "lon_offset_deg", "height_offset_m", "speed_offset_m_s",
+                                "azimuth_offset_deg", "elevation_offset_deg"), offsets):  # fmt: skip
+            result.inputs[f"{prefix}_{name}"] = float(value)
+        observation = release.observation()
+        stones = point.stones
+        low, high = stones.mass_range_kg
+        for k in range(stones.stones_per_run):
+            mass = math.exp(rng.uniform(math.log(low), math.log(high)))
+            factor = float(rng.uniform(*stones.drag_factor_range))
+            stone = MeteoroidProperties(mass, stones.shape_density_coefficient * factor, stones.ablation_coefficient,
+                                        stones.bulk_density_kg_m3, math.inf, 0.25)  # fmt: skip
+            fall = simulate_fall(observation, stone, _WORKER["atmosphere"], winds[wind_index], NumpyRandomSource(0),
+                                 STONE_SETTINGS, terrain=_WORKER["terrain"])  # fmt: skip
+            result.records.extend(replace(r, fragment_id=f"p{p}s{k + 1}", drag_factor=factor) for r in fall.records)
     return result
 
 
 def release_monte_carlo(
-    release: DarkFlightRelease,
-    stones: StoneModel,
+    points: Sequence[ReleasePoint],
     atmosphere: AtmosphereTable,
     winds: tuple[WindProfile, ...],
     n_runs: int,
     seed: int = 0,
-    uncertainty: ReleaseUncertainty = ReleaseUncertainty(),
     terrain: "TerrainGrid | None" = None,
     n_workers: int | None = None,
 ) -> list[FallResult]:
-    """Release stones from a dark-flight release point, in parallel runs.
+    """Release stones from dark-flight release points, in parallel runs.
 
     Args:
-        release (DarkFlightRelease): Published release point.
-        stones (StoneModel): Stones released in each run.
+        points (Sequence[ReleasePoint]): Release points with their stones and errors.
         atmosphere (AtmosphereTable): Air density and temperature.
-        winds (tuple[WindProfile, ...]): Wind scenarios; each run uses one.
+        winds (tuple[WindProfile, ...]): Wind scenarios; each run uses one for all points.
         n_runs (int): Number of runs.
         seed (int): Root seed.
-        uncertainty (ReleaseUncertainty): One-sigma errors of the release.
         terrain (TerrainGrid | None): Ground heights; None for a flat ground.
         n_workers (int | None): Worker processes (default: CPU count - 1).
 
@@ -154,7 +169,7 @@ def release_monte_carlo(
     """
     seeds = np.random.SeedSequence(seed).spawn(n_runs)
     n_workers = n_workers or max(1, (os.cpu_count() or 2) - 1)
-    init_args = (release, stones, uncertainty, atmosphere, tuple(winds), terrain)
+    init_args = (tuple(points), atmosphere, tuple(winds), terrain)
     if n_workers == 1:
         _init_worker(*init_args)
         return [_run_one(s) for s in seeds]
