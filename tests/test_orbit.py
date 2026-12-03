@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 import meteorfall as mf
-from meteorfall.constants import AU_KM, GM_EARTH
-from meteorfall.orbit import geocentric_speed
+from meteorfall.constants import AU_KM, GM_EARTH, OMEGA_EARTH
+from meteorfall.orbit import geocentric_radiant, geocentric_speed, zenith_attraction
 
 
 def test_state_to_elements_curtis_example_4_3():
@@ -59,3 +59,43 @@ def test_geocentric_speed_removes_earths_potential_at_the_measurement_point(obse
     assert v_g - geocentric_speed(15830.0, r_end) == pytest.approx(54.5, abs=0.5)
     escape_speed = np.sqrt(2.0 * GM_EARTH / 6.371e6)
     assert geocentric_speed(escape_speed * (1.0 + 1e-12), 6.371e6) == pytest.approx(0.0, abs=20.0)
+
+
+def test_zenith_attraction_limits():
+    assert zenith_attraction(15e3, 11e3, 0.0) == 0.0  # radiant at the zenith
+    assert zenith_attraction(15e3, 15e3, 1.0) == 0.0  # no gravity
+    # Hamburg: v_c 15.7, v_g 11.1 km/s, z_c 23 deg -> ~4 deg (review estimate)
+    assert np.degrees(zenith_attraction(15.71e3, 11.10e3, np.radians(22.8))) == pytest.approx(3.97, abs=0.02)
+
+
+def test_rotation_correction_is_applied_to_the_velocity_vector(observation):
+    """v_inertial - v_fixed = omega x r: ~343 m/s eastwards at 42 deg N."""
+    radiant = geocentric_radiant(observation)
+    v_fixed = -radiant.entry_speed_m_s * radiant.apparent_direction
+    v_inertial = -radiant.inertial_speed_m_s * radiant.corrected_direction
+    rotation = v_inertial - v_fixed
+    expected = OMEGA_EARTH * np.linalg.norm(radiant.position_gcrs_m[:2])
+    assert np.linalg.norm(rotation) == pytest.approx(expected, rel=2e-3)
+    assert rotation @ radiant.position_gcrs_m == pytest.approx(0.0, abs=1e-3 * np.linalg.norm(rotation) * 6.4e6)
+
+
+def test_geocentric_radiant_matches_brown_et_al_2019(observation):
+    """Brown et al. (2019) Table 3: apparent (72.83 +- 0.34, 27.37 +- 0.30) deg,
+    geocentric (74.29 +- 0.39, 24.71 +- 0.36) deg, v_g = 11.1 +- 0.07 km/s."""
+    radiant = geocentric_radiant(observation)
+    assert radiant.apparent_ra_dec_deg == pytest.approx((72.83, 27.37), abs=0.34)
+    assert radiant.geocentric_ra_dec_deg == pytest.approx((74.29, 24.71), abs=0.36)
+    assert radiant.geocentric_speed_m_s == pytest.approx(11.1e3, abs=70.0)
+
+
+def test_orbit_matches_brown_et_al_2019(observation, ephemeris):
+    """Within the 1-sigma uncertainties of Brown et al. (2019), except Omega:
+    analytic reductions differ by up to ~0.15 deg in Omega at low inclination
+    (Clark & Wiegert 2011), more than their quoted +-0.03 deg."""
+    elements = mf.orbit_from_entry(observation, ephemeris).as_degrees()
+    assert elements["a"] == pytest.approx(2.73, abs=0.05)
+    assert elements["e"] == pytest.approx(0.661, abs=0.006)
+    assert elements["i"] == pytest.approx(0.604, abs=0.11)
+    assert elements["argp"] == pytest.approx(211.65, abs=0.3)
+    assert elements["raan"] == pytest.approx(296.421, abs=0.15)
+    assert elements["a"] * (1.0 - elements["e"]) == pytest.approx(0.926, abs=0.002)  # perihelion

@@ -13,7 +13,7 @@ from .cases import (
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .frames import EarthEphemeris
 from .kepler import KeplerianElements, state_to_elements
-from .orbit import orbit_from_entry
+from .orbit import GeocentricRadiant, geocentric_radiant, orbit_from_entry
 from .randomness import NumpyRandomSource, SequenceRandomSource
 from .simulation import FallResult, FragmentRecord, MassBudget, Outcome, run_monte_carlo, simulate_fall
 from .strewn_field import FieldStatistics, MassRange, MonteCarloSummary, TrackFrame, recovered_statistics

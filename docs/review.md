@@ -129,6 +129,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R7 | Sidereal rotation rate and IERS GM⊕ | Impact points move by < 2 m; orbit $a$ −0.002 AU, angles < 0.002°. The ground stays at 260 m: a DEM and the geoid (≈ −35 m in Michigan) are left for the terrain and wind update |
 | R15 | Earth's heliocentric state (Earth − Sun) instead of barycentric, with $\mu_\odot$ | $a$ 2.862 → 2.781 AU, $e$ 0.674 → 0.666, $\Omega$ 296.04 → 296.57°, $\omega$ 211.04 → 210.41°, $i$ unchanged. Brown et al.: 2.73, 0.661, 296.42°, 211.65°, 0.60° |
 | R13 | $v_g$ evaluated at the start point (83 km), where the entry speed was measured | $v_g$ +54 m/s; $a$ 2.781 → 2.812 AU, $e$ 0.666 → 0.669; angles change < 0.03° |
+| R12 | Ceplecha (1987) reduction: rotation correction applied to the velocity vector, zenith attraction (Δz = 3.97°) | Geocentric radiant (74.33°, 24.69°), $v_g$ = 11.105 km/s (Brown: 74.29°, 24.71°, 11.1 km/s). Orbit $a$ 2.812 → 2.726 AU, $e$ 0.669 → 0.660, $i$ 1.414 → 0.596°, $\Omega$ 296.569 → 296.506°, $\omega$ 210.429 → 211.589°: all within Brown et al.'s 1σ except $\Omega$ (0.085° off, ±0.03° quoted) |
 
 ## Thesis Text Errata
 
