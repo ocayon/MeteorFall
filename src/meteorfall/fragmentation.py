@@ -34,6 +34,8 @@ class Fragment:
         strength_pa (float): Aerodynamic strength (breakup dynamic pressure) [Pa].
         drag_factor (float): Factor on the shape-density coefficient K for this
             fragment (its shape); 1 for the calibrated K.
+        trigger_height_m (float): Height at which the fragment breaks up whatever
+            its dynamic pressure [m]; -inf for none (used for observed events).
     """
 
     fragment_id: str
@@ -41,6 +43,7 @@ class Fragment:
     state: np.ndarray
     strength_pa: float
     drag_factor: float = 1.0
+    trigger_height_m: float = -math.inf
 
 
 @dataclass(frozen=True)
@@ -138,7 +141,9 @@ class FragmentationEvent:
     """A fragmentation of the main body, as observed in a fireball light curve.
 
     The main body breaks when its dynamic pressure reaches
-    ``dynamic_pressure_pa``. It releases a fraction of its mass as dust (which
+    ``dynamic_pressure_pa`` or when it descends through ``height_m``,
+    whichever comes first; an event observed in a light curve is best
+    anchored to its height (pressure ``math.inf``). It releases a fraction of its mass as dust (which
     ablates at once and makes the flare), sheds a fraction as fragments, and
     keeps the rest. A terminal event destroys the main body: everything that is
     not dust becomes fragments. Fractions are drawn uniformly from their ranges.
@@ -153,6 +158,8 @@ class FragmentationEvent:
         mass_index (float): s of the cumulative mass distribution of the shed
             fragments, N(>m) proportional to m^-s.
         terminal (bool): The main body does not survive the event.
+        height_m (float | None): Height of the event [m]; None for a purely
+            pressure-triggered event.
     """
 
     dynamic_pressure_pa: float
@@ -161,6 +168,12 @@ class FragmentationEvent:
     n_fragments: int
     mass_index: float = 1.0
     terminal: bool = False
+    height_m: float | None = None
+
+    @property
+    def trigger_height_m(self) -> float:
+        """Height trigger for the integrator [m] (-inf when the event has no height)."""
+        return -math.inf if self.height_m is None else self.height_m
 
 
 SMALLEST_RELATIVE_MASS = 1e-4

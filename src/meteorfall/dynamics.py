@@ -137,8 +137,18 @@ class FragmentDynamics:
         ux, uy, uz = y[3] - wx, y[4] - wy, y[5] - wz
         return self.atmosphere.density(height) * (ux * ux + uy * uy + uz * uz)
 
-    def events(self, strength_pa: float) -> list:
-        """Terminal events: ground reached, mass below threshold, breakup."""
+    def events(self, strength_pa: float, trigger_height_m: float = -math.inf) -> list:
+        """Terminal events: ground reached, mass below threshold, breakup.
+
+        Args:
+            strength_pa (float): Breakup dynamic pressure [Pa].
+            trigger_height_m (float): Height at which the fragment breaks up
+                whatever its dynamic pressure [m]; -inf for none.
+
+        Returns:
+            list: Event functions for ``solve_ivp``, in the order ground,
+            ablated, breakup, and (if finite) the height trigger.
+        """
 
         def ground(t, y):
             return geodetic_height(y[0], y[1], y[2]) - self.ground_height_m
@@ -149,6 +159,13 @@ class FragmentDynamics:
         def breakup(t, y):
             return strength_pa - self.dynamic_pressure(y)
 
-        for event in (ground, ablated, breakup):
+        events = [ground, ablated, breakup]
+        if math.isfinite(trigger_height_m):
+
+            def height_trigger(t, y):
+                return geodetic_height(y[0], y[1], y[2]) - trigger_height_m
+
+            events.append(height_trigger)
+        for event in events:
             event.terminal = True
-        return [ground, ablated, breakup]
+        return events

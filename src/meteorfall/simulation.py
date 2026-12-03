@@ -36,7 +36,7 @@ class Outcome(str, Enum):
     TIMEOUT = "timeout"
 
 
-_EVENT_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP)
+_EVENT_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP, Outcome.BREAKUP)
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,7 @@ class FragmentRecord:
         end_state (np.ndarray): State at the end, ECEF.
         outcome (Outcome): Why the integration ended.
         n_steps (int): Number of accepted solver steps.
+        drag_factor (float): Factor on K the fragment flew with (its shape).
     """
 
     fragment_id: str
@@ -60,6 +61,7 @@ class FragmentRecord:
     end_state: np.ndarray
     outcome: Outcome
     n_steps: int
+    drag_factor: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -180,7 +182,7 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         method="RK45",
         rtol=settings.relative_tolerance,
         atol=settings.absolute_tolerance,
-        events=dynamics.events(fragment.strength_pa),
+        events=dynamics.events(fragment.strength_pa, fragment.trigger_height_m),
     )
     if solution.status < 0:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: {solution.message}")
@@ -200,6 +202,7 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         end_state=np.array(end_state, dtype=float),
         outcome=outcome,
         n_steps=len(solution.t) - 1,
+        drag_factor=fragment.drag_factor,
     )
 
 
@@ -218,7 +221,7 @@ def integrate_fragment_compiled(fragment: Fragment, model: CompiledFragmentModel
         FragmentRecord: Start and end of the integration and its outcome.
     """
     code, end_time, end_state, n_steps = model.integrate(
-        fragment.time_s, fragment.state, fragment.strength_pa, fragment.drag_factor
+        fragment.time_s, fragment.state, fragment.strength_pa, fragment.drag_factor, fragment.trigger_height_m
     )
     if code == STEP_TOO_SMALL:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: step size too small")
@@ -230,13 +233,16 @@ def integrate_fragment_compiled(fragment: Fragment, model: CompiledFragmentModel
         end_state=np.array(end_state, dtype=float),
         outcome=_COMPILED_OUTCOMES[code],
         n_steps=int(n_steps),
+        drag_factor=fragment.drag_factor,
     )
 
 
 def _below_threshold_record(fragment: Fragment) -> FragmentRecord:
     """Record of a fragment born below the minimum mass: not integrated."""
     state = np.array(fragment.state, dtype=float)
-    return FragmentRecord(fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.ABLATED, 0)
+    return FragmentRecord(
+        fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.ABLATED, 0, fragment.drag_factor
+    )
 
 
 def simulate_fall(
@@ -289,7 +295,10 @@ def simulate_fall(
     result = FallResult()
     events = properties.events
     initial_strength = events[0].dynamic_pressure_pa if events else properties.strength_pa
-    pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), initial_strength)]
+    initial_trigger = events[0].trigger_height_m if events else -math.inf
+    pending = [
+        Fragment("1", 0.0, observation.initial_state(properties.mass_kg), initial_strength, 1.0, initial_trigger)
+    ]
     next_event = {"1": 0} if events else {}  # fragment id of the main body -> index of its next event
     while pending:
         fragment = pending.pop()
@@ -329,6 +338,7 @@ def simulate_fall(
                 if main is not None:
                     if following < len(events):
                         next_event[main.fragment_id] = following
+                        main = replace(main, trigger_height_m=events[following].trigger_height_m)
                     children = [main, *children]
             if drag_factor_range is not None:
                 low, high = drag_factor_range
@@ -360,6 +370,8 @@ class FallUncertainty:
             nominal wind.
         event_pressure_factor (tuple[float, float] | None): Range of a factor
             applied to all event pressures of a run.
+        event_height_offset_m (tuple[float, float] | None): Range of an offset
+            added to the heights of all height-triggered events of a run [m].
         fragment_drag_factor (tuple[float, float] | None): Range of a factor on
             K drawn for each fragment born at a breakup (its shape); the main
             body keeps the calibrated K.
@@ -368,6 +380,7 @@ class FallUncertainty:
     trajectory: TrajectoryUncertainty | None = None
     winds: tuple[WindProfile, ...] = ()
     event_pressure_factor: tuple[float, float] | None = None
+    event_height_offset_m: tuple[float, float] | None = None
     fragment_drag_factor: tuple[float, float] | None = None
 
     def draw(
@@ -398,6 +411,13 @@ class FallUncertainty:
             events = tuple(replace(e, dynamic_pressure_pa=e.dynamic_pressure_pa * factor) for e in properties.events)
             properties = replace(properties, events=events)
             inputs["event_pressure_factor"] = factor
+        if self.event_height_offset_m is not None and any(e.height_m is not None for e in properties.events):
+            offset = float(rng.uniform(*self.event_height_offset_m))
+            events = tuple(
+                e if e.height_m is None else replace(e, height_m=e.height_m + offset) for e in properties.events
+            )
+            properties = replace(properties, events=events)
+            inputs["event_height_offset_m"] = offset
         return observation, properties, wind, inputs
 
 

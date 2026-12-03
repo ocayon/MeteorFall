@@ -196,7 +196,7 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 
 Where the meteorites were found, the calibrated model with GFS wind lands stones about 8 times heavier than the finds (300–400 g at the end-point projection, where 20–60 g were found): its mass sorting is shifted up-track. Without wind the masses agree (−0.03 decades), but nothing spreads the stones across the track. The wind direction and spread are needed; its along-track drift is too strong.
 
-**Monte Carlo with the uncertain inputs sampled.** `mf.FallUncertainty` draws, for each run, the trajectory within Brown et al.'s errors, one wind scenario (GFS interpolated to 01:08, 01:30, 02:00, 02:30 or 03:00 UT, since when the wind changed is not known), a factor of 0.95–1.05 on the event pressures and, for each fragment, a factor of 0.67–1.33 on $K$ for its shape (0.67 is a sphere; the upper end is an assumption). `scripts/hamburg_monte_carlo.py`, 1000 runs in 47 s; 2 runs are discarded because the main body never reached the observed terminal flare.
+**Monte Carlo with the uncertain inputs sampled.** `mf.FallUncertainty` draws, for each run, the trajectory within Brown et al.'s errors, one wind scenario (GFS interpolated to 01:08, 01:30, 02:00, 02:30 or 03:00 UT, since when the wind changed is not known), a factor of 0.95–1.05 on the event pressures and, for each fragment, a factor of 0.67–1.33 on $K$ for its shape (0.67 is a sphere; the upper end is an assumption). `scripts/hamburg_monte_carlo.py`, 1000 runs in 47 s; 2 runs were discarded because the main body never reached the pressure-triggered terminal flare (superseded by the height-anchored flares below).
 
 - Field of 1–110 g stones: median along −4.11 km (finds −0.53), cross spread 0.48 km (0.44).
 - At the finds: 82 % are covered by at least one run, 15 % of runs put a stone within 250 m, and the stones there are 7 times heavier than the finds (median log₁₀ ratio −0.83). Later wind times do worse (03 UT: −1.19).
@@ -213,6 +213,21 @@ What would close it (100 runs each, calibrated case, GFS 01:08 UT):
 | Wind × 0.5 and sphere drag | −1.28 | 47 % | −0.29 |
 
 The fragments' drag is the strongest lever: $K$ is fitted to the main body ($\Gamma A$ = 1.04, 1.5 times a sphere's), and smaller stones may be more compact. The wind is the other: GFS may overstate the headwind at 10–25 km. ERA5 does not remove the offset (median −4.57 km with ERA5 against −4.33 km with GFS; [wind.md](wind.md)), so the wind source is not the cause; radiosondes remain to be checked; falls with stone shapes and dark-flight data (Novo Mesto, Murrili, see [validation_data.md](validation_data.md)) can constrain the drag of fragments.
+
+**Flares anchored at their observed heights (current state).** The fragments of the pressure-triggered case stopped glowing (slowed below 3 km/s) at a median of 22.9 km, while the luminous trajectory was observed down to 19.73 km: flare 2 fired at ~24 km instead of 22.6 km, so the stones began their dark flight too high. `FragmentationEvent.height_m` now triggers an event when the main body descends through its observed height, and `mf.hamburg_2018_calibrated()` places the three events at 48, 26.5 and 22.6 km. Without any fitting, the model's dynamic pressures there are 0.30, 5.6 and 7.2 MPa, as Brown et al. report (~0.3, > 5, > 7 MPa), and its fragments glow down to a median of 20.1 km (lowest 19.2 km; `meteorfall.diagnostics.luminous_end`). No run needs discarding any more.
+
+The Monte Carlo (`scripts/hamburg_monte_carlo.py`, 1000 runs in 37 s, ERA5 at the fall time and every half hour to 03 UT, event heights ±300 m, fragment shapes $K$ × 0.67–1.33):
+
+| | Model | Finds |
+|---|---|---|
+| Median along-track, 1–110 g | −3.91 km | −0.53 km |
+| Mean cross-track | −0.37 km | −0.39 km |
+| Cross-track spread | 0.49 km | 0.44 km |
+| Finds covered by at least one run | 86 % | |
+| Runs with a stone within 250 m of a find | 21 % (36 % with the wind at the fall time) | |
+| Median log₁₀(m_find / m_model) at the finds | −0.67 (stones 4.7 × too heavy) | |
+
+The cross-track position and spread match; along the track the stones still land about 3.4 km short of the finds, although they are now released at the observed heights and speeds. Brown et al.'s independent dark-flight model shows the same ("the finds of tens of gram-sized fragments on Bass Lake are several kilometers west of our prediction from the endpoint release"), so the remaining offset is in the dark flight common to both models, or in the data (trajectory end point, winds). The wind at the fall time matches better than later winds (−0.62 against −1.06 decades at 03 UT), unlike Brown et al.'s radiosonde result. Next: Novo Mesto as an independent test of the dark flight.
 
 ## Thesis Text Errata
 

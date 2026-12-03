@@ -25,6 +25,7 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=33, help="number of Monte Carlo falls")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed")
+    parser.add_argument("--wind", choices=("gfs", "era5"), default="gfs", help="wind source (gfs: as the thesis)")
     parser.add_argument("--calibrated", action="store_true",
                         help="fragmentation events of Brown et al. (2019) instead of the thesis cascade")  # fmt: skip
     parser.add_argument("--clones", type=int, default=10000, help="number of orbit Monte Carlo clones")
@@ -47,8 +48,7 @@ def main() -> None:
     observation = mf.hamburg_2018()
     properties = mf.hamburg_2018_calibrated() if args.calibrated else mf.hamburg_2018_thesis_baseline()
     atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
-    gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
-    wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg)
+    wind = mf.hamburg_2018_winds(args.wind)[0]  # at the fall time
     frame = mf.TrackFrame.from_observation(observation)
 
     unbroken = replace(properties, strength_pa=1e15, events=())

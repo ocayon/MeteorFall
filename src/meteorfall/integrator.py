@@ -44,7 +44,8 @@ _E2 = WGS84_F * (2.0 - WGS84_F)
 _EP2 = (_A_WGS * _A_WGS - _B_WGS * _B_WGS) / (_B_WGS * _B_WGS)
 
 # Indices into the parameter vector
-_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH = range(10)
+_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH, _TRIGGER = range(11)
+_N_EVENTS = 4  # ground, minimum mass, breakup (pressure), breakup (height trigger)
 
 
 @numba.njit(cache=True)
@@ -153,11 +154,14 @@ def _rhs(y, out, params, log_rho, temperature, wind):
 
 @numba.njit(cache=True)
 def _event(index, y, params, log_rho, wind):
-    """Event functions: 0 ground, 1 minimum mass, 2 breakup (as ``FragmentDynamics.events``)."""
+    """Event functions: 0 ground, 1 minimum mass, 2 breakup by pressure, 3 breakup by height
+    (as ``FragmentDynamics.events``)."""
     if index == GROUND:
         return _geodetic_height(y[0], y[1], y[2]) - params[_GROUND]
     if index == ABLATED:
         return y[6] - params[_MIN_MASS]
+    if index == 3:
+        return _geodetic_height(y[0], y[1], y[2]) - params[_TRIGGER]
     height = _geodetic_height(y[0], y[1], y[2])
     wx, wy, wz = _wind(height, params, wind)
     ux, uy, uz = y[3] - wx, y[4] - wy, y[5] - wz
@@ -268,9 +272,9 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
         h1 = (0.01 / max(d1, d2)) ** (1.0 / 5.0)
     h_abs = min(100.0 * h0, h1, interval)
 
-    g = np.zeros(3)
-    g_new = np.zeros(3)
-    for e in range(3):
+    g = np.zeros(_N_EVENTS)
+    g_new = np.zeros(_N_EVENTS)
+    for e in range(_N_EVENTS):
         g[e] = _event(e, y, params, log_rho, wind)
 
     n_steps = 0
@@ -337,7 +341,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
         first_root = 0.0
         Q = np.zeros((n, _P.shape[1]))
         dense_ready = False
-        for e in range(3):
+        for e in range(_N_EVENTS):
             g_new[e] = _event(e, y, params, log_rho, wind)
             up = g[e] <= 0.0 and g_new[e] >= 0.0
             down = g[e] >= 0.0 and g_new[e] <= 0.0
@@ -358,7 +362,8 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
         if first_event >= 0:
             y_end = np.zeros(n)
             _dense(first_root, t_old, h, y_old, Q, y_end)
-            return first_event, first_root, y_end, n_steps
+            outcome = BREAKUP if first_event == 3 else first_event
+            return outcome, first_root, y_end, n_steps
     return TIMEOUT, t, y, n_steps
 
 
@@ -399,7 +404,7 @@ class CompiledFragmentModel:
     ) -> "CompiledFragmentModel":
         """Pack the model into arrays for the compiled integrator."""
         altitude = np.asarray(wind.altitude_m, dtype=np.float64)
-        params = np.zeros(10)
+        params = np.zeros(11)
         params[_H0] = atmosphere.h0
         params[_DH] = atmosphere.dh
         params[_Z0] = altitude[0]
@@ -420,7 +425,12 @@ class CompiledFragmentModel:
         )
 
     def integrate(
-        self, time_s: float, state: np.ndarray, strength_pa: float, drag_factor: float = 1.0
+        self,
+        time_s: float,
+        state: np.ndarray,
+        strength_pa: float,
+        drag_factor: float = 1.0,
+        trigger_height_m: float = -math.inf,
     ) -> tuple[int, float, np.ndarray, int]:
         """Integrate one fragment until its first terminal event.
 
@@ -429,6 +439,8 @@ class CompiledFragmentModel:
             state (np.ndarray): Start state [x, y, z, vx, vy, vz, m], ECEF.
             strength_pa (float): Breakup dynamic pressure of the fragment [Pa].
             drag_factor (float): Factor on K for this fragment (shape).
+            trigger_height_m (float): Height below which the fragment breaks up
+                whatever its dynamic pressure [m] (-inf: no height trigger).
 
         Returns:
             tuple[int, float, np.ndarray, int]: Outcome code (GROUND, ABLATED,
@@ -437,6 +449,7 @@ class CompiledFragmentModel:
         params = self.params.copy()
         params[_STRENGTH] = strength_pa
         params[_K] *= drag_factor
+        params[_TRIGGER] = trigger_height_m
         return _integrate(
             float(time_s),
             np.ascontiguousarray(state, dtype=np.float64),

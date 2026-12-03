@@ -7,12 +7,15 @@ from .cases import (
     RecoveredMeteorite,
     TrajectoryUncertainty,
     hamburg_2018,
+    HAMBURG_2018_WIND_TIMES_UTC,
     hamburg_2018_calibrated,
     hamburg_2018_data_dir,
+    hamburg_2018_fall_uncertainty,
     hamburg_2018_recoveries,
     hamburg_2018_reference_orbit,
     hamburg_2018_thesis_baseline,
     hamburg_2018_uncertainty,
+    hamburg_2018_winds,
 )
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .era5 import Era5WindSubset, fetch_era5, profile_from_era5

@@ -1,11 +1,14 @@
 """Event fragmentation model: mass and momentum balance, and the calibrated Hamburg case."""
 
+from dataclasses import replace
+import math
 import re
 
 import numpy as np
 import pytest
 
 import meteorfall as mf
+from meteorfall.diagnostics import breakup_table, luminous_end
 from meteorfall.fragmentation import BreakupConditions, Fragment, FragmentationEvent, apply_event, power_law_weights
 from meteorfall.geodesy import geodetic_height
 
@@ -55,15 +58,33 @@ def test_power_law_weights():
 def test_calibrated_hamburg_fragments_where_brown_et_al_saw_the_flares(observation, atmosphere, wind):
     properties = mf.hamburg_2018_calibrated()
     result = mf.simulate_fall(observation, properties, atmosphere, wind, mf.NumpyRandomSource(4))
-    main_breakups = [r for r in result.records if r.outcome is mf.Outcome.BREAKUP and re.fullmatch(r"1(\[0\])*", r.fragment_id)]
-    heights_km = [geodetic_height(*r.end_state[:3]) / 1e3 for r in main_breakups]
-    assert len(heights_km) == 3
-    assert heights_km[0] == pytest.approx(48.0, abs=1.0)
-    assert heights_km[1] == pytest.approx(26.5, abs=0.7)  # flare 1 onset
-    assert 22.5 < heights_km[2] < 25.0  # flare 2 onset 22.6 km
+    main = [b for b in breakup_table(result, atmosphere) if b.main_body]
+    assert [b.height_m / 1e3 for b in main] == pytest.approx([48.0, 26.5, 22.6], abs=0.01)
+    # The model's pressures at the observed heights match Brown et al.: ~0.3, > 5, > 7 MPa
+    assert main[0].dynamic_pressure_pa == pytest.approx(0.3e6, rel=0.15)
+    assert main[1].dynamic_pressure_pa > 5e6 and main[2].dynamic_pressure_pa > 6.5e6
+    assert not any(re.fullmatch(r"1(\[0\])*", r.fragment_id) for r in result.ground_records)
     budget = result.mass_budget()
     assert 0.3 < budget.ground < 8.0  # Brown et al.: about 1 kg end mass
     assert abs(budget.residual) < 1e-9
+    dynamics = mf.FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m)
+    assert 18.5e3 < luminous_end(result, dynamics).height_m < 21.0e3  # observed: 19.73 km
+
+
+@pytest.mark.parametrize("solver", ["numba", "scipy"])
+def test_height_trigger_fires_even_when_the_pressure_is_out_of_reach(observation, properties, atmosphere, wind, solver):
+    event = FragmentationEvent(math.inf, (0.5, 0.5), (0.1, 0.1), 3, terminal=True, height_m=30.0e3)
+    body = replace(properties, mass_kg=50.0, events=(event,))
+    result = mf.simulate_fall(observation, body, atmosphere, wind, mf.NumpyRandomSource(1), mf.IntegrationSettings(solver=solver))
+    first = result.records[0]
+    assert first.outcome is mf.Outcome.BREAKUP
+    assert geodetic_height(*first.end_state[:3]) == pytest.approx(30.0e3, abs=1.0)
+
+
+def test_breakup_table_dust_matches_the_mass_budget(observation, atmosphere, wind):
+    result = mf.simulate_fall(observation, mf.hamburg_2018_calibrated(), atmosphere, wind, mf.NumpyRandomSource(6))
+    table = breakup_table(result, atmosphere)
+    assert sum(b.dust_kg for b in table) == pytest.approx(result.mass_budget().dust, rel=1e-12)
 
 
 def test_thesis_cascade_is_unchanged_without_events(observation, properties, atmosphere, wind):

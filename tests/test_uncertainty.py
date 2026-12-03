@@ -67,3 +67,15 @@ def test_drag_factor_is_the_same_in_both_solvers(observation, small_body, atmosp
     assert [r.fragment_id for r in compiled.records] == [r.fragment_id for r in reference.records]
     for a, b in zip(compiled.records, reference.records):
         assert np.linalg.norm(a.end_state[:3] - b.end_state[:3]) < 0.1  # [m]
+
+
+def test_event_height_offset_moves_the_observed_events(observation, atmosphere, wind):
+    from meteorfall.diagnostics import breakup_table
+
+    uncertainty = mf.FallUncertainty(event_height_offset_m=(-300.0, 300.0))
+    results = run(observation, mf.hamburg_2018_calibrated(), atmosphere, wind, uncertainty, n_runs=3)
+    for result in results:
+        offset = result.inputs["event_height_offset_m"]
+        assert -300.0 <= offset <= 300.0
+        heights = [b.height_m for b in breakup_table(result, atmosphere) if b.main_body]
+        assert heights == pytest.approx([48.0e3 + offset, 26.5e3 + offset, 22.6e3 + offset], abs=10.0)

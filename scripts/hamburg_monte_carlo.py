@@ -1,36 +1,32 @@
 """Monte Carlo of the Hamburg (2018) fall with the uncertain inputs sampled.
 
-Each run draws:
+The fragmentation is the calibrated event model (``mf.hamburg_2018_calibrated``):
+the flares Brown et al. (2019) observed, anchored to their observed heights.
+Each run draws (``mf.hamburg_2018_fall_uncertainty``):
 
 * the trajectory, turned about its end point within Brown et al.'s errors
   (radiant elevation 0.29 deg, azimuth 1.2 deg, speed 0.05 km/s);
-* the wind, from GFS interpolated to a time between 01:08 and 03:00 UT
-  (Brown et al. found their radiosonde winds matched the finds best when
-  interpolated to 03 UT; when the wind changed is not known);
-* a common factor of 0.95-1.05 on the pressures of the fragmentation events;
+* the wind, at the fall time or every half hour to 03 UT (Brown et al. found
+  their radiosonde winds matched the finds best when interpolated to 03 UT);
+* a common offset of +-300 m on the heights of the fragmentation events;
 * for each fragment, a factor of 0.67-1.33 on the drag coefficient K (its
   shape): 0.67 is a sphere, the upper end is an assumption for flatter stones.
 
-The fragmentation is the calibrated event model (``mf.hamburg_2018_calibrated``).
-Runs in which the main body does not reach the terminal flare and lands whole
-are discarded: the flare was observed, so they contradict the observation.
 The script prints the field, the comparison at each find, how much each input
 moves the field, and draws the strewn field.
 
-    python scripts/hamburg_monte_carlo.py --runs 1000
+    python scripts/hamburg_monte_carlo.py --runs 1000 [--wind gfs]
 """
 
 import argparse
-from dataclasses import replace
 from pathlib import Path
-import re
 import time
 
 import numpy as np
 
 import meteorfall as mf
+from meteorfall.diagnostics import is_main_body
 
-WIND_TIMES_UT = (4109.0 / 3600.0, 1.5, 2.0, 2.5, 3.0)
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / "figures"
 
 
@@ -38,13 +34,9 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=1000, help="number of Monte Carlo falls")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed")
+    parser.add_argument("--wind", choices=("era5", "gfs"), default="era5", help="wind source")
     parser.add_argument("--no-figure", action="store_true", help="do not draw the strewn field")
     return parser.parse_args()
-
-
-def main_body_landed(result: mf.FallResult) -> bool:
-    """True if the main body reached the ground instead of breaking at the terminal event."""
-    return any(re.fullmatch(r"1(\[0\])*", r.fragment_id) for r in result.ground_records)
 
 
 def run_median_along(result: mf.FallResult, frame: mf.TrackFrame, mass_range: mf.MassRange) -> float:
@@ -61,17 +53,8 @@ def main() -> None:
     observation = mf.hamburg_2018()
     properties = mf.hamburg_2018_calibrated()
     atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
-    gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
-    winds = tuple(
-        mf.profile_from_gfs(replace(gfs, time_event_s=hours * 3600.0), observation.end_lat_deg, observation.end_lon_deg)
-        for hours in WIND_TIMES_UT
-    )
-    uncertainty = mf.FallUncertainty(
-        trajectory=mf.hamburg_2018_uncertainty(),
-        winds=winds,
-        event_pressure_factor=(0.95, 1.05),
-        fragment_drag_factor=(0.67, 1.33),
-    )
+    winds = mf.hamburg_2018_winds(args.wind)
+    uncertainty = mf.hamburg_2018_fall_uncertainty(winds)
     frame = mf.TrackFrame.from_observation(observation)
     recoveries = mf.hamburg_2018_recoveries()
 
@@ -79,10 +62,10 @@ def main() -> None:
     results = mf.run_monte_carlo(
         observation, properties, atmosphere, winds[0], n_runs=args.runs, seed=args.seed, uncertainty=uncertainty
     )
-    print(f"Monte Carlo: {args.runs} runs in {time.perf_counter() - start:.0f} s")
-    rejected = [r for r in results if main_body_landed(r)]
-    results = [r for r in results if not main_body_landed(r)]
-    print(f"  {len(rejected)} runs discarded: the main body did not reach the observed terminal flare")
+    print(f"Monte Carlo ({args.wind.upper()} wind): {args.runs} runs in {time.perf_counter() - start:.0f} s")
+    landed = sum(any(is_main_body(r) for r in result.ground_records) for result in results)
+    if landed:
+        print(f"  WARNING: in {landed} runs the main body reached the ground without its terminal fragmentation")
     summary = mf.MonteCarloSummary.from_results(results, frame)
     field = summary.field
     recovered = mf.recovered_statistics(recoveries, frame)
@@ -96,8 +79,8 @@ def main() -> None:
     print("| Runs | finds | covered | runs with a stone there | median log10(m_find/m_model) | median abs |")
     print("|---|---|---|---|---|---|")
     groups = {"all": results}
-    for index, hours in enumerate(WIND_TIMES_UT):
-        groups[f"wind {hours:.2f} UT"] = [r for r in results if r.inputs["wind_index"] == index]
+    for index, epoch in enumerate(mf.HAMBURG_2018_WIND_TIMES_UTC):
+        groups[f"wind {epoch:%H:%M} UT"] = [r for r in results if r.inputs["wind_index"] == index]
     for label, group in groups.items():
         score = mf.FindScore.from_comparisons(mf.compare_finds(group, recoveries, frame))
         print(f"| {label} ({len(group)}) | {score.n_finds} | {100 * score.covered_fraction:.0f}% | {100 * score.mean_hit_fraction:.0f}% "
@@ -106,7 +89,7 @@ def main() -> None:
     medians = np.array([run_median_along(r, frame, mf.MassRange()) for r in results])
     valid = np.isfinite(medians)
     print("\nWhat moves the field: correlation of each run's input with its median along-track position (1-110 g)")
-    for name in ("slope_offset_deg", "azimuth_offset_deg", "speed_offset_m_s", "wind_index", "event_pressure_factor"):
+    for name in ("slope_offset_deg", "azimuth_offset_deg", "speed_offset_m_s", "wind_index", "event_height_offset_m"):
         values = np.array([r.inputs[name] for r in results], dtype=float)
         correlation = np.corrcoef(values[valid], medians[valid])[0, 1]
         print(f"  {name:22s} r = {correlation:+.2f}")
