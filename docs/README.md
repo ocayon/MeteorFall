@@ -16,22 +16,27 @@
    - NEO groups, Tisserand parameter, Jupiter resonances
    - Escape-route probability models (Granvik, NEOMOD, Deam et al.) and their size ranges
 
+3. **[origin.md](origin.md)** - How the origin of a meteoroid is estimated, and for which meteoroids it works
+   - Fireball → geocentric radiant → heliocentric orbit → orbit cloud → NEO group, Tisserand parameter, resonances
+   - Escape-route probabilities and parent bodies (planned / outside the model)
+   - Limits: slow, low-inclination, near-parabolic and unobserved falls; size and composition
+
 ## Review
 
-3. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
+4. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
    - Ranked findings for the trajectory model (wind coupling, fragmentation cascade, separation law)
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
    - Python port plan
 
-4. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+5. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
    - MATLAB reference harness and its overrides
    - Component and end-to-end comparisons (same random draws)
    - Run time, MATLAB vs Python
 
 ## Figures
 
-5. **[plotting.md](plotting.md)** - Figures and the approach animation
+6. **[plotting.md](plotting.md)** - Figures and the approach animation
    - Strewn field against the recovered meteorites, atmospheric flight of one fall
    - Heliocentric orbit among the planets, source-region (a, e) and (a, i) diagrams
    - Animation from the Solar System down to the strewn field, and how to regenerate it

@@ -126,7 +126,7 @@ Brown et al. conclude that Hamburg most likely came from the middle-to-outer bel
 | $q$ / $Q$ [AU] | 0.926 ± 0.001 / 4.52 ± 0.11 | 0.926 ± 0.001 / 4.5 ± 0.1 |
 | $T_J$ | 2.997 ± 0.036 | 2.99 ± 0.003 |
 
-- The trajectory errors reproduce Brown et al.'s element errors, except $\Omega$ (twice as wide) and $T_J$ (ten times as wide). $T_J$ follows $a$ ($\partial T_J/\partial a pprox -0.5$), so ±0.05 AU in $a$ cannot give ±0.003 in $T_J$.
+- The trajectory errors reproduce Brown et al.'s element errors, except $\Omega$ (twice as wide) and $T_J$ (ten times as wide). $T_J$ follows $a$ ($\partial T_J/\partial a \approx -0.5$), so ±0.05 AU in $a$ cannot give ±0.003 in $T_J$.
 - The speed moves $a$ and $e$ together; the azimuth drives $i$ and $\Omega$.
 - All clones are Apollos. 54% have $T_J < 3$, so the orbit cannot be called asteroidal or cometary from $T_J$ alone.
 - The present $a$ lies between the 3:1 (−0.22 AU) and 5:2 (+0.10 AU) resonances in 96% of the clones (mid belt). That is a label, not an origin: escape-route probabilities need the NEO model (next section). Brown et al. give 3:1 36%, JFC 35%, 5:2 16%, ν6 12%.
