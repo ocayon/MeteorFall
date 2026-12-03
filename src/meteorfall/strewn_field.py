@@ -12,6 +12,7 @@ import math
 import numpy as np
 
 from .cases import FallObservation, RecoveredMeteorite
+from .constants import WGS84_A, WGS84_F
 from .geodesy import ecef_to_enu_vector, lla_to_ecef
 from .simulation import FallResult
 
@@ -61,6 +62,33 @@ class TrackFrame:
             along.append((east * sin_az + north * cos_az) / 1000.0)
             cross.append((-east * cos_az + north * sin_az) / 1000.0)
         return np.array(along), np.array(cross)
+
+    def to_lat_lon(self, along_km: np.ndarray, cross_km: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Latitude and longitude of track coordinates (inverse of :meth:`to_track`).
+
+        Uses the local tangent plane with the ellipsoid's radii of curvature at
+        the origin: within a few metres over a strewn field (tens of km).
+
+        Args:
+            along_km (np.ndarray): Along-track distances [km].
+            cross_km (np.ndarray): Cross-track distances [km].
+
+        Returns:
+            tuple[np.ndarray, np.ndarray]: Latitudes and longitudes [deg].
+        """
+        sin_az, cos_az = math.sin(math.radians(self.azimuth_deg)), math.cos(math.radians(self.azimuth_deg))
+        along = np.asarray(along_km, dtype=float) * 1000.0
+        cross = np.asarray(cross_km, dtype=float) * 1000.0
+        east = along * sin_az - cross * cos_az
+        north = along * cos_az + cross * sin_az
+        lat0 = math.radians(self.origin_lat_deg)
+        e2 = WGS84_F * (2.0 - WGS84_F)
+        w = math.sqrt(1.0 - e2 * math.sin(lat0) ** 2)
+        meridian = WGS84_A * (1.0 - e2) / w**3 + self.origin_height_m
+        prime_vertical = WGS84_A / w + self.origin_height_m
+        lat = self.origin_lat_deg + np.degrees(north / meridian)
+        lon = self.origin_lon_deg + np.degrees(east / (prime_vertical * math.cos(lat0)))
+        return lat, lon
 
 
 @dataclass(frozen=True)

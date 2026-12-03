@@ -8,8 +8,10 @@ mass-sorted strewn field.
 """
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from matplotlib.axes import Axes
+from matplotlib.colors import LightSource
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 import numpy as np
@@ -17,6 +19,8 @@ import numpy as np
 from ..cases import FallObservation, RecoveredMeteorite
 from ..simulation import FallResult
 from ..strewn_field import TrackFrame
+if TYPE_CHECKING:
+    from ..terrain import TerrainGrid
 from .style import (
     LIGHT,
     Theme,
@@ -51,6 +55,7 @@ def plot_strewn_field(
     recoveries_label: str = "Recovered meteorites",
     theme: Theme = LIGHT,
     note: str = "",
+    terrain: "TerrainGrid | None" = None,
 ) -> Figure:
     """Map of the ground fragments of a Monte Carlo set and mass against along-track position.
 
@@ -64,6 +69,8 @@ def plot_strewn_field(
         recoveries_label (str): Legend label of the recoveries, e.g. with their source.
         theme (Theme): Colours.
         note (str): Model configuration, shown after the number of runs.
+        terrain (TerrainGrid | None): Ground heights; drawn under the map as
+            shaded relief with contours above sea level.
 
     Returns:
         Figure: The figure.
@@ -112,6 +119,9 @@ def plot_strewn_field(
             map_axes, model_along, model_cross, model_mass, recovered_along, recovered_cross, recovered_mass,
             observation, frame, along_limits, recoveries_label, theme,
         )  # fmt: skip
+        if terrain is not None:
+            cross_middle = 0.5 * (cross_all.min() + cross_all.max())
+            _draw_terrain(map_axes, terrain, frame, along_limits, (cross_middle - cross_span, cross_middle + cross_span), theme)
         colorbar = figure.colorbar(model_points, cax=colorbar_axes)
         colorbar.set_label("Model fragment mass")
         colorbar.ax.yaxis.set_major_formatter(mass_axis_formatter())
@@ -136,6 +146,45 @@ def plot_strewn_field(
         mass_axes.set_title("Mass sorting along the track")
         mass_axes.legend(loc="upper left")
     return figure
+
+
+def _contour_step(span_m: float) -> float:
+    """Contour interval giving at most about 8 lines over ``span_m``."""
+    for step in (2.0, 5.0, 10.0, 20.0, 25.0, 50.0, 100.0, 200.0, 250.0, 500.0):
+        if span_m / step <= 8:
+            return step
+    return 1000.0
+
+
+def _draw_terrain(
+    axes: Axes,
+    terrain: "TerrainGrid",
+    frame: TrackFrame,
+    along_limits: tuple[float, float],
+    cross_limits: tuple[float, float],
+    theme: Theme,
+) -> None:
+    """Shaded relief and height contours (above sea level) under the map, resampled on the track frame."""
+    along = np.linspace(*along_limits, 400)
+    cross = np.linspace(*cross_limits, max(60, int(400 * np.ptp(cross_limits) / np.ptp(along_limits))))
+    along_grid, cross_grid = np.meshgrid(along, cross)
+    lat, lon = frame.to_lat_lon(along_grid, cross_grid)
+    above_sea = terrain.heights_at(lat, lon) - terrain.geoid_height_m
+    shade = LightSource(azdeg=315.0, altdeg=40.0).hillshade(
+        above_sea, vert_exag=3.0, dx=1000.0 * (along[1] - along[0]), dy=1000.0 * (cross[1] - cross[0])
+    )
+    autoscale = axes.get_autoscale_on()
+    axes.autoscale(False)
+    axes.imshow(shade, extent=(*along_limits, *cross_limits), origin="lower", cmap="Greys_r", vmin=-0.9, vmax=1.2,
+                alpha=0.45, aspect="auto", interpolation="bilinear", zorder=0, rasterized=True)  # fmt: skip
+    step = _contour_step(float(np.ptp(above_sea)))
+    levels = np.arange(np.ceil(above_sea.min() / step) * step, above_sea.max(), step)
+    if levels.size:
+        contours = axes.contour(along_grid, cross_grid, above_sea, levels=levels, colors=theme.ink_secondary,
+                                linewidths=0.35, alpha=0.45, zorder=1)  # fmt: skip
+        axes.clabel(contours, levels=levels[::2], fontsize=6.0, fmt="%.0f m", inline=True, inline_spacing=2)
+    axes.autoscale(autoscale)
+    axes.set_title(f"Ground map (terrain: contours every {step:.0f} m above sea level)")
 
 
 def _draw_map(

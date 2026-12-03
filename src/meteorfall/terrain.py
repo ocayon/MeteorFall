@@ -90,6 +90,15 @@ class TerrainGrid:
         lat0, dlat, lon0, dlon = self.grid_parameters
         return terrain_height(lat_deg, lon_deg, lat0, dlat, lon0, dlon, self.height_m)
 
+    def heights_at(self, lat_deg: np.ndarray, lon_deg: np.ndarray) -> np.ndarray:
+        """Vectorised :meth:`height_at` [m above the ellipsoid]."""
+        from scipy.interpolate import RegularGridInterpolator
+
+        lat = np.clip(np.asarray(lat_deg, dtype=float), self.lat_deg[0], self.lat_deg[-1])
+        lon = np.clip(np.asarray(lon_deg, dtype=float), self.lon_deg[0], self.lon_deg[-1])
+        interpolator = RegularGridInterpolator((self.lat_deg, self.lon_deg), self.height_m)
+        return interpolator(np.stack([lat.ravel(), lon.ravel()], axis=-1)).reshape(lat.shape)
+
     def save(self, path: Path) -> None:
         """Save as a compressed ``.npz`` file (heights as float32, no pickled objects)."""
         np.savez_compressed(
@@ -131,6 +140,34 @@ def terrain_height(lat_deg, lon_deg, lat0, dlat, lon0, dlon, heights) -> float:
         + a * (1 - b) * heights[i + 1, j]
         + a * b * heights[i + 1, j + 1]
     )
+
+
+GEOID_EVAL_URL = "https://geographiclib.sourceforge.io/cgi-bin/GeoidEval?input={lat:.5f}+{lon:.5f}"
+"""GeographicLib's online geoid calculator (EGM84, EGM96, EGM2008)."""
+
+
+def geoid_height_egm96(lat_deg: float, lon_deg: float) -> float:
+    """EGM96 geoid height N at a site [m], from GeographicLib's GeoidEval web service.
+
+    Only the site coordinates are sent. N changes by less than a metre over a
+    strewn field, so one value per fall is enough.
+
+    Args:
+        lat_deg (float): Latitude [deg].
+        lon_deg (float): Longitude [deg].
+
+    Returns:
+        float: N [m] (height of the geoid above the WGS84 ellipsoid).
+    """
+    import re
+
+    request = urllib.request.Request(GEOID_EVAL_URL.format(lat=lat_deg, lon=lon_deg), headers={"User-Agent": "meteorfall"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        text = response.read().decode("utf-8", errors="replace")
+    match = re.search(r"EGM96\s*=\s*([-+]?\d+(?:\.\d+)?)", re.sub(r"<[^>]+>", " ", text))
+    if match is None:
+        raise RuntimeError("GeoidEval did not return an EGM96 value")
+    return float(match.group(1))
 
 
 def decode_terrarium(rgb: np.ndarray) -> np.ndarray:

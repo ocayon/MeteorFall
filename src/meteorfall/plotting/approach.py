@@ -114,13 +114,13 @@ class Storyboard:
     descent_frames: int = 34
     fall_frames: int = 36
     field_frames: int = 30
-    hold_frames: int = 16
+    hold_frames: int = 30
     heliocentric_span_days: float = 700.0
     zoom_start_days: float = 30.0
     geocentric_start_days: float = 2.0
     descent_start_s: float = 1800.0
     luminous_share: float = 0.4
-    fps: int = 20
+    fps: int = 10
 
     @property
     def stage_frames(self) -> list[tuple[Stage, int]]:
