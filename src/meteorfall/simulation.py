@@ -169,12 +169,7 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         FragmentRecord: Start and end of the integration and its outcome.
     """
     settings = dynamics.settings
-    if fragment.drag_factor != 1.0:
-        shaped = replace(
-            dynamics.properties,
-            shape_density_coefficient=dynamics.properties.shape_density_coefficient * fragment.drag_factor,
-        )
-        dynamics = FragmentDynamics(shaped, dynamics.atmosphere, dynamics.wind, dynamics.ground_height_m, dynamics.settings)
+    dynamics = dynamics.with_drag_factor(fragment.drag_factor)
     solution = solve_ivp(
         dynamics.rhs,
         (fragment.time_s, fragment.time_s + settings.max_flight_time_s),

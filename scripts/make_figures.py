@@ -12,7 +12,16 @@ Runs a Monte Carlo set of falls, computes the orbit, and writes into
     approach.mp4                the same, if ffmpeg is installed
     approach_<stage>.png        one still per animation stage
 
-    python scripts/make_figures.py --runs 33
+The default configuration is the best current model: the flares Brown et al.
+observed, anchored at their heights (``mf.hamburg_2018_calibrated``), ERA5
+winds, and the sampled inputs of ``mf.hamburg_2018_fall_uncertainty``. The
+atmospheric-flight figure and the falling fragments of the animation show one
+representative run (``mf.representative_run``: the run whose median
+along-track position of 1-110 g stones is closest to the median of all runs);
+the strewn field shows all runs.
+
+    python scripts/make_figures.py --runs 1000
+    python scripts/make_figures.py --case thesis --wind gfs --runs 33
     python scripts/make_figures.py --quick
 """
 
@@ -72,7 +81,10 @@ ANIMATION_DPI = 100
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--runs", type=int, default=33, help="number of Monte Carlo falls (default 33)")
+    parser.add_argument("--runs", type=int, default=1000, help="number of Monte Carlo falls (default 1000)")
+    parser.add_argument("--case", choices=("calibrated", "thesis"), default="calibrated",
+                        help="fragmentation: observed events (calibrated) or the thesis cascade")  # fmt: skip
+    parser.add_argument("--wind", choices=("era5", "gfs"), default="era5", help="wind source (default era5)")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed (default 2020)")
     parser.add_argument("--quick", action="store_true", help="2 runs and a short animation, for a fast check")
     parser.add_argument("--no-animation", action="store_true", help="skip the animation")
@@ -110,19 +122,33 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     observation = mf.hamburg_2018()
-    properties = mf.hamburg_2018_thesis_baseline()
+    calibrated = args.case == "calibrated"
+    properties = mf.hamburg_2018_calibrated() if calibrated else mf.hamburg_2018_thesis_baseline()
     atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
-    gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
-    wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg)
+    winds = mf.hamburg_2018_winds(args.wind)
+    uncertainty = mf.hamburg_2018_fall_uncertainty(winds) if calibrated else None
     frame = mf.TrackFrame.from_observation(observation)
     recoveries = mf.hamburg_2018_recoveries()
+    configuration = (
+        f"observed flares, {args.wind.upper()} wind, sampled inputs" if calibrated else f"thesis cascade, {args.wind.upper()} wind"
+    )
 
     start = time.perf_counter()
-    results = mf.run_monte_carlo(observation, properties, atmosphere, wind, n_runs=n_runs, seed=args.seed)
-    print(f"Monte Carlo: {n_runs} runs in {time.perf_counter() - start:.0f} s")
+    results = mf.run_monte_carlo(
+        observation, properties, atmosphere, winds[0], n_runs=n_runs, seed=args.seed, uncertainty=uncertainty
+    )
+    print(f"Monte Carlo ({configuration}): {n_runs} runs in {time.perf_counter() - start:.0f} s")
+    chosen = mf.representative_run(results, frame)
+    run = results[chosen]
+    wind = winds[run.inputs.get("wind_index", 0)]
+    run_observation = observation.with_offsets(
+        run.inputs.get("slope_offset_deg", 0.0), run.inputs.get("azimuth_offset_deg", 0.0), run.inputs.get("speed_offset_m_s", 0.0)
+    )
     dynamics = mf.FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m)
-    fragment_paths = reintegrate_fragments(results[0], dynamics)
+    fragment_paths = reintegrate_fragments(run, dynamics)
     model_min_mass = dynamics.settings.min_fragment_mass_kg
+    run_note = f"Run {chosen} of {n_runs}, the one closest to the median field; {configuration}."
+    print(run_note)
 
     ephemeris = PlanetEphemeris.default()
     earth_ephemeris = mf.EarthEphemeris.default()
@@ -135,9 +161,9 @@ def main() -> None:
     positions = {name: ephemeris.heliocentric_ecliptic(name, [epoch])[0] for name in PLANETS}
 
     outputs = [
-        save(plot_strewn_field(results, recoveries, observation, frame, model_min_mass, f"Recovered, {SOURCE}"),
-             "strewn_field.png"),  # fmt: skip
-        save(plot_atmospheric_trajectory(fragment_paths, observation, frame, f"Observed, {SOURCE}"),
+        save(plot_strewn_field(results, recoveries, observation, frame, model_min_mass, f"Recovered, {SOURCE}",
+                               note=configuration), "strewn_field.png"),  # fmt: skip
+        save(plot_atmospheric_trajectory(fragment_paths, run_observation, frame, f"Observed, {SOURCE}", note=run_note),
              "atmospheric_trajectory.png"),  # fmt: skip
         save(plot_heliocentric_orbit(orbits, tracks, positions, epoch), "heliocentric_orbit.png"),
         save(plot_source_region(orbits, samples=clones), "source_region.png"),

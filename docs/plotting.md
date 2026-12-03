@@ -5,17 +5,22 @@
 `meteorfall.plotting` draws the results of the model with plain matplotlib. Every function takes its data as arguments and returns a `Figure` (the animation returns a `FuncAnimation`), so the same functions work for any fall. `scripts/make_figures.py` builds the full set for Hamburg into `results/figures/`, which is not under version control.
 
 ```
-python scripts/make_figures.py --runs 33     # full set, about a minute
-python scripts/make_figures.py --quick       # 2 runs and a 42-frame animation, for a fast check
+python scripts/make_figures.py                     # best configuration, 1000 runs, about 3 minutes
+python scripts/make_figures.py --case thesis --wind gfs --runs 33
+python scripts/make_figures.py --quick             # 2 runs and a 42-frame animation, for a fast check
 python scripts/make_figures.py --no-animation
 ```
 
 | Option | Default | Effect |
 |---|---|---|
-| `--runs` | 33 | Monte Carlo falls behind the strewn field |
+| `--case` | calibrated | `calibrated`: the flares Brown et al. observed, at their heights, with the sampled inputs of `mf.hamburg_2018_fall_uncertainty`; `thesis`: the thesis cascade |
+| `--wind` | era5 | `era5` or `gfs` |
+| `--runs` | 1000 | Monte Carlo falls behind the strewn field |
 | `--seed` | 2020 | Root random seed of the Monte Carlo set |
 | `--quick` | off | 2 runs and a short animation |
 | `--no-animation` | off | Static figures only |
+
+**Which run is drawn.** The strewn field and the last stage of the animation show all runs. The atmospheric-flight figure and the falling fragments of the animation show one run: `mf.representative_run` picks the run whose median along-track position of 1–110 g stones is closest to the median of all runs. This is a typical run, not the one closest to the finds. The captions name the run and the configuration.
 
 The planets come from the kernel in `$METEORFALL_SPK` (DE430 or DE440) or, if it is not set, from JPL DE440s downloaded once to the astropy cache. Nothing is hard-coded from a model run: the orbit and the strewn field are recomputed every time.
 

@@ -10,7 +10,7 @@ The data are released under the Creative Commons Attribution 4.0 International l
 |---|---|---|
 | `recovered_meteorites.csv` | `tables/main_table_02_...csv` (Table 2) | The three recovered stones: date, coordinates, mass. The finder column is omitted. |
 | `wrf_wind_profile.txt` | `dark_flight/wrf_wind_profile.txt` | WRF wind profile at the luminous end point, in radiosonde text format. |
-| `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | WMPL dark-flight endpoints of spheres and cones of 1 g to 1 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
+| `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | WMPL dark-flight endpoints of spheres and cones of 1 g to 50 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
 
 The trajectory end points, speed and the dark-flight release point (`dark_flight/darkflight_config.ini`) are entered in `meteorfall.cases` (`novo_mesto_2020`, `novo_mesto_2020_dark_flight_release`), with their source in the docstrings.
 

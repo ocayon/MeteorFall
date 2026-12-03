@@ -50,6 +50,7 @@ def plot_strewn_field(
     model_min_mass_kg: float | None = None,
     recoveries_label: str = "Recovered meteorites",
     theme: Theme = LIGHT,
+    note: str = "",
 ) -> Figure:
     """Map of the ground fragments of a Monte Carlo set and mass against along-track position.
 
@@ -62,6 +63,7 @@ def plot_strewn_field(
             fragments; drawn as a reference line in the mass panel.
         recoveries_label (str): Legend label of the recoveries, e.g. with their source.
         theme (Theme): Colours.
+        note (str): Model configuration, shown after the number of runs.
 
     Returns:
         Figure: The figure.
@@ -96,7 +98,8 @@ def plot_strewn_field(
             figure,
             grid[0, :],
             "Strewn field: model fragments and recovered meteorites",
-            f"{len(results)} model runs, {len(model_mass)} ground fragments; {len(recoveries)} recovered meteorites.\n"
+            f"{len(results)} model runs{f' ({note})' if note else ''}, {len(model_mass)} ground fragments; "
+            f"{len(recoveries)} recovered meteorites.\n"
             "Track frame: origin below the end of the luminous trajectory, x along the flight azimuth "
             f"{frame.azimuth_deg:.0f}\N{DEGREE SIGN}.",
             theme,

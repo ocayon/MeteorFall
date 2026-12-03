@@ -84,14 +84,15 @@ def reintegrate_fragments(
         times = np.array([record.start_time_s, record.end_time_s])
         states = np.stack([record.start_state, record.end_state], axis=1)
         if record.end_time_s > record.start_time_s:
+            fragment_dynamics = dynamics.with_drag_factor(record.drag_factor)
             solution = solve_ivp(
-                dynamics.rhs,
+                fragment_dynamics.rhs,
                 (record.start_time_s, record.end_time_s),
                 record.start_state,
                 method="RK45",
                 rtol=settings.relative_tolerance,
                 atol=settings.absolute_tolerance,
-                events=dynamics.events(UNBREAKABLE_STRENGTH_PA),
+                events=fragment_dynamics.events(UNBREAKABLE_STRENGTH_PA),
                 dense_output=True,
             )
             # Solver steps resolve the fast deceleration; the uniform samples the slow dark flight.
@@ -108,6 +109,7 @@ def plot_atmospheric_trajectory(
     frame: TrackFrame,
     observation_label: str = "Observed luminous trajectory",
     theme: Theme = LIGHT,
+    note: str = "",
 ) -> Figure:
     """Height against along-track distance and against time for a fragment tree.
 
@@ -117,6 +119,7 @@ def plot_atmospheric_trajectory(
         frame (TrackFrame): Ground frame for the along-track distance.
         observation_label (str): Legend label of the observed trajectory.
         theme (Theme): Colours.
+        note (str): Which run and configuration this is; replaces the line on re-integration.
 
     Returns:
         Figure: The figure.
@@ -139,7 +142,7 @@ def plot_atmospheric_trajectory(
             "Atmospheric flight of one simulated fall",
             f"{len(paths)} fragments, {len(breakups)} breakups, {n_ground} fragments reach the ground. "
             "Line colour: fragment mass; dots: breakups.\n"
-            "Paths re-integrated from the fragment records for drawing.",
+            + (note or "Paths re-integrated from the fragment records for drawing."),
             theme,
         )
         along_axes = figure.add_subplot(grid[1, 0])

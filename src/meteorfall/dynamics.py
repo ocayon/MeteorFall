@@ -13,7 +13,7 @@ is written with plain floats because it dominates the run time.
 """
 
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 from .atmosphere import AtmosphereTable
@@ -136,6 +136,13 @@ class FragmentDynamics:
         wx, wy, wz = self.wind.velocity_at(height)
         ux, uy, uz = y[3] - wx, y[4] - wy, y[5] - wz
         return self.atmosphere.density(height) * (ux * ux + uy * uy + uz * uz)
+
+    def with_drag_factor(self, factor: float) -> "FragmentDynamics":
+        """The same dynamics for a fragment whose K is ``factor`` times the calibrated one (its shape)."""
+        if factor == 1.0:
+            return self
+        shaped = replace(self.properties, shape_density_coefficient=self.properties.shape_density_coefficient * factor)
+        return FragmentDynamics(shaped, self.atmosphere, self.wind, self.ground_height_m, self.settings)
 
     def events(self, strength_pa: float, trigger_height_m: float = -math.inf) -> list:
         """Terminal events: ground reached, mass below threshold, breakup.

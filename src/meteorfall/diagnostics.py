@@ -7,7 +7,7 @@
   trajectory.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 import re
 
 import numpy as np
@@ -140,15 +140,7 @@ def luminous_end(
         if np.linalg.norm(record.start_state[3:6]) < speed_m_s:
             heights[record.fragment_id] = geodetic_height(*record.start_state[:3])
             continue
-        fragment_dynamics = dynamics
-        if record.drag_factor != 1.0:
-            shaped = replace(
-                dynamics.properties,
-                shape_density_coefficient=dynamics.properties.shape_density_coefficient * record.drag_factor,
-            )
-            fragment_dynamics = FragmentDynamics(
-                shaped, dynamics.atmosphere, dynamics.wind, dynamics.ground_height_m, dynamics.settings
-            )
+        fragment_dynamics = dynamics.with_drag_factor(record.drag_factor)
         solution = solve_ivp(
             fragment_dynamics.rhs,
             (record.start_time_s, record.end_time_s),

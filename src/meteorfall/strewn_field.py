@@ -159,6 +159,31 @@ class MonteCarloSummary:
         )
 
 
+def representative_run(results: list[FallResult], frame: TrackFrame, mass_range: MassRange = MassRange()) -> int:
+    """Index of the run closest to the typical outcome, for drawing one fall.
+
+    The run whose median along-track position of fragments in the mass range
+    is closest to the median of that value over all runs.
+
+    Args:
+        results (list[FallResult]): Monte Carlo falls.
+        frame (TrackFrame): Track frame of the fall.
+        mass_range (MassRange): Fragments considered.
+
+    Returns:
+        int: Index into ``results``.
+    """
+    medians = np.full(len(results), np.nan)
+    for i, result in enumerate(results):
+        keep = mass_range.contains(result.impact_masses)
+        if keep.any():
+            along, _ = frame.to_track(result.impact_points[keep, 0], result.impact_points[keep, 1])
+            medians[i] = np.median(along)
+    if not np.isfinite(medians).any():
+        return 0
+    return int(np.nanargmin(np.abs(medians - np.nanmedian(medians))))
+
+
 # Comparison at the finds ------------------------------------------------------
 #
 # The recovered meteorites are not a complete sample: searches covered some
