@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from .constants import AU_KM_LEGACY
+from .constants import AU_KM
 
 
 @dataclass(frozen=True)
@@ -36,11 +36,11 @@ class KeplerianElements:
     argument_of_periapsis_rad: float
     true_anomaly_rad: float
 
-    def semi_major_axis_au(self, au_km: float = AU_KM_LEGACY) -> float:
+    def semi_major_axis_au(self, au_km: float = AU_KM) -> float:
         """Semi-major axis in astronomical units."""
         return self.semi_major_axis_km / au_km
 
-    def as_degrees(self, au_km: float = AU_KM_LEGACY) -> dict[str, float]:
+    def as_degrees(self, au_km: float = AU_KM) -> dict[str, float]:
         """Elements in AU and degrees, keyed a, e, i, raan, argp, nu."""
         return {
             "a": self.semi_major_axis_au(au_km),

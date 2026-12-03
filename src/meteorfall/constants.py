@@ -2,7 +2,7 @@
 
 The 2020 thesis code used G * M_E = 6.67e-11 * 5.9722e24 m^3 s^-2 and a
 rotation rate of 2 pi / 86400 rad/s (solar day); see the tag
-``thesis-reproduction``. ``AU_KM_LEGACY`` is its astronomical unit.
+``thesis-reproduction``.
 """
 
 import math
@@ -17,7 +17,6 @@ WGS84_F = 1.0 / 298.257223563
 
 # Sun and astronomical unit
 MU_SUN_KM3_S2 = 1.32712440018e11  # [km^3 s^-2]
-AU_KM_LEGACY = 1.49597870691e8  # [km]
 AU_KM = 1.495978707e8  # [km] (IAU 2012)
 
 # Mean obliquity of the ecliptic at J2000 (IAU 1980 / Meeus), 84381.448 arcsec
