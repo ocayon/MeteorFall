@@ -45,40 +45,31 @@ SEPARATION_TABLES: dict[float, np.ndarray] = {
     ),
 }
 
-_MACH_NODES = (4.0, 6.0, 10.0, 25.0)
+_MACH_NODES = np.array(sorted(SEPARATION_TABLES))
 
 
 def _table_value(mach: float, radius_ratio: float) -> float:
-    """Linear interpolation in one table; NaN outside its ratio range."""
+    """Linear interpolation in one table: 0 below its smallest ratio (entrained),
+    the equal-size value above its largest."""
     table = SEPARATION_TABLES[mach]
-    return float(np.interp(radius_ratio, table[:, 0], table[:, 1], left=np.nan, right=np.nan))
+    return float(np.interp(radius_ratio, table[:, 0], table[:, 1], left=0.0))
 
 
 def normalised_separation_velocity(radius_ratio: float, mach: float) -> float:
     """Normalised separation velocity V_hat at a radius ratio and Mach number.
 
     Interpolates each table in the radius ratio and then linearly in Mach
-    between the two bracketing tables; above Mach 25 the Mach 25 table is
-    used. Below the smallest tabulated ratio the secondary is assumed to stay
-    entrained in the primary's shock layer and 0 is returned (thesis Sec.
-    4.9.3). Also returns 0 for Mach at or below 4 or exactly on a table node,
-    where the thesis code left the value undefined.
+    between the tables; outside Mach 4-25 the nearest table is used. Below
+    the smallest tabulated ratio of a table the secondary is assumed to stay
+    entrained in the primary's shock layer, so that table contributes 0
+    (thesis Sec. 4.9.3).
 
     Args:
         radius_ratio (float): Radius of the secondary over that of the primary.
         mach (float): Mach number of the parent fragment.
 
     Returns:
-        float: V_hat, or 0.
+        float: V_hat.
     """
-    if mach > 25.0:
-        value = _table_value(25.0, radius_ratio)
-    else:
-        value = np.nan
-        for low, high in zip(_MACH_NODES[:-1], _MACH_NODES[1:]):
-            if low < mach < high:
-                at_high = _table_value(high, radius_ratio)
-                at_low = _table_value(low, radius_ratio)
-                value = at_low + (mach - low) / (high - low) * (at_high - at_low)
-                break
-    return 0.0 if np.isnan(value) else value
+    values = [_table_value(float(node), radius_ratio) for node in _MACH_NODES]
+    return float(np.interp(mach, _MACH_NODES, values))

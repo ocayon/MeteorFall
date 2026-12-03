@@ -123,6 +123,7 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R1 | Position advances with the ground velocity; drag, ablation and breakup use the air-relative velocity | Median along-track −1.26 → −5.94 km, mean cross-track −0.17 → −1.11 km, cross-track spread 0.02 → 0.48 km. Unbroken-body wind drift 0.07 → 0.48 km |
 | R4 | Lateral direction drawn with a uniform azimuth around the parent velocity | None measurable yet (mean cross-track −1.11 → −1.12 km): with R3 still present almost every secondary gets zero lateral speed |
 | R3 | Table looked up by radius ratio; $V_T=\hat V_T\sqrt{\rho_a/\rho_m}\,V$ with the tabulated normalised velocity used once | Secondaries without lateral speed 71 % → 12 %, mean lateral speed 2.9 → 7.6 m/s (one run). Field statistics unchanged within noise (cross-track spread 0.487 → 0.488 km): breakups occur at 34–48 km, where drag damps a few m/s quickly, so the wind dominates the spread |
+| R9 | Separation table defined at all Mach numbers; fragments born below 1 g not integrated; 3600 s window with a warning on timeout; mass budget | Ground fragments per run 183.2 → 183.6 (gram-sized fragments that timed out after 1000 s now land); field unchanged. The budget of one run shows where the 150 kg go: 11.5 kg ground, 10.1 kg ablated, 128.4 kg dust (R2) |
 
 ## Thesis Text Errata
 

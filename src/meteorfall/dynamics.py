@@ -29,13 +29,15 @@ class IntegrationSettings:
     Attributes:
         relative_tolerance (float): ``rtol`` of the Runge-Kutta solver.
         absolute_tolerance (float): ``atol`` of the Runge-Kutta solver.
-        max_flight_time_s (float): Integration window of each fragment [s].
-        min_fragment_mass_kg (float): Fragments lighter than this are dropped [kg].
+        max_flight_time_s (float): Integration window of each fragment [s]. A
+            gram-sized fragment released at 35 km needs about 20 min to land.
+        min_fragment_mass_kg (float): Fragments lighter than this, at birth or
+            through ablation, are no longer followed [kg].
     """
 
     relative_tolerance: float = 1e-8
     absolute_tolerance: float = 1e-8
-    max_flight_time_s: float = 1000.0
+    max_flight_time_s: float = 3600.0
     min_fragment_mass_kg: float = 1e-3
 
 

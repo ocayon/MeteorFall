@@ -15,7 +15,7 @@ from .frames import EarthEphemeris
 from .kepler import KeplerianElements, state_to_elements
 from .orbit import orbit_from_entry
 from .randomness import NumpyRandomSource, SequenceRandomSource
-from .simulation import FallResult, FragmentRecord, Outcome, run_monte_carlo, simulate_fall
+from .simulation import FallResult, FragmentRecord, MassBudget, Outcome, run_monte_carlo, simulate_fall
 from .strewn_field import FieldStatistics, MassRange, MonteCarloSummary, TrackFrame, recovered_statistics
 from .wind import GfsWindSubset, WindProfile, profile_from_gfs
 

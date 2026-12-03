@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
 import os
+import warnings
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -59,6 +60,32 @@ class FragmentRecord:
     n_steps: int
 
 
+@dataclass(frozen=True)
+class MassBudget:
+    """Where the initial mass of a fall ended up [kg].
+
+    Attributes:
+        initial (float): Mass of the initial body.
+        ground (float): Fragments that reached the ground.
+        vapour (float): Lost by ablation during flight.
+        dust (float): Released as dust at breakups.
+        below_threshold (float): Fragments dropped below the minimum mass.
+        airborne (float): Fragments still in flight at the end of the window.
+    """
+
+    initial: float
+    ground: float
+    vapour: float
+    dust: float
+    below_threshold: float
+    airborne: float
+
+    @property
+    def residual(self) -> float:
+        """Initial mass minus all sinks; zero up to round-off."""
+        return self.initial - (self.ground + self.vapour + self.dust + self.below_threshold + self.airborne)
+
+
 @dataclass
 class FallResult:
     """All fragment integrations of one simulated fall.
@@ -102,6 +129,26 @@ class FallResult:
         """Time of impact [s] after the first trajectory point."""
         return np.array([r.end_time_s for r in self.ground_records])
 
+    def mass_budget(self) -> MassBudget:
+        """Split the initial mass into ground, vapour, dust and lost fragments."""
+        by_id = {r.fragment_id: r for r in self.records}
+        end_mass = {outcome: 0.0 for outcome in Outcome}
+        vapour = dust = 0.0
+        for record in self.records:
+            vapour += record.start_state[6] - record.end_state[6]
+            end_mass[record.outcome] += record.end_state[6]
+            if record.outcome is Outcome.BREAKUP:
+                children = (by_id[record.fragment_id + suffix].start_state[6] for suffix in ("1", "2"))
+                dust += record.end_state[6] - sum(children)
+        return MassBudget(
+            initial=float(self.records[0].start_state[6]),
+            ground=end_mass[Outcome.GROUND],
+            vapour=vapour,
+            dust=dust,
+            below_threshold=end_mass[Outcome.ABLATED],
+            airborne=end_mass[Outcome.TIMEOUT],
+        )
+
 
 def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> FragmentRecord:
     """Integrate one fragment until its first terminal event.
@@ -144,6 +191,12 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     )
 
 
+def _below_threshold_record(fragment: Fragment) -> FragmentRecord:
+    """Record of a fragment born below the minimum mass: not integrated."""
+    state = np.array(fragment.state, dtype=float)
+    return FragmentRecord(fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.ABLATED, 0)
+
+
 def simulate_fall(
     observation: FallObservation,
     properties: MeteoroidProperties,
@@ -170,8 +223,18 @@ def simulate_fall(
     pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), properties.strength_pa)]
     while pending:
         fragment = pending.pop()
-        record = integrate_fragment(fragment, dynamics)
+        if fragment.state[6] < settings.min_fragment_mass_kg:
+            record = _below_threshold_record(fragment)
+        else:
+            record = integrate_fragment(fragment, dynamics)
         result.records.append(record)
+        if record.outcome is Outcome.TIMEOUT:
+            warnings.warn(
+                f"fragment {record.fragment_id} still airborne after {settings.max_flight_time_s:.0f} s "
+                f"at {geodetic_height(*record.end_state[:3]):.0f} m; increase max_flight_time_s",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         if record.outcome is Outcome.BREAKUP:
             height = geodetic_height(*record.end_state[:3])
             conditions = BreakupConditions(atmosphere.density(height), atmosphere.temperature_at(height))

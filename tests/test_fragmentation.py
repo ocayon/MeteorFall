@@ -95,8 +95,10 @@ def test_identical_spheres_give_passey_melosh_c_of_0_04():
         (0.45, 30.0, 1.06),  # Mach 25 table, shock-wave surfing peak
         (0.45, 17.5, 0.5 * (0.98 + 1.06)),  # halfway between Mach 10 and 25
         (0.1, 30.0, 0.0),  # below the tabulated ratio: entrained
-        (0.5, 3.0, 0.0),  # below Mach 4: undefined in the thesis code
-        (0.5, 10.0, 0.0),  # exactly on a node: undefined in the thesis code
+        (0.5, 3.0, 0.5),  # below Mach 4: Mach 4 table (thesis code: undefined)
+        (0.5, 10.0, 0.9),  # exactly on a node (thesis code: undefined)
+        (0.3, 8.0, 0.5 * 0.265),  # Mach 6 entrained (0), Mach 10 interpolated (0.265)
+        (1.0, 50.0, 0.2),  # identical spheres
     ],
 )
 def test_normalised_separation_velocity(radius_ratio, mach, expected):
