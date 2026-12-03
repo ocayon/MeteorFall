@@ -21,7 +21,16 @@ from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_fr
 from .randomness import NumpyRandomSource, SequenceRandomSource
 from .source_region import SourceRegionSummary, belt_zone, neo_group, tisserand_jupiter
 from .simulation import FallResult, FragmentRecord, MassBudget, Outcome, run_monte_carlo, simulate_fall
-from .strewn_field import FieldStatistics, MassRange, MonteCarloSummary, TrackFrame, recovered_statistics
+from .strewn_field import (
+    FieldStatistics,
+    FindComparison,
+    FindScore,
+    MassRange,
+    MonteCarloSummary,
+    TrackFrame,
+    compare_finds,
+    recovered_statistics,
+)
 from .wind import GfsWindSubset, WindProfile, profile_from_gfs
 
 __version__ = "0.1.0"

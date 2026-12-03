@@ -3,7 +3,9 @@
 Runs a Monte Carlo set of falls and prints fragment counts and the field
 statistics of fragments between 1 g and 110 g next to those of the
 recovered meteorites, and the drift of a single unbroken body. Then runs
-the orbit Monte Carlo (clones drawn from the trajectory uncertainty) and
+the comparison at each find (does the model put stones of a similar mass
+where meteorites were found?), the orbit Monte Carlo (clones drawn from the
+trajectory uncertainty) and
 prints the elements next to Brown et al. (2019), with the NEO group, the
 belt zone and the Tisserand parameter. Used to record the effect of each
 change.
@@ -67,7 +69,13 @@ def main() -> None:
     print(f"Monte Carlo: {summary.n_runs} runs in {elapsed:.0f} s")
     print(f"  ground fragments per run {summary.ground_fragments_per_run:.1f}, breakups {summary.breakups_per_run:.1f}, "
           f"ground mass {summary.ground_mass_per_run_kg:.2f} kg, largest fragment {summary.largest_fragment_kg:.2f} kg\n")
-    print_field_table({"model": summary.field, "recovered": mf.recovered_statistics(mf.hamburg_2018_recoveries(), frame)})
+    recoveries = mf.hamburg_2018_recoveries()
+    print_field_table({"model": summary.field, "recovered": mf.recovered_statistics(recoveries, frame)})
+    score = mf.FindScore.from_comparisons(mf.compare_finds(results, recoveries, frame))
+    print(f"\nAt the {score.n_finds} finds of 1 g or more (model fragments within 250 m): covered "
+          f"{100.0 * score.covered_fraction:.0f}%, runs with a hit {100.0 * score.mean_hit_fraction:.0f}%, "
+          f"log10(m_find / m_model) median {score.median_log_mass_ratio:+.2f}, "
+          f"median |.| {score.median_abs_log_mass_ratio:.2f} decades")
 
     if not args.skip_orbit:
         print_orbit_table(observation, args.clones, args.seed)

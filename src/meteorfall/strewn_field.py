@@ -157,3 +157,127 @@ class MonteCarloSummary:
             largest_fragment_kg=float(np.median([r.impact_masses.max(initial=0.0) for r in results])),
             field=FieldStatistics.from_points(along, cross, mass[keep]),
         )
+
+
+# Comparison at the finds ------------------------------------------------------
+#
+# The recovered meteorites are not a complete sample: searches covered some
+# places (frozen lakes, roads, fields) and not others, and small stones are
+# rarely found. A model fragment where nothing was found is therefore no
+# evidence against the model. A find is: the model should put fragments at
+# the place of each find, and of a similar mass.
+
+
+@dataclass(frozen=True)
+class FindComparison:
+    """The model at the place of one recovered meteorite.
+
+    Attributes:
+        meteorite (RecoveredMeteorite): The find.
+        along_km (float): Along-track position of the find [km].
+        cross_km (float): Cross-track position of the find [km].
+        hit_fraction (float): Fraction of runs with at least one model fragment
+            within the radius.
+        model_mass_kg (float): Median mass of the model fragments within the
+            radius, all runs pooled [kg] (NaN if there are none).
+        model_mass_range_kg (tuple[float, float]): 16th and 84th percentiles [kg].
+        log_mass_ratio (float): log10(find mass / model median mass); positive
+            when the find is heavier than the model predicts there (NaN if no
+            fragment is within the radius).
+    """
+
+    meteorite: RecoveredMeteorite
+    along_km: float
+    cross_km: float
+    hit_fraction: float
+    model_mass_kg: float
+    model_mass_range_kg: tuple[float, float]
+    log_mass_ratio: float
+
+
+def compare_finds(
+    results: list[FallResult],
+    recoveries: list[RecoveredMeteorite],
+    frame: TrackFrame,
+    radius_km: float = 0.25,
+    min_mass_kg: float = 1e-3,
+) -> list[FindComparison]:
+    """Compare the model with each find at the place of the find.
+
+    Args:
+        results (list[FallResult]): Monte Carlo falls.
+        recoveries (list[RecoveredMeteorite]): Recovered meteorites.
+        frame (TrackFrame): Track frame of the fall.
+        radius_km (float): Radius around each find within which model
+            fragments count [km].
+        min_mass_kg (float): Finds lighter than this are skipped; the model
+            stops following fragments below its minimum mass (1 g by default).
+
+    Returns:
+        list[FindComparison]: One entry per find heavier than ``min_mass_kg``.
+    """
+    runs = []
+    for result in results:
+        points = result.impact_points
+        along, cross = frame.to_track(points[:, 0], points[:, 1]) if len(points) else (np.empty(0), np.empty(0))
+        runs.append((np.asarray(along), np.asarray(cross), result.impact_masses))
+
+    comparisons = []
+    for meteorite in recoveries:
+        if meteorite.mass_kg < min_mass_kg:
+            continue
+        along_find, cross_find = frame.to_track(np.array([meteorite.lat_deg]), np.array([meteorite.lon_deg]))
+        find_along, find_cross = float(np.ravel(along_find)[0]), float(np.ravel(cross_find)[0])
+        hits = 0
+        nearby = []
+        for along, cross, mass in runs:
+            inside = np.hypot(along - find_along, cross - find_cross) <= radius_km
+            hits += bool(inside.any())
+            nearby.append(mass[inside])
+        masses = np.concatenate(nearby)
+        if masses.size:
+            median = float(np.median(masses))
+            low, high = (float(q) for q in np.percentile(masses, [16.0, 84.0]))
+            ratio = math.log10(meteorite.mass_kg / median)
+        else:
+            median, low, high, ratio = math.nan, math.nan, math.nan, math.nan
+        comparisons.append(
+            FindComparison(meteorite, find_along, find_cross, hits / max(len(results), 1), median, (low, high), ratio)
+        )
+    return comparisons
+
+
+@dataclass(frozen=True)
+class FindScore:
+    """Summary of :func:`compare_finds`.
+
+    Attributes:
+        n_finds (int): Finds compared.
+        covered_fraction (float): Fraction of finds with model fragments within
+            the radius in at least one run.
+        mean_hit_fraction (float): Mean over finds of the fraction of runs that
+            put a fragment within the radius.
+        median_log_mass_ratio (float): Median over covered finds of
+            log10(find mass / model mass); 0 when the model predicts the right
+            mass where stones were found, positive when it predicts too little.
+        median_abs_log_mass_ratio (float): Median of its absolute value [decades].
+    """
+
+    n_finds: int
+    covered_fraction: float
+    mean_hit_fraction: float
+    median_log_mass_ratio: float
+    median_abs_log_mass_ratio: float
+
+    @classmethod
+    def from_comparisons(cls, comparisons: list[FindComparison]) -> "FindScore":
+        """Summarise per-find comparisons."""
+        ratios = np.array([c.log_mass_ratio for c in comparisons])
+        covered = np.isfinite(ratios)
+        return cls(
+            n_finds=len(comparisons),
+            covered_fraction=float(np.mean(covered)) if comparisons else math.nan,
+            mean_hit_fraction=float(np.mean([c.hit_fraction for c in comparisons])) if comparisons else math.nan,
+            median_log_mass_ratio=float(np.median(ratios[covered])) if covered.any() else math.nan,
+            median_abs_log_mass_ratio=float(np.median(np.abs(ratios[covered]))) if covered.any() else math.nan,
+        )

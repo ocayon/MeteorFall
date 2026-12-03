@@ -183,6 +183,19 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 - With wind, the field moves 5.3 km up-track. The wind is needed (it gives the observed cross-track spread, and the wind time moves the field across the track as Brown et al. found), but its along-track drift is too large. Brown et al. report the same: "the finds of tens of gram-sized fragments on Bass Lake are several kilometers west of our prediction from the endpoint release".
 - What is left is dark flight. R17 (Mach-dependent drag) removes a quarter of the drift: with GFS at 01:08 UT the median moves to −4.33 km (03 UT: −4.12 km; calm: −0.29 km), the mass sorting to 2.77 km per decade. The remaining ~3.8 km points to the wind (GFS, 6-hourly, 0.5°; ERA5 next) and to the fragment shapes (lower-drag shapes fall faster), both to be sampled in the Monte Carlo.
 
+**Comparison at the finds.** The recovered meteorites are not a complete sample: the search covered frozen lakes and some fields, and small stones are rarely found. A model stone where nothing was found is therefore no evidence against the model; the medians above treat the finds as if they were complete. The fairer test asks, for each find of 1 g or more, whether the model puts stones within 250 m of it and of what mass (`mf.compare_finds`, `mf.FindScore`; 100 runs, R17 included):
+
+| Fragmentation, wind | Finds covered | Runs with a stone there | Median log₁₀(m_find / m_model) | Median \|·\| |
+|---|---|---|---|---|
+| Thesis cascade, GFS 01:08 UT | 32 % | 29 % | −1.21 | 1.21 |
+| Thesis cascade, GFS 03 UT | 0 % | 0 % | – | – |
+| Thesis cascade, calm | 41 % | 41 % | −0.87 | 0.87 |
+| Calibrated, GFS 01:08 UT | 55 % | 19 % | −0.92 | 0.92 |
+| Calibrated, GFS 03 UT | 18 % | 6 % | −1.84 | 1.84 |
+| Calibrated, calm | 41 % | 40 % | −0.03 | 0.56 |
+
+Where the meteorites were found, the calibrated model with GFS wind lands stones about 8 times heavier than the finds (300–400 g at the end-point projection, where 20–60 g were found): its mass sorting is shifted up-track. Without wind the masses agree (−0.03 decades), but nothing spreads the stones across the track. The wind direction and spread are needed; its along-track drift is too strong.
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.
