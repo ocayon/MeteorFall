@@ -179,6 +179,61 @@ class WindProfile:
         )
 
 
+_KNOT_M_S = 0.514444
+_EARTH_RADIUS_M = 6371229.0  # as meteorfall.era5 (ECMWF mean radius)
+
+
+def profile_from_sounding(
+    path: Path,
+    lat_deg: float,
+    lon_deg: float,
+    altitude_m: np.ndarray = np.arange(0.0, 30000.0 + 1.0, 500.0),
+) -> WindProfile:
+    """Wind profile from a radiosonde-style text table (University of Wyoming format).
+
+    The table has the columns ``PRES HGHT TEMP DWPT RELH MIXR DRCT SKNT ...``:
+    geopotential height [m], the direction the wind blows from [deg] and the
+    speed [knot]. Heights are converted to geometric height,
+    h = R Z / (R - Z). Below the lowest level the lowest wind is kept; above
+    the highest the wind is zero. There is no vertical wind.
+
+    Args:
+        path (Path): Text file with the table.
+        lat_deg (float): Latitude of the site, for the rotation to ECEF [deg].
+        lon_deg (float): Longitude of the site [deg].
+        altitude_m (np.ndarray): Uniform altitude grid of the profile [m].
+
+    Returns:
+        WindProfile: The profile.
+    """
+    levels = []
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+        fields = line.split()
+        if len(fields) < 8:
+            continue
+        try:
+            values = [float(v) for v in fields[:8]]
+        except ValueError:
+            continue
+        levels.append(values)
+    if len(levels) < 2:
+        raise ValueError(f"no sounding table found in {path}")
+    table = np.array(sorted(levels, key=lambda v: v[1]))
+    geopotential_height = table[:, 1]
+    height = _EARTH_RADIUS_M * geopotential_height / (_EARTH_RADIUS_M - geopotential_height)
+    blowing_from = np.radians(table[:, 6])
+    speed = table[:, 7] * _KNOT_M_S
+    east = -speed * np.sin(blowing_from)
+    north = -speed * np.cos(blowing_from)
+
+    altitude_m = np.asarray(altitude_m, dtype=float)
+    inside = altitude_m <= height[-1]
+    east_grid = np.where(inside, np.interp(altitude_m, height, east), 0.0)
+    north_grid = np.where(inside, np.interp(altitude_m, height, north), 0.0)
+    velocity = np.array([enu_to_ecef_vector(e, n, 0.0, lat_deg, lon_deg) for e, n in zip(east_grid, north_grid)])
+    return WindProfile(altitude_m=altitude_m, velocity_ecef=velocity)
+
+
 def profile_from_gfs(
     subset: GfsWindSubset,
     lat_deg: float,

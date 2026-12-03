@@ -365,8 +365,132 @@ def hamburg_2018_data_dir() -> Path:
 
 def hamburg_2018_recoveries() -> list[RecoveredMeteorite]:
     """The 26 documented Hamburg recoveries, Brown et al. (2019), Table 4."""
-    path = hamburg_2018_data_dir() / "recovered_meteorites.csv"
-    with path.open(newline="", encoding="utf-8") as file:
+    return load_recoveries(hamburg_2018_data_dir() / "recovered_meteorites.csv")
+
+
+# Novo Mesto (2020) --------------------------------------------------------------
+
+
+def novo_mesto_2020_data_dir() -> Path:
+    """Directory with the Novo Mesto data (extracts of doi:10.5281/zenodo.23194261, CC BY 4.0)."""
+    return DATA_DIR / "novo_mesto_2020"
+
+
+def novo_mesto_2020() -> FallObservation:
+    """Novo Mesto (Slovenia) fall of 2020-02-28, Vida et al. (submitted 2026).
+
+    Begin and end points from the WMPL solver report
+    (``trajectory/20200228_093032_report.txt``), initial speed from Table 3.
+    Ground height 260 m, as in their dark-flight configuration.
+    """
+    return FallObservation(
+        name="Novo Mesto 2020",
+        epoch_utc=datetime(2020, 2, 28, 9, 30, 32),
+        start_lat_deg=45.440491,
+        start_lon_deg=15.323708,
+        start_height_m=72569.27,
+        end_lat_deg=45.855177,
+        end_lon_deg=15.063850,
+        end_height_m=17075.37,
+        entry_speed_m_s=22.117e3,
+        ground_height_m=260.0,
+    )
+
+
+@dataclass(frozen=True)
+class DarkFlightRelease:
+    """Start of the dark flight: where and how fast a stone leaves the luminous flight.
+
+    Attributes:
+        name (str): Label.
+        epoch_utc (datetime): Time of the release (UTC, naive).
+        lat_deg (float): Geodetic latitude [deg].
+        lon_deg (float): Longitude [deg].
+        height_m (float): Height [m].
+        speed_m_s (float): Speed, Earth-fixed [m/s].
+        radiant_azimuth_deg (float): Azimuth of the direction the stone comes
+            from (from north, through east) [deg].
+        radiant_elevation_deg (float): Elevation of that direction [deg].
+        ground_height_m (float): Height of the ground [m].
+    """
+
+    name: str
+    epoch_utc: datetime
+    lat_deg: float
+    lon_deg: float
+    height_m: float
+    speed_m_s: float
+    radiant_azimuth_deg: float
+    radiant_elevation_deg: float
+    ground_height_m: float
+
+    def observation(self) -> FallObservation:
+        """A :class:`FallObservation` that starts at the release, for :func:`~meteorfall.simulate_fall`.
+
+        Its end point lies 1 km along the direction of flight, so the initial
+        state has the release position, speed and direction.
+        """
+        azimuth = math.radians(self.radiant_azimuth_deg)
+        elevation = math.radians(self.radiant_elevation_deg)
+        flight = -enu_to_ecef_vector(
+            math.cos(elevation) * math.sin(azimuth),
+            math.cos(elevation) * math.cos(azimuth),
+            math.sin(elevation),
+            self.lat_deg,
+            self.lon_deg,
+        )
+        end_lat, end_lon, end_height = ecef_to_lla(*(lla_to_ecef(self.lat_deg, self.lon_deg, self.height_m) + 1000.0 * flight))
+        return FallObservation(
+            name=self.name,
+            epoch_utc=self.epoch_utc,
+            start_lat_deg=self.lat_deg,
+            start_lon_deg=self.lon_deg,
+            start_height_m=self.height_m,
+            end_lat_deg=end_lat,
+            end_lon_deg=end_lon,
+            end_height_m=end_height,
+            entry_speed_m_s=self.speed_m_s,
+            ground_height_m=self.ground_height_m,
+        )
+
+
+def novo_mesto_2020_dark_flight_release() -> DarkFlightRelease:
+    """Common release point of the published Novo Mesto dark flight.
+
+    From ``dark_flight/darkflight_config.ini`` of the data record: the main
+    terminal fragment slows to 3 km/s at 15.8 km (Sec. 4.5 of the article);
+    reference time 09:30:32.27 UTC plus 4.37 s.
+    """
+    return DarkFlightRelease(
+        name="Novo Mesto 2020, dark-flight release",
+        epoch_utc=datetime(2020, 2, 28, 9, 30, 36, 638919),
+        lat_deg=45.86436,
+        lon_deg=15.05776,
+        height_m=15.8e3,
+        speed_m_s=3.0e3,
+        radiant_azimuth_deg=155.809880,
+        radiant_elevation_deg=47.388176,
+        ground_height_m=260.0,
+    )
+
+
+def novo_mesto_2020_recoveries() -> list[RecoveredMeteorite]:
+    """The three Novo Mesto stones, Vida et al. (submitted 2026), Table 2 (finder names omitted)."""
+    return load_recoveries(novo_mesto_2020_data_dir() / "recovered_meteorites.csv")
+
+
+def load_recoveries(path: Path) -> list[RecoveredMeteorite]:
+    """Read recovered meteorites from a CSV file (columns date, lat_deg, lon_deg, mass_g, note).
+
+    Lines starting with "#" are comments.
+
+    Args:
+        path (Path): CSV file.
+
+    Returns:
+        list[RecoveredMeteorite]: The finds.
+    """
+    with Path(path).open(newline="", encoding="utf-8") as file:
         rows = csv.DictReader(line for line in file if not line.startswith("#"))
         return [
             RecoveredMeteorite(

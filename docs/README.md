@@ -31,22 +31,27 @@
    - Access without an account (ARCO-ERA5) or through the CDS API, setup, licence
    - Hamburg: ERA5 against GFS
 
+6. **[novo_mesto.md](novo_mesto.md)** - Novo Mesto (2020): an independent test of the dark flight
+   - MeteorFall against WMPL for the same release and wind (agreement within 300 m)
+   - Drag each found stone needs: 0.9-2.9 times a sphere
+   - Why the drag of the fragments does not explain Hamburg's offset
+
 ## Review
 
-6. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
+7. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code
    - Ranked findings for the trajectory model (wind coupling, fragmentation cascade, separation law)
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
    - Python port plan
 
-7. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+8. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
    - MATLAB reference harness and its overrides
    - Component and end-to-end comparisons (same random draws)
    - Run time, MATLAB vs Python
 
 ## Figures
 
-8. **[plotting.md](plotting.md)** - Figures and the approach animation
+9. **[plotting.md](plotting.md)** - Figures and the approach animation
    - Strewn field against the recovered meteorites, atmospheric flight of one fall
    - Heliocentric orbit among the planets, source-region (a, e) and (a, i) diagrams
    - Animation from the Solar System down to the strewn field, and how to regenerate it

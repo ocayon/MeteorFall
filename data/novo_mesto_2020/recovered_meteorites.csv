@@ -1,0 +1,6 @@
+# Novo Mesto (Slovenia) meteorite recoveries, Vida et al. (submitted 2026), Table 2.
+# Data: doi:10.5281/zenodo.23194261 (CC BY 4.0). Finder names omitted.
+date,lat_deg,lon_deg,mass_g,note
+2020-03-04,45.81681,15.11247,203,Novo Mesto 1 (recorded point)
+2020-03-10,45.86743,15.07597,469,Novo Mesto 2 (recorded point)
+2020-03-14,45.81183,15.13130,48,Novo Mesto 3 (GPX-track centroid)

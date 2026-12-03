@@ -1,0 +1,15 @@
+# Novo Mesto (2020) data
+
+Extracts from the supporting data of:
+
+> Vida, D., Šegon, D., Šegon, M., et al. Atmospheric entry, fragmentation, and recovery of the Novo Mesto L5 chondrite. *Meteoritics & Planetary Science* (submitted 2026). Data: doi:[10.5281/zenodo.23194261](https://doi.org/10.5281/zenodo.23194261), version 1.0.
+
+The data are released under the Creative Commons Attribution 4.0 International license (CC BY 4.0). The files here are unmodified copies or column subsets of files in that record. Cite the article and the record when using them.
+
+| File | Source in the record | Content |
+|---|---|---|
+| `recovered_meteorites.csv` | `tables/main_table_02_...csv` (Table 2) | The three recovered stones: date, coordinates, mass. The finder column is omitted. |
+| `wrf_wind_profile.txt` | `dark_flight/wrf_wind_profile.txt` | WRF wind profile at the luminous end point, in radiosonde text format. |
+| `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | WMPL dark-flight endpoints of spheres and cones of 1 g to 1 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
+
+The trajectory end points, speed and the dark-flight release point (`dark_flight/darkflight_config.ini`) are entered in `meteorfall.cases` (`novo_mesto_2020`, `novo_mesto_2020_dark_flight_release`), with their source in the docstrings.

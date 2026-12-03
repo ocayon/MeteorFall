@@ -66,6 +66,8 @@ Ranked by usefulness for cross-checking MeteorFall. "Open" means machine-readabl
 
 ### 2. Novo Mesto
 
+Used in MeteorFall as the test of the dark flight: [novo_mesto.md](novo_mesto.md).
+
 - **Fall**: 2020-02-28 09:30:32 UT, daylight, south-eastern Slovenia. L5. Three meteorites, 720 g (469, 203 and 48 g).
 - **Paper**: Vida et al., submitted to *MAPS* (2026). First results in Vida et al. (2021), EPSC2021-139.
 - **Open data**: Zenodo doi:10.5281/zenodo.23194261, v1.0, one 63 MB zip, CC BY 4.0. Contents (from its README):

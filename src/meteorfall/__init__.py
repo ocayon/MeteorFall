@@ -2,6 +2,7 @@
 
 from .atmosphere import AtmosphereTable, us76_density, us76_pressure, us76_temperature
 from .cases import (
+    DarkFlightRelease,
     FallObservation,
     MeteoroidProperties,
     RecoveredMeteorite,
@@ -16,6 +17,11 @@ from .cases import (
     hamburg_2018_thesis_baseline,
     hamburg_2018_uncertainty,
     hamburg_2018_winds,
+    load_recoveries,
+    novo_mesto_2020,
+    novo_mesto_2020_dark_flight_release,
+    novo_mesto_2020_data_dir,
+    novo_mesto_2020_recoveries,
 )
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .era5 import Era5WindSubset, fetch_era5, profile_from_era5
@@ -43,6 +49,6 @@ from .strewn_field import (
     compare_finds,
     recovered_statistics,
 )
-from .wind import GfsWindSubset, WindProfile, profile_from_gfs
+from .wind import GfsWindSubset, WindProfile, profile_from_gfs, profile_from_sounding
 
 __version__ = "0.1.0"
