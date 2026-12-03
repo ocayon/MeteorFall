@@ -8,7 +8,7 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 
 - [x] Model summary and code review ([docs](docs/README.md))
 - [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](docs/reproduction.md))
-- [ ] Bug fixes from the review, one at a time, with their effect on the results
+- [x] Bug fixes from the review, one commit each, with their effect on the results ([fix log](docs/review.md#fix-log)). The orbit now agrees with Brown et al. (2019) within 1σ, except Ω (off by 0.085°)
 - [ ] Orbit determination by backward N-body integration with uncertainties
 - [ ] Source-region mapping (NEO group, Tisserand parameter, resonances, source-region probabilities)
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a condensed version of the model in the bachelor thesis *Numerical model of the trajectory of meteoroids* (O. Cayon, ESEIAAT-UPC, January 2020). The original MATLAB code is in `D:\TFG\PROGRAMA\HamburgMeteorite` (trajectory) and `D:\TFG\PROGRAMA\Orbit_calculation` (backward-integration orbit). The full report is `D:\TFG\DOCUMENTS FINALs\REPORT_organized.pdf`.
+This is a condensed version of the model in the bachelor thesis *Numerical model of the trajectory of meteoroids* (O. Cayon, ESEIAAT-UPC, January 2020), whose MATLAB code has two parts: `HamburgMeteorite` (trajectory) and `Orbit_calculation` (backward-integration orbit).
 
 The model does two separate jobs:
 
@@ -11,7 +11,7 @@ The model does two separate jobs:
 
 Validation case: the Hamburg (Michigan) fall, 2018-01-17 01:08:29 UT, against Brown et al. (2019).
 
-Where the code differs from the thesis text, this page describes the **code**, because the code produced the reported results. Each such difference is marked with ⚠ and covered in [review.md](review.md).
+Where the code differs from the thesis text, this page describes the **code**, because the code produced the reported results. Each such difference is marked with ⚠ and covered in [review.md](review.md). The ⚠ items have since been fixed in MeteorFall, one commit per finding; the [Fix Log](review.md#fix-log) lists each change and its effect. The thesis code as described here is preserved by the tag `thesis-reproduction`.
 
 ## Pipeline
 

@@ -116,7 +116,7 @@ Hamburg is the worst case for the analytic shortcut. Clark & Wiegert (2011) foun
 
 ## Fix Log
 
-Each fix is one commit that starts with its finding number. Effects come from `scripts/hamburg_summary.py` (33 runs, seed 2020) and refer to fragments of 1–110 g. The recovered meteorites in that range have a median along-track position of −0.53 km, a mean cross-track position of −0.39 km and a cross-track spread of 0.44 km.
+Each fix is one commit that starts with its finding number, in the order below. Effects come from `scripts/hamburg_summary.py` (33 runs, seed 2020) and refer to fragments of 1–110 g. The recovered meteorites in that range have a median along-track position of −0.53 km, a mean cross-track position of −0.39 km and a cross-track spread of 0.44 km. Orbit effects are compared with Brown et al. (2019).
 
 | Finding | Change | Effect on the Hamburg results |
 |---|---|---|
@@ -131,6 +131,20 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 | R13 | $v_g$ evaluated at the start point (83 km), where the entry speed was measured | $v_g$ +54 m/s; $a$ 2.781 → 2.812 AU, $e$ 0.666 → 0.669; angles change < 0.03° |
 | R12 | Ceplecha (1987) reduction: rotation correction applied to the velocity vector, zenith attraction (Δz = 3.97°) | Geocentric radiant (74.33°, 24.69°), $v_g$ = 11.105 km/s (Brown: 74.29°, 24.71°, 11.1 km/s). Orbit $a$ 2.812 → 2.726 AU, $e$ 0.669 → 0.660, $i$ 1.414 → 0.596°, $\Omega$ 296.569 → 296.506°, $\omega$ 210.429 → 211.589°: all within Brown et al.'s 1σ except $\Omega$ (0.085° off, ±0.03° quoted) |
 
+Not fixed as code changes:
+
+- **R2** (cascade) is a modelling choice, not a bug; it is the subject of fragmentation v2 below.
+- **R8** (parameters) and **R10** (performance) were settled by the port and the reproduction.
+- **R11** (statistics) is addressed by the 33-run sets and the comparison with the recovered meteorites.
+- **R14** belongs to the backward-integration code, which was not ported; the numerical orbit of orbit v2 replaces it.
+
+**Where the strewn field stands.** After R1 the 1–110 g fragments land about 5.5 km up-track (east-south-east) of the recoveries. Two causes contribute:
+
+- GFS blows eastwards at 12–34 m/s between 10 and 25 km, against the direction of flight.
+- The cascade (R2) releases the fragments at 34–48 km, whereas Brown et al. released them at the endpoint and the flares (19.7–24.1 km).
+
+With radiosonde winds interpolated to 03 UT, Brown et al. matched the 10–100 g finds; only the gram-sized Bass Lake finds lie several km west of their prediction. (The R1 commit message overstates this as "the same offset".) The thesis result was closer to the finds only because R1 cancelled the wind. Calibrating the breakups (R2) and better winds come next.
+
 ## Thesis Text Errata
 
 - Table 3 gives the start latitude as 43.320° N. The code and the geometry (28 km ground track) give **42.320° N**.
@@ -142,8 +156,16 @@ Each fix is one commit that starts with its finding number. Effects come from `s
 
 1. **Port** (done). One-to-one translation with `scipy.integrate.solve_ivp` (RK45, events), `pymsis` (NRLMSISE-00), `erfa`/`astropy` (ITRS → GCRS) and `jplephem` (DE430/DE440).
 2. **Reproduce** (done, tag `thesis-reproduction`). Same fragment tree as the MATLAB code for the same random draws; `results/no_sens` statistics and Table 6 matched. The bugs are not kept behind switches: the tag preserves the faithful port.
-3. **Fix R1–R4 and R12–R15** first, one commit each, recording how each fix moves the strewn field (against the recovered meteorites) and the orbit (against Brown et al.).
-4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall.
+3. **Fixes** (done). R1, R3–R7, R9, R12, R13 and R15, one commit each, with their effect in the Fix Log.
+4. **Orbit v2.** Backward N-body integration with Monte Carlo uncertainty. Validate against Brown et al. (2019) and at least one more well-observed fall. This also settles the 0.085° in $\Omega$.
 5. **Source region.** Add the Tisserand parameter $T_J$, the NEO group (Atira/Aten/Apollo/Amor), the nearest resonances in $(a, e, i)$, and source-region probabilities from a NEO population model. This is the "which belt did it come from" map; see [source_region.md](source_region.md).
 6. **Fragmentation v2.** Address R2 and calibrate against the breakup pressures and light curve. Then extend to more falls.
-7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels) via `cdsapi`. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight.
+7. **Wind v2.** Replace GFS (6-hourly, 0.5°) with ERA5 (hourly, 0.25°, 37 levels up to 1 hPa) via `cdsapi`, so the wind no longer stops at 30 km. Cross-check against the White Lake, MI radiosondes that Brown et al. used for dark flight. Add a DEM for the ground height.
+8. **Turbulence and wind uncertainty in the Monte Carlo.**
+   - Draw a wind perturbation per run, correlated in altitude, e.g. Gaussian with a ~1 km correlation length and an amplitude from radiosonde-minus-analysis statistics.
+   - Sample the spread between analyses or ensemble members (ERA5 EDA, GEFS).
+   - Small-scale turbulence acting on the falling fragments can then be added as a random acceleration (Ornstein–Uhlenbeck).
+9. **Speed.** Runs are already parallel across CPU cores (one fall per process). Next, in order of expected gain:
+   - fewer integrations per fall: the cascade (R2) causes ~187 breakups and ~375 separate integrations per run;
+   - a compiled right-hand side (`numba`), or a cheaper integrator once the fragment is in dark flight;
+   - dark flight of all fragments integrated together as one vectorised system.
