@@ -7,6 +7,12 @@
   "references": [
     "Brown, P. G. et al. (2019). The Hamburg meteorite fall: Fireball trajectory, orbit, and dynamics. MAPS 54, 2027-2045. doi:10.1111/maps.13368"
   ],
+  "material": {
+    "class": "H4 ordinary chondrite",
+    "cosmic_ray_exposure_age_myr": 12,
+    "notes": "Bulk density 3400 kg/m3 in the model (typical of H chondrites).",
+    "source": "Brown et al. (2019); exposure age about 12 Ma from Heck et al. (2020), MAPS 55, 2341-2359, doi:10.1111/maps.13584"
+  },
   "observation": {
     "source": "Brown et al. (2019), Table 2",
     "epoch_utc": "2018-01-17T01:08:29",

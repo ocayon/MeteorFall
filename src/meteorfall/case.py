@@ -40,6 +40,7 @@ from .fragmentation import FragmentationEvent
 if TYPE_CHECKING:
     from .cases import RecoveredMeteorite
     from .simulation import FallUncertainty
+    from .release import ReleaseUncertainty, StoneModel
     from .terrain import TerrainGrid
     from .wind import WindProfile
 
@@ -174,6 +175,11 @@ class Case:
         )
 
     @property
+    def material(self) -> dict:
+        """Meteorite class, density, exposure age and their source (empty if not given)."""
+        return dict(self.config.get("material", {}))
+
+    @property
     def dark_flight_release(self) -> DarkFlightRelease | None:
         """Published release point of the dark flight, if given."""
         entry = self.config.get("dark_flight_release")
@@ -189,6 +195,34 @@ class Case:
             radiant_azimuth_deg=entry["radiant_azimuth_deg"],
             radiant_elevation_deg=entry["radiant_elevation_deg"],
             ground_height_m=entry["ground_height_m"],
+        )
+
+    @property
+    def release_uncertainty(self) -> "ReleaseUncertainty":
+        """One-sigma errors of the dark-flight release point (zeros if not given)."""
+        from .release import ReleaseUncertainty
+
+        entry = (self.config.get("dark_flight_release") or {}).get("uncertainty", {})
+        return ReleaseUncertainty(**{k: float(v) for k, v in entry.items() if k != "source"})
+
+    @property
+    def stone_model(self) -> "StoneModel | None":
+        """Stones released at the dark-flight release point, if the release is given."""
+        from .release import StoneModel
+
+        release = self.config.get("dark_flight_release")
+        if release is None:
+            return None
+        entry = release.get("stones", {})
+        density = float(entry.get("bulk_density_kg_m3", 3400.0))
+        sphere_k = 0.58 * 1.209 * density ** (-2.0 / 3.0)  # Ceplecha's Gamma(4) times the sphere's shape factor
+        return StoneModel(
+            shape_density_coefficient=float(entry.get("shape_density_coefficient", sphere_k)),
+            ablation_coefficient=float(entry.get("ablation_coefficient", 4.0e-9)),
+            bulk_density_kg_m3=density,
+            mass_range_kg=tuple(entry.get("mass_range_kg", (0.001, 1.0))),
+            stones_per_run=int(entry.get("stones_per_run", 40)),
+            drag_factor_range=_range(self.config.get("monte_carlo", {}).get("fragment_drag_factor")) or (1.0, 1.0),
         )
 
     @cached_property
@@ -271,3 +305,110 @@ class Case:
 
 def _range(values) -> tuple[float, float] | None:
     return None if values is None else (float(values[0]), float(values[1]))
+
+
+# Inputs: what a fall needs, and fetching what is missing ------------------------------
+
+REQUIRED_INPUTS = {
+    "title": "name of the fall",
+    "observation": "epoch_utc, start and end of the luminous trajectory (lat_deg, lon_deg, height_m), entry_speed_m_s",
+}
+"""The minimum: with these alone the orbit and the source region can be computed."""
+
+OPTIONAL_INPUTS = {
+    "trajectory_uncertainty": "one-sigma radiant elevation, azimuth and speed: orbit and strewn-field uncertainty",
+    "meteoroid": "mass, drag, ablation, density, strength, fragmentation events: the full flight and the strewn field",
+    "dark_flight_release": "a published release point: the strewn field from the dark flight alone",
+    "recoveries": "the finds: comparison of the strewn field with them",
+    "reference_orbit": "a published orbit: comparison of the orbit",
+    "material": "meteorite class, density, exposure age: the material section of the report",
+    "monte_carlo": "ranges drawn for each run (event heights or pressures, fragment shapes)",
+    "wind": "times of the wind scenarios (default: the fall time); a radiosonde-format sounding",
+}
+"""Inputs that add to the analysis, and what each one adds."""
+
+OBSERVATION_KEYS = ("epoch_utc", "start", "end", "entry_speed_m_s")
+
+
+def check_inputs(case: "Case") -> list[str]:
+    """Check a fall's ``case.json``.
+
+    Raises:
+        ValueError: If a required input is missing.
+
+    Returns:
+        list[str]: One line per optional input that is absent, saying what it would add.
+    """
+    missing = [key for key in REQUIRED_INPUTS if key not in case.config]
+    missing += [f"observation.{key}" for key in OBSERVATION_KEYS if key not in case.config.get("observation", {})]
+    if missing:
+        raise ValueError(f"{case.name}/case.json lacks the required inputs: {', '.join(missing)}")
+    alternatives = {"dark_flight_release": "meteoroid"}  # a release point is only needed without a meteoroid model
+    return [
+        f"no {key}: {meaning}"
+        for key, meaning in OPTIONAL_INPUTS.items()
+        if key not in case.config and alternatives.get(key) not in case.config
+    ]
+
+
+def _terrain_box(case: "Case", margin_km: float = 8.0, uprange_km: float = 25.0):
+    """Latitude and longitude ranges covering the end point and the ground track up to ``uprange_km`` before it."""
+    observation = case.observation
+    start = np.radians([observation.start_lat_deg, observation.start_lon_deg])
+    end = np.radians([observation.end_lat_deg, observation.end_lon_deg])
+    km_per_deg = 111.2
+    north = (end[0] - start[0]) * 180 / math.pi * km_per_deg
+    east = (end[1] - start[1]) * 180 / math.pi * km_per_deg * math.cos(end[0])
+    length = math.hypot(north, east)
+    back_lat = observation.end_lat_deg - north / length * uprange_km / km_per_deg
+    back_lon = observation.end_lon_deg - east / length * uprange_km / (km_per_deg * math.cos(end[0]))
+    lat_margin = margin_km / km_per_deg
+    lon_margin = margin_km / (km_per_deg * math.cos(end[0]))
+    lats = (observation.end_lat_deg, back_lat)
+    lons = (observation.end_lon_deg, back_lon)
+    return (
+        (round(min(lats) - lat_margin, 3), round(max(lats) + lat_margin, 3)),
+        (round(min(lons) - lon_margin, 3), round(max(lons) + lon_margin, 3)),
+    )
+
+
+def ensure_inputs(case: "Case", wind: bool = True, terrain: bool = True, log=print) -> None:
+    """Fetch what a fall needs and does not have yet, into ``data/<fall>/``.
+
+    - ERA5 pressure levels and near-surface fields for every pair of hours
+      spanned by the wind times (ARCO-ERA5, no account).
+    - Terrain over the end point and 25 km of ground track before it, with the
+      EGM96 geoid height of the site (AWS Terrain Tiles, GeographicLib).
+
+    Args:
+        case (Case): The fall.
+        wind (bool): Fetch missing ERA5 subsets.
+        terrain (bool): Fetch the terrain if ``terrain.npz`` is missing.
+        log (callable): Where to report what is fetched.
+    """
+    from .era5 import Era5SurfaceSubset, Era5WindSubset, fetch_arco_era5_surface, fetch_era5
+    from .terrain import fetch_terrain, geoid_height_egm96
+
+    site = case.observation
+    if wind:
+        levels = [Era5WindSubset.load(p) for p in sorted(case.data_dir.glob("era5_wind_subset*.npz"))]
+        surfaces = [Era5SurfaceSubset.load(p) for p in sorted(case.data_dir.glob("era5_surface*.npz"))]
+        for t in case.wind_times_utc:
+            stamp = np.datetime64(t, "us")
+            level = next((s for s in levels if s.time_utc[0] <= stamp <= s.time_utc[1]), None)
+            if level is None:
+                log(f"Fetching ERA5 pressure levels around {t:%Y-%m-%d %H:%M} UTC")
+                level = fetch_era5(site.end_lat_deg, site.end_lon_deg, t)
+                level.save(case.data_dir / f"era5_wind_subset_{t:%Y%m%dT%H}.npz")
+                levels.append(level)
+            if not any(np.array_equal(s.time_utc, level.time_utc) for s in surfaces):
+                log(f"Fetching ERA5 near-surface fields around {t:%Y-%m-%d %H:%M} UTC")
+                surface = fetch_arco_era5_surface(site.end_lat_deg, site.end_lon_deg, t)
+                surface.save(case.data_dir / f"era5_surface_{t:%Y%m%dT%H}.npz")
+                surfaces.append(surface)
+    if terrain and not (case.data_dir / "terrain.npz").exists():
+        lat_range, lon_range = _terrain_box(case)
+        geoid = geoid_height_egm96(site.end_lat_deg, site.end_lon_deg)
+        log(f"Fetching terrain over {lat_range} deg N, {lon_range} deg E (EGM96 geoid {geoid:+.2f} m)")
+        fetch_terrain(lat_range, lon_range, geoid).save(case.data_dir / "terrain.npz")
+        case.__dict__.pop("terrain", None)  # drop the cached "no terrain"

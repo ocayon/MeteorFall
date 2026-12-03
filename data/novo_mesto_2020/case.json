@@ -7,6 +7,11 @@
   "references": [
     "Vida, D., Segon, D., Segon, M., et al. (submitted 2026). Atmospheric entry, fragmentation, and recovery of the Novo Mesto L5 chondrite. Meteoritics & Planetary Science. Data: doi:10.5281/zenodo.23194261 (CC BY 4.0)"
   ],
+  "material": {
+    "class": "L5 ordinary chondrite",
+    "notes": "Pre-atmospheric radius 20-50 cm (noble gases) or 40 +- 10 cm (gamma radionuclides); mass 115-1800 kg or 930 +- 230 kg. Recovered: 720 g in three stones.",
+    "source": "Vida et al. (submitted 2026), Table 7 of the data record"
+  },
   "observation": {
     "source": "WMPL solver report (trajectory/20200228_093032_report.txt) and Table 3 of the data record",
     "epoch_utc": "2020-02-28T09:30:32",
@@ -70,7 +75,32 @@
     "speed_m_s": 3000.0,
     "radiant_azimuth_deg": 155.80988,
     "radiant_elevation_deg": 47.388176,
-    "ground_height_m": 260.0
+    "ground_height_m": 260.0,
+    "uncertainty": {
+      "source": "dark_flight/darkflight_config.ini of the data record: dlat, dlon, dh, dv, daz, dze",
+      "lat_deg": 0.002,
+      "lon_deg": 0.002,
+      "height_m": 200.0,
+      "speed_m_s": 200.0,
+      "azimuth_deg": 0.2,
+      "elevation_deg": 0.2
+    },
+    "stones": {
+      "source": "Spheres of 3400 kg/m3 (the density of the published dark flight), 1 g to 1 kg; the drag factor of monte_carlo is relative to the sphere",
+      "bulk_density_kg_m3": 3400.0,
+      "mass_range_kg": [
+        0.001,
+        1.0
+      ],
+      "stones_per_run": 40
+    }
+  },
+  "monte_carlo": {
+    "source": "Fragment shapes: 1.0-2.0 times a sphere's drag, the same physical range as Hamburg (K x 0.67-1.33 of its 1.48 x sphere K); not fitted to these finds",
+    "fragment_drag_factor": [
+      1.0,
+      2.0
+    ]
   },
   "wind": {
     "times_utc": [
