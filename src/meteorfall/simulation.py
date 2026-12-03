@@ -12,6 +12,7 @@ from dataclasses import dataclass, field, replace
 from enum import Enum
 import math
 import os
+from typing import TYPE_CHECKING
 import warnings
 
 import numpy as np
@@ -25,6 +26,9 @@ from .geodesy import ecef_to_lla, geodetic_height
 from .integrator import STEP_TOO_SMALL, CompiledFragmentModel
 from .randomness import NumpyRandomSource, RandomSource
 from .wind import WindProfile
+
+if TYPE_CHECKING:
+    from .terrain import TerrainGrid
 
 
 class Outcome(str, Enum):
@@ -248,6 +252,7 @@ def simulate_fall(
     random: RandomSource,
     settings: IntegrationSettings = IntegrationSettings(),
     drag_factor_range: tuple[float, float] | None = None,
+    terrain: "TerrainGrid | None" = None,
 ) -> FallResult:
     """Simulate one fall, from the first observed point to the ground.
 
@@ -262,6 +267,8 @@ def simulate_fall(
             drawn for each fragment born at a breakup (its shape), from
             ``random`` after the breakup's own draws. None: every fragment
             uses the calibrated K and no extra numbers are drawn.
+        terrain (TerrainGrid | None): Ground heights under the fall; None for a
+            flat ground at ``observation.ground_height_m``.
 
     Returns:
         FallResult: All fragment integrations.
@@ -276,13 +283,14 @@ def simulate_fall(
             settings.absolute_tolerance,
             settings.max_flight_time_s,
             settings.min_fragment_mass_kg,
+            terrain,
         )
 
         def integrate(fragment: Fragment) -> FragmentRecord:
             return integrate_fragment_compiled(fragment, model)
 
     else:
-        dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings)
+        dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings, terrain)
 
         def integrate(fragment: Fragment) -> FragmentRecord:
             return integrate_fragment(fragment, dynamics)
@@ -416,7 +424,7 @@ class FallUncertainty:
         return observation, properties, wind, inputs
 
 
-def _init_worker(observation, properties, atmosphere, wind, settings, uncertainty) -> None:
+def _init_worker(observation, properties, atmosphere, wind, settings, uncertainty, terrain) -> None:
     _WORKER_MODEL.update(
         observation=observation,
         properties=properties,
@@ -424,6 +432,7 @@ def _init_worker(observation, properties, atmosphere, wind, settings, uncertaint
         wind=wind,
         settings=settings,
         uncertainty=uncertainty,
+        terrain=terrain,
     )
 
 
@@ -438,7 +447,14 @@ def _run_one(seed: np.random.SeedSequence) -> FallResult:
         observation, properties, wind, inputs = uncertainty.draw(observation, properties, wind, rng)
         drag_factor_range = uncertainty.fragment_drag_factor
     result = simulate_fall(
-        observation, properties, model["atmosphere"], wind, NumpyRandomSource(seed), model["settings"], drag_factor_range
+        observation,
+        properties,
+        model["atmosphere"],
+        wind,
+        NumpyRandomSource(seed),
+        model["settings"],
+        drag_factor_range,
+        model["terrain"],
     )
     result.inputs = inputs
     return result
@@ -454,6 +470,7 @@ def run_monte_carlo(
     settings: IntegrationSettings = IntegrationSettings(),
     n_workers: int | None = None,
     uncertainty: FallUncertainty | None = None,
+    terrain: "TerrainGrid | None" = None,
 ) -> list[FallResult]:
     """Run independent falls with different random draws, in parallel.
 
@@ -469,13 +486,15 @@ def run_monte_carlo(
         uncertainty (FallUncertainty | None): Inputs to draw for each run
             (trajectory, wind scenario, event pressures, fragment shapes).
             None: every run uses the nominal inputs.
+        terrain (TerrainGrid | None): Ground heights under the fall; None for a
+            flat ground at ``observation.ground_height_m``.
 
     Returns:
         list[FallResult]: One result per run, in seed order.
     """
     seeds = np.random.SeedSequence(seed).spawn(n_runs)
     n_workers = n_workers or max(1, (os.cpu_count() or 2) - 1)
-    init_args = (observation, properties, atmosphere, wind, settings, uncertainty)
+    init_args = (observation, properties, atmosphere, wind, settings, uncertainty, terrain)
     if n_workers == 1:
         _init_worker(*init_args)
         return [_run_one(s) for s in seeds]

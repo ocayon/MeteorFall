@@ -9,7 +9,8 @@ submitted 2026) and flown through the published WRF wind profile.
 2. Shape: the drag factor, relative to a sphere, that reproduces the WMPL
    cones, and the factor each found stone needs to land where it was found.
    This is compared with the drag Hamburg's model uses for its fragments.
-3. The same with ERA5 winds.
+3. The same with ERA5 winds, and with the real terrain (AWS Terrain Tiles)
+   instead of the flat 260 m ground of the published dark flight.
 
     python scripts/novo_mesto_dark_flight.py
 """
@@ -45,18 +46,18 @@ def ground_distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> flo
     return float(np.linalg.norm(lla_to_ecef(lat1, lon1, 0.0) - lla_to_ecef(lat2, lon2, 0.0)))
 
 
-def land(observation, properties, atmosphere, wind, mass_kg: float, drag_factor: float) -> tuple[float, float]:
-    """Landing point of one unbroken stone of the given mass and drag factor."""
+def land(observation, properties, atmosphere, wind, mass_kg: float, drag_factor: float, terrain=None) -> tuple[float, float]:
+    """Landing point of one unbroken stone of the given mass and drag factor (flat ground without terrain)."""
     body = replace(properties, mass_kg=mass_kg, shape_density_coefficient=properties.shape_density_coefficient * drag_factor)
-    result = mf.simulate_fall(observation, body, atmosphere, wind, mf.NumpyRandomSource(0), SINGLE_STONE)
+    result = mf.simulate_fall(observation, body, atmosphere, wind, mf.NumpyRandomSource(0), SINGLE_STONE, terrain=terrain)
     lat, lon = result.impact_points[0]
     return float(lat), float(lon)
 
 
-def best_factor(observation, properties, atmosphere, wind, mass_kg, target_lat, target_lon) -> tuple[float, float]:
+def best_factor(observation, properties, atmosphere, wind, mass_kg, target_lat, target_lon, terrain=None) -> tuple[float, float]:
     """Drag factor (relative to a sphere) that lands the stone closest to a target, and that distance [m]."""
     distances = [
-        ground_distance_m(*land(observation, properties, atmosphere, wind, mass_kg, f), target_lat, target_lon)
+        ground_distance_m(*land(observation, properties, atmosphere, wind, mass_kg, f, terrain), target_lat, target_lon)
         for f in DRAG_FACTORS
     ]
     i = int(np.argmin(distances))
@@ -110,14 +111,18 @@ def main() -> None:
                                        float(row["nominal_latitude_deg"]), float(row["nominal_longitude_deg"]))  # fmt: skip
         print(f"| {mass * 1e3:g} g | {factor:.2f} | {distance:.0f} |")
 
-    for label, wind in winds.items():
-        print(f"\n3. Found stones, {label} wind: sphere landing point, and the drag factor that lands each stone at its find")
+    terrain = mf.TerrainGrid.load(data / "terrain.npz")
+    cases = [(f"{label} wind, flat ground", wind, None) for label, wind in winds.items()]
+    cases += [(f"{label} wind, terrain", wind, terrain) for label, wind in winds.items()]
+    for label, wind, ground in cases:
+        print(f"\n3. Found stones, {label}: sphere landing point, and the drag factor that lands each stone at its find")
         print("| Stone | sphere: distance to find [m] | best factor (x sphere) | distance at best factor [m] |")
         print("|---|---|---|---|")
         for find in finds:
-            lat, lon = land(observation, properties, atmosphere, wind, find.mass_kg, 1.0)
+            lat, lon = land(observation, properties, atmosphere, wind, find.mass_kg, 1.0, ground)
             sphere_distance = ground_distance_m(lat, lon, find.lat_deg, find.lon_deg)
-            factor, distance = best_factor(observation, properties, atmosphere, wind, find.mass_kg, find.lat_deg, find.lon_deg)
+            factor, distance = best_factor(observation, properties, atmosphere, wind, find.mass_kg, find.lat_deg,
+                                           find.lon_deg, ground)  # fmt: skip
             print(f"| {find.mass_kg * 1e3:.0f} g | {sphere_distance:.0f} | {factor:.2f} | {distance:.0f} |")
 
 

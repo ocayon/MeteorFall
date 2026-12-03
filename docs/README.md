@@ -36,6 +36,9 @@
    - Drag each found stone needs: 0.9-2.9 times a sphere
    - Why the drag of the fragments does not explain Hamburg's offset
 
+4b. **[terrain.md](terrain.md)** - Terrain under the strewn field
+   - AWS Terrain Tiles, geoid heights, stones landing on the real ground
+
 ## Review
 
 7. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code

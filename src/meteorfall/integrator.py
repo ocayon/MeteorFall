@@ -15,6 +15,7 @@ the readable reference and is used by the tests to check this module.
 
 from dataclasses import dataclass
 import math
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
@@ -25,6 +26,9 @@ from .cases import MeteoroidProperties
 from .constants import GAMMA_AIR, GM_EARTH, OMEGA_EARTH, R_AIR, WGS84_A, WGS84_F
 from .dynamics import DRAG_GAMMA, DRAG_MACH
 from .wind import WindProfile
+
+if TYPE_CHECKING:
+    from .terrain import TerrainGrid
 
 # Outcome codes returned by the compiled integrator
 GROUND, ABLATED, BREAKUP, TIMEOUT, STEP_TOO_SMALL = 0, 1, 2, 3, -1
@@ -44,7 +48,8 @@ _E2 = WGS84_F * (2.0 - WGS84_F)
 _EP2 = (_A_WGS * _A_WGS - _B_WGS * _B_WGS) / (_B_WGS * _B_WGS)
 
 # Indices into the parameter vector
-_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH, _TRIGGER = range(11)
+(_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH, _TRIGGER,
+ _TERRAIN_ON, _TLAT0, _TDLAT, _TLON0, _TDLON) = range(16)  # fmt: skip
 _N_EVENTS = 4  # ground, minimum mass, breakup (pressure), breakup (height trigger)
 
 
@@ -68,6 +73,48 @@ def _geodetic_height(x, y, z):
     u = math.sqrt(t * t + z2)
     v = math.sqrt(t * t + (1.0 - _E2) * z2)
     return u * (1.0 - _B_WGS * _B_WGS / (_A_WGS * v))
+
+
+@numba.njit(cache=True)
+def _geodetic_lat_lon_height(x, y, z):
+    """Latitude [deg], longitude [deg] and height [m] (Heikkinen 1982, as :func:`geodesy.ecef_to_lla`)."""
+    p2 = x * x + y * y
+    p = math.sqrt(p2)
+    z2 = z * z
+    f_ = 54.0 * _B_WGS * _B_WGS * z2
+    g = p2 + (1.0 - _E2) * z2 - _E2 * (_A_WGS * _A_WGS - _B_WGS * _B_WGS)
+    c = _E2 * _E2 * f_ * p2 / (g * g * g)
+    s = (1.0 + c + math.sqrt(c * c + 2.0 * c)) ** (1.0 / 3.0)
+    k = s + 1.0 + 1.0 / s
+    pp = f_ / (3.0 * k * k * g * g)
+    q = math.sqrt(1.0 + 2.0 * _E2 * _E2 * pp)
+    r0 = -pp * _E2 * p / (1.0 + q) + math.sqrt(
+        0.5 * _A_WGS * _A_WGS * (1.0 + 1.0 / q) - pp * (1.0 - _E2) * z2 / (q * (1.0 + q)) - 0.5 * pp * p2
+    )
+    t = p - _E2 * r0
+    u = math.sqrt(t * t + z2)
+    v = math.sqrt(t * t + (1.0 - _E2) * z2)
+    z0 = _B_WGS * _B_WGS * z / (_A_WGS * v)
+    height = u * (1.0 - _B_WGS * _B_WGS / (_A_WGS * v))
+    return math.degrees(math.atan2(z + _EP2 * z0, p)), math.degrees(math.atan2(y, x)), height
+
+
+@numba.njit(cache=True)
+def _terrain_height(lat, lon, params, terrain):
+    """Bilinear ground height, clamped at the grid edges (as ``terrain.terrain_height``)."""
+    n_lat, n_lon = terrain.shape
+    s = min(max((lat - params[_TLAT0]) / params[_TDLAT], 0.0), n_lat - 1.0)
+    u = min(max((lon - params[_TLON0]) / params[_TDLON], 0.0), n_lon - 1.0)
+    i = min(int(s), n_lat - 2)
+    j = min(int(u), n_lon - 2)
+    a = s - i
+    b = u - j
+    return (
+        (1 - a) * (1 - b) * terrain[i, j]
+        + (1 - a) * b * terrain[i, j + 1]
+        + a * (1 - b) * terrain[i + 1, j]
+        + a * b * terrain[i + 1, j + 1]
+    )
 
 
 @numba.njit(cache=True)
@@ -153,10 +200,13 @@ def _rhs(y, out, params, log_rho, temperature, wind):
 
 
 @numba.njit(cache=True)
-def _event(index, y, params, log_rho, wind):
+def _event(index, y, params, log_rho, wind, terrain):
     """Event functions: 0 ground, 1 minimum mass, 2 breakup by pressure, 3 breakup by height
     (as ``FragmentDynamics.events``)."""
     if index == GROUND:
+        if params[_TERRAIN_ON] > 0.5:
+            lat, lon, height = _geodetic_lat_lon_height(y[0], y[1], y[2])
+            return height - _terrain_height(lat, lon, params, terrain)
         return _geodetic_height(y[0], y[1], y[2]) - params[_GROUND]
     if index == ABLATED:
         return y[6] - params[_MIN_MASS]
@@ -186,20 +236,20 @@ def _dense(t, t_old, h, y_old, Q, out):
 
 
 @numba.njit(cache=True)
-def _event_on_dense(index, t, t_old, h, y_old, Q, work, params, log_rho, wind):
+def _event_on_dense(index, t, t_old, h, y_old, Q, work, params, log_rho, wind, terrain):
     _dense(t, t_old, h, y_old, Q, work)
-    return _event(index, work, params, log_rho, wind)
+    return _event(index, work, params, log_rho, wind, terrain)
 
 
 @numba.njit(cache=True)
-def _brentq(index, xa, xb, t_old, h, y_old, Q, work, params, log_rho, wind):
+def _brentq(index, xa, xb, t_old, h, y_old, Q, work, params, log_rho, wind, terrain):
     """Root of an event on the dense output: port of SciPy's ``brentq`` (xtol = rtol = 4 eps)."""
     xtol = 4.0 * _EPS
     rtol = 4.0 * _EPS
     xpre, xcur = xa, xb
     xblk, fblk, spre, scur = 0.0, 0.0, 0.0, 0.0
-    fpre = _event_on_dense(index, xpre, t_old, h, y_old, Q, work, params, log_rho, wind)
-    fcur = _event_on_dense(index, xcur, t_old, h, y_old, Q, work, params, log_rho, wind)
+    fpre = _event_on_dense(index, xpre, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
+    fcur = _event_on_dense(index, xcur, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
     if fpre == 0.0:
         return xpre
     if fcur == 0.0:
@@ -233,12 +283,12 @@ def _brentq(index, xa, xb, t_old, h, y_old, Q, work, params, log_rho, wind):
             xcur += scur
         else:
             xcur += delta if sbis > 0.0 else -delta
-        fcur = _event_on_dense(index, xcur, t_old, h, y_old, Q, work, params, log_rho, wind)
+        fcur = _event_on_dense(index, xcur, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
     return xcur
 
 
 @numba.njit(cache=True)
-def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
+def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, terrain):
     """Integrate until the first terminal event or ``t_bound``.
 
     Returns:
@@ -275,7 +325,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
     g = np.zeros(_N_EVENTS)
     g_new = np.zeros(_N_EVENTS)
     for e in range(_N_EVENTS):
-        g[e] = _event(e, y, params, log_rho, wind)
+        g[e] = _event(e, y, params, log_rho, wind, terrain)
 
     n_steps = 0
     while t < t_bound:
@@ -342,7 +392,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
         Q = np.zeros((n, _P.shape[1]))
         dense_ready = False
         for e in range(_N_EVENTS):
-            g_new[e] = _event(e, y, params, log_rho, wind)
+            g_new[e] = _event(e, y, params, log_rho, wind, terrain)
             up = g[e] <= 0.0 and g_new[e] >= 0.0
             down = g[e] >= 0.0 and g_new[e] <= 0.0
             if up or down:
@@ -354,7 +404,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
                                 acc += K[q, j] * _P[q, c]
                             Q[j, c] = acc
                     dense_ready = True
-                root = _brentq(e, t_old, t, t_old, h, y_old, Q, work, params, log_rho, wind)
+                root = _brentq(e, t_old, t, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
                 if first_event < 0 or root < first_root:
                     first_event = e
                     first_root = root
@@ -377,6 +427,8 @@ class CompiledFragmentModel:
         log_rho (np.ndarray): Natural log of the tabulated air density.
         temperature (np.ndarray): Tabulated air temperature [K] (for the Mach number).
         wind (np.ndarray): Wind velocity on the profile grid, shape (n, 3) [m/s].
+        terrain (np.ndarray): Ground heights of the terrain grid [m] (unused when
+            the ground is flat).
         relative_tolerance (float): ``rtol``.
         absolute_tolerance (float): ``atol``.
         max_flight_time_s (float): Integration window of each fragment [s].
@@ -386,6 +438,7 @@ class CompiledFragmentModel:
     log_rho: np.ndarray
     temperature: np.ndarray
     wind: np.ndarray
+    terrain: np.ndarray
     relative_tolerance: float
     absolute_tolerance: float
     max_flight_time_s: float
@@ -401,10 +454,11 @@ class CompiledFragmentModel:
         absolute_tolerance: float,
         max_flight_time_s: float,
         min_fragment_mass_kg: float,
+        terrain: "TerrainGrid | None" = None,
     ) -> "CompiledFragmentModel":
-        """Pack the model into arrays for the compiled integrator."""
+        """Pack the model into arrays for the compiled integrator (flat ground without ``terrain``)."""
         altitude = np.asarray(wind.altitude_m, dtype=np.float64)
-        params = np.zeros(11)
+        params = np.zeros(16)
         params[_H0] = atmosphere.h0
         params[_DH] = atmosphere.dh
         params[_Z0] = altitude[0]
@@ -414,11 +468,17 @@ class CompiledFragmentModel:
         params[_SIGMA] = properties.ablation_coefficient
         params[_GROUND] = ground_height_m
         params[_MIN_MASS] = min_fragment_mass_kg
+        heights = np.zeros((2, 2))
+        if terrain is not None:
+            params[_TERRAIN_ON] = 1.0
+            params[_TLAT0], params[_TDLAT], params[_TLON0], params[_TDLON] = terrain.grid_parameters
+            heights = terrain.height_m
         return cls(
             params=params,
             log_rho=np.ascontiguousarray(atmosphere.log_rho, dtype=np.float64),
             temperature=np.ascontiguousarray(atmosphere.temperature, dtype=np.float64),
             wind=np.ascontiguousarray(wind.velocity_ecef, dtype=np.float64),
+            terrain=np.ascontiguousarray(heights, dtype=np.float64),
             relative_tolerance=relative_tolerance,
             absolute_tolerance=absolute_tolerance,
             max_flight_time_s=max_flight_time_s,
@@ -460,4 +520,5 @@ class CompiledFragmentModel:
             self.log_rho,
             self.temperature,
             self.wind,
+            self.terrain,
         )

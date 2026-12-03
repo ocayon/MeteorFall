@@ -15,12 +15,16 @@ is written with plain floats because it dominates the run time.
 from bisect import bisect_right
 from dataclasses import dataclass, replace
 import math
+from typing import TYPE_CHECKING
 
 from .atmosphere import AtmosphereTable
 from .cases import MeteoroidProperties
 from .constants import GAMMA_AIR, GM_EARTH, OMEGA_EARTH, R_AIR
-from .geodesy import geodetic_height
+from .geodesy import ecef_to_lla, geodetic_height
 from .wind import WindProfile
+
+if TYPE_CHECKING:
+    from .terrain import TerrainGrid
 
 
 DRAG_MACH = (0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0, 4.0)
@@ -84,8 +88,10 @@ class FragmentDynamics:
         properties (MeteoroidProperties): Meteoroid properties (K and sigma are used).
         atmosphere (AtmosphereTable): Air density and temperature profile.
         wind (WindProfile): Wind profile (use ``WindProfile.calm()`` for no wind).
-        ground_height_m (float): Height of the ground [m].
+        ground_height_m (float): Height of the ground [m], used where there is no terrain.
         settings (IntegrationSettings): Numerical settings.
+        terrain (TerrainGrid | None): Ground heights under the fall; None for a
+            flat ground at ``ground_height_m``.
     """
 
     def __init__(
@@ -95,12 +101,14 @@ class FragmentDynamics:
         wind: WindProfile,
         ground_height_m: float,
         settings: IntegrationSettings = IntegrationSettings(),
+        terrain: "TerrainGrid | None" = None,
     ) -> None:
         self.properties = properties
         self.atmosphere = atmosphere
         self.wind = wind
         self.ground_height_m = ground_height_m
         self.settings = settings
+        self.terrain = terrain
         self.gm = GM_EARTH
         self.omega = OMEGA_EARTH
 
@@ -142,7 +150,7 @@ class FragmentDynamics:
         if factor == 1.0:
             return self
         shaped = replace(self.properties, shape_density_coefficient=self.properties.shape_density_coefficient * factor)
-        return FragmentDynamics(shaped, self.atmosphere, self.wind, self.ground_height_m, self.settings)
+        return FragmentDynamics(shaped, self.atmosphere, self.wind, self.ground_height_m, self.settings, self.terrain)
 
     def events(self, strength_pa: float, trigger_height_m: float = -math.inf) -> list:
         """Terminal events: ground reached, mass below threshold, breakup.
@@ -158,6 +166,9 @@ class FragmentDynamics:
         """
 
         def ground(t, y):
+            if self.terrain is not None:
+                lat, lon, height = ecef_to_lla(y[0], y[1], y[2])
+                return height - self.terrain.height_at(lat, lon)
             return geodetic_height(y[0], y[1], y[2]) - self.ground_height_m
 
         def ablated(t, y):
