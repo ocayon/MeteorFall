@@ -28,3 +28,10 @@
    - MATLAB reference harness and its overrides
    - Component and end-to-end comparisons (same random draws)
    - Run time, MATLAB vs Python
+
+## Figures
+
+5. **[plotting.md](plotting.md)** - Figures and the approach animation
+   - Strewn field against the recovered meteorites, atmospheric flight of one fall
+   - Heliocentric orbit among the planets, source-region (a, e) and (a, i) diagrams
+   - Animation from the Solar System down to the strewn field, and how to regenerate it

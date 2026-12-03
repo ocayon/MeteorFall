@@ -22,6 +22,9 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [Review of the Thesis Model and MATLAB Code](docs/review.md)
 - [Reproduction of the Thesis Results](docs/reproduction.md)
 
+**Figures**
+- [Figures and Animation](docs/plotting.md)
+
 ## Installation
 
 ```bash
@@ -52,6 +55,7 @@ print(orbit.as_degrees())
 ```
 
 `scripts/hamburg_summary.py` runs a Monte Carlo set and compares the strewn field with the 26 recovered meteorites (Brown et al. 2019, Table 4) and the orbit with Brown et al.
+`scripts/make_figures.py` writes the figures and the approach animation to `results/figures/`.
 
 ## License
 
