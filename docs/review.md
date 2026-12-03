@@ -143,7 +143,17 @@ Not fixed as code changes:
 - GFS blows eastwards at 12–34 m/s between 10 and 25 km, against the direction of flight.
 - The cascade (R2) releases the fragments at 34–48 km, whereas Brown et al. released them at the endpoint and the flares (19.7–24.1 km).
 
-With radiosonde winds interpolated to 03 UT, Brown et al. matched the 10–100 g finds; only the gram-sized Bass Lake finds lie several km west of their prediction. (The R1 commit message overstates this as "the same offset".) The thesis result was closer to the finds only because R1 cancelled the wind. Calibrating the breakups (R2) and better winds come next.
+With radiosonde winds interpolated to 03 UT, Brown et al. matched the 10–100 g finds; only the gram-sized Bass Lake finds lie several km west of their prediction. (The R1 commit message overstates this as "the same offset".) The thesis result was closer to the finds only because R1 cancelled the wind.
+
+A release-height test separates the causes. Single fragments of 5, 20 and 100 g are taken off the unbroken 150 kg body as it passes a given height:
+
+| Release height | Speed at release | 5 g | 20 g | 100 g |
+|---|---|---|---|---|
+| 38 km (typical cascade breakup) | 15.3 km/s | −11.1 km | −7.9 km | −4.7 km |
+| 24 km (first flare) | 11.7 km/s | −6.5 km | −4.6 km | −2.5 km |
+| 20 km (endpoint) | 9.0 km/s | −4.5 km | −3.0 km | −1.3 km |
+
+Values are the along-track impact position; the recoveries' median is −0.5 km. The release height accounts for about 5 km of the offset. The rest points to the deceleration: the model body still moves at 9 km/s at the observed endpoint, where Brown et al. released fragments at about 3 km/s (end of luminous flight). Fitting the mass, shape coefficient and breakups to the observed deceleration and flares (fragmentation v2) and better winds come next.
 
 ## Thesis Text Errata
 
