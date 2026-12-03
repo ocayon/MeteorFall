@@ -7,7 +7,7 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 ## Status
 
 - [x] Model summary and code review ([docs](docs/README.md))
-- [ ] Python port reproducing the thesis results (legacy mode)
+- [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](docs/reproduction.md))
 - [ ] Bug fixes from the review, one at a time, with their effect on the results
 - [ ] Orbit determination by backward N-body integration with uncertainties
 - [ ] Source-region mapping (NEO group, Tisserand parameter, resonances, source-region probabilities)
@@ -20,6 +20,36 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 
 **Review**
 - [Review of the Thesis Model and MATLAB Code](docs/review.md)
+- [Reproduction of the Thesis Results](docs/reproduction.md)
+
+## Installation
+
+```bash
+python -m venv venv
+venv/Scripts/activate        # Windows; source venv/bin/activate elsewhere
+pip install -e ".[dev]"
+pytest -m "not slow"
+```
+
+The orbit uses a JPL ephemeris: set `METEORFALL_SPK` to a DE4xx `.bsp` file, or DE440s is downloaded on first use.
+
+## Usage
+
+```python
+import meteorfall as mf
+
+observation = mf.hamburg_2018()
+properties = mf.hamburg_2018_thesis_baseline()
+atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
+gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
+wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg)
+
+result = mf.simulate_fall(observation, properties, atmosphere, wind, mf.NumpyRandomSource(seed=1))
+print(result.n_breakups, result.impact_points[:3], result.impact_masses[:3])
+
+orbit = mf.orbit_from_entry_thesis(observation, mf.EarthEphemeris.default())
+print(orbit.as_degrees())
+```
 
 ## License
 

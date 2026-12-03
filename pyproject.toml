@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meteorfall"
+version = "0.1.0"
+description = "Meteoroid atmospheric flight, meteorite strewn-field and pre-encounter orbit model"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = [
+  "meteor",
+  "meteorite",
+  "fireball",
+  "dark-flight",
+  "strewn-field",
+  "fragmentation",
+  "orbit-determination",
+]
+authors = [
+  {name = "Oriol Cayon"},
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Astronomy",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = [
+  "numpy",
+  "scipy",
+  "matplotlib",
+  "pymsis",
+  "astropy",
+  "jplephem",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: Monte Carlo runs (minutes); deselect with -m 'not slow'",
+  "matlab_reference: compares against outputs of the original MATLAB code",
+]

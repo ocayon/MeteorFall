@@ -1,0 +1,191 @@
+"""Wind model: GFS analyses on pressure levels reduced to one vertical profile.
+
+Thesis Sec. 4.8. The profile is evaluated at a single site (the end of the
+luminous trajectory), every 500 m from 0 to 30 km. Each altitude is mapped
+to pressure with the US Standard Atmosphere 1976, the GFS fields are
+interpolated linearly in (longitude, latitude, pressure) and in time
+between the two analyses that bracket the event, and the ENU wind is rotated
+to ECEF. Above the top of the profile the wind is zero.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from scipy.interpolate import RegularGridInterpolator
+
+from .atmosphere import us76_pressure
+from .geodesy import enu_to_ecef_vector
+
+
+@dataclass(frozen=True)
+class GfsWindSubset:
+    """GFS 0.5 deg analyses around a fall site at the two bracketing analysis times.
+
+    Field arrays have shape (lat, lon, level), with latitude descending as in
+    the GFS files used by the thesis.
+
+    Attributes:
+        lon_deg (np.ndarray): Longitudes [deg, 0-360].
+        lat_deg (np.ndarray): Latitudes [deg, descending].
+        pressure_pa (np.ndarray): Pressure levels of the horizontal wind [Pa].
+        pressure_vertical_pa (np.ndarray): Pressure levels of the vertical component [Pa].
+        east (tuple[np.ndarray, np.ndarray]): Eastward wind at the two times [m/s].
+        north (tuple[np.ndarray, np.ndarray]): Northward wind at the two times [m/s].
+        vertical (tuple[np.ndarray, np.ndarray]): GFS vertical component at the two
+            times (pressure velocity, Pa/s).
+        time_first_s (float): First analysis time [s of day].
+        time_second_s (float): Second analysis time [s of day].
+        time_event_s (float): Event time [s of day].
+    """
+
+    lon_deg: np.ndarray
+    lat_deg: np.ndarray
+    pressure_pa: np.ndarray
+    pressure_vertical_pa: np.ndarray
+    east: tuple[np.ndarray, np.ndarray]
+    north: tuple[np.ndarray, np.ndarray]
+    vertical: tuple[np.ndarray, np.ndarray]
+    time_first_s: float
+    time_second_s: float
+    time_event_s: float
+
+    @classmethod
+    def load(cls, path: Path) -> "GfsWindSubset":
+        """Load a subset saved with :meth:`save`."""
+        with np.load(path) as data:
+            return cls(
+                lon_deg=data["lon_deg"],
+                lat_deg=data["lat_deg"],
+                pressure_pa=data["pressure_pa"],
+                pressure_vertical_pa=data["pressure_vertical_pa"],
+                east=(data["east_first"], data["east_second"]),
+                north=(data["north_first"], data["north_second"]),
+                vertical=(data["vertical_first"], data["vertical_second"]),
+                time_first_s=float(data["time_first_s"]),
+                time_second_s=float(data["time_second_s"]),
+                time_event_s=float(data["time_event_s"]),
+            )
+
+    def save(self, path: Path) -> None:
+        """Save the subset as a compressed ``.npz`` file."""
+        np.savez_compressed(
+            path,
+            lon_deg=self.lon_deg,
+            lat_deg=self.lat_deg,
+            pressure_pa=self.pressure_pa,
+            pressure_vertical_pa=self.pressure_vertical_pa,
+            east_first=self.east[0],
+            east_second=self.east[1],
+            north_first=self.north[0],
+            north_second=self.north[1],
+            vertical_first=self.vertical[0],
+            vertical_second=self.vertical[1],
+            time_first_s=self.time_first_s,
+            time_second_s=self.time_second_s,
+            time_event_s=self.time_event_s,
+        )
+
+    def _interpolate(self, field: np.ndarray, levels: np.ndarray, lat: float, lon: float, p: float) -> float:
+        """Trilinear interpolation in (lat, lon, pressure); NaN outside the grid."""
+        interpolator = RegularGridInterpolator(
+            (self.lat_deg[::-1], self.lon_deg, levels),
+            field[::-1, :, :],
+            bounds_error=False,
+            fill_value=np.nan,
+        )
+        return float(interpolator((lat, lon, p)))
+
+    def _interpolate_in_time(self, first: float, second: float) -> float:
+        weight = (self.time_event_s - self.time_first_s) / (self.time_second_s - self.time_first_s)
+        return first + weight * (second - first)
+
+    def wind_enu(self, lat_deg: float, lon_deg: float, pressure_pa: float) -> tuple[float, float, float]:
+        """East, north and vertical components at one point, at the event time.
+
+        Values outside the grids are NaN, as with MATLAB ``interp3``.
+        """
+        lon360 = lon_deg % 360.0
+        components = []
+        for pair, levels in (
+            (self.east, self.pressure_pa),
+            (self.north, self.pressure_pa),
+            (self.vertical, self.pressure_vertical_pa),
+        ):
+            values = [self._interpolate(field, levels, lat_deg, lon360, pressure_pa) for field in pair]
+            components.append(self._interpolate_in_time(*values))
+        return tuple(components)
+
+
+@dataclass(frozen=True)
+class WindProfile:
+    """Wind velocity in ECEF axes on a uniform altitude grid.
+
+    Attributes:
+        altitude_m (np.ndarray): Uniform altitude grid [m], ascending.
+        velocity_ecef (np.ndarray): Wind velocity, shape (n, 3) [m/s].
+    """
+
+    altitude_m: np.ndarray
+    velocity_ecef: np.ndarray
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_z0", float(self.altitude_m[0]))
+        object.__setattr__(self, "_dz", float(self.altitude_m[1] - self.altitude_m[0]))
+        object.__setattr__(self, "_top", float(self.altitude_m[-1]))
+        object.__setattr__(self, "_columns", [list(map(float, c)) for c in self.velocity_ecef.T])
+
+    @classmethod
+    def calm(cls) -> "WindProfile":
+        """A profile with zero wind everywhere."""
+        return cls(altitude_m=np.array([0.0, 1.0]), velocity_ecef=np.zeros((2, 3)))
+
+    def velocity_at(self, height_m: float) -> tuple[float, float, float]:
+        """Wind velocity [m/s] in ECEF axes at geodetic height ``height_m``.
+
+        Zero below the first and at or above the last grid altitude.
+        """
+        if height_m < self._z0 or height_m >= self._top:
+            return 0.0, 0.0, 0.0
+        position = (height_m - self._z0) / self._dz
+        i = int(position)
+        w = position - i
+        vx, vy, vz = self._columns
+        return (
+            vx[i] + w * (vx[i + 1] - vx[i]),
+            vy[i] + w * (vy[i + 1] - vy[i]),
+            vz[i] + w * (vz[i + 1] - vz[i]),
+        )
+
+
+def profile_from_gfs(
+    subset: GfsWindSubset,
+    lat_deg: float,
+    lon_deg: float,
+    altitude_m: np.ndarray = np.arange(0.0, 30000.0 + 1.0, 500.0),
+) -> WindProfile:
+    """Build the vertical wind profile at one site (thesis ``wind_interp.m``).
+
+    As in the thesis code:
+
+    * altitudes are mapped to pressure with US76 treating the geometric
+      altitude as geopotential (MATLAB ``atmoscoesa`` convention);
+    * the GFS vertical component is used as an upward speed in m/s;
+    * missing values (pressure outside the GFS levels, e.g. the vertical
+      component above 100 hPa or the surface below 1000 hPa) are set to zero.
+
+    Args:
+        subset (GfsWindSubset): GFS fields around the site.
+        lat_deg (float): Latitude of the profile [deg].
+        lon_deg (float): Longitude of the profile [deg].
+        altitude_m (np.ndarray): Altitudes of the profile [m].
+
+    Returns:
+        WindProfile: Wind in ECEF axes.
+    """
+    velocity = np.zeros((len(altitude_m), 3))
+    for k, z in enumerate(altitude_m):
+        east, north, up = subset.wind_enu(lat_deg, lon_deg, us76_pressure(float(z), geopotential=True))
+        east, north, up = (0.0 if np.isnan(c) else c for c in (east, north, up))
+        velocity[k] = enu_to_ecef_vector(east, north, up, lat_deg, lon_deg % 360.0)
+    return WindProfile(altitude_m=np.asarray(altitude_m, dtype=float), velocity_ecef=velocity)

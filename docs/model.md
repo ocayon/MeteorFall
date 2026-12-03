@@ -223,16 +223,16 @@ The fragments sort by mass along track: heavier pieces travel further. The thesi
 
 **Sensitivity** (10 runs per value):
 
-| Parameter (range) | Effect |
-|---|---|
-| $\alpha$ (0.1–0.7) | Strong. Larger α means fewer breakups, heavier fragments and impacts further down-track |
-| $S_1$ (0.3–2 MPa) | Strong, on the number, mass and location of fragments |
-| $K$ (0.0025–0.0105) | Changes fragment number and mass; impact area barely changes |
-| $\sigma$ (1–8×10⁻⁹ s² m⁻²) | Changes final mass only; small shift in location |
-| $m_0$ (60–225 kg) | Fragment count doubles; mean mass +~100 g; location almost unchanged |
-| Dust fraction (10–90 %) | Changes fragment count only |
-| $n_f$ per breakup (2–8) | More, smaller fragments; similar footprint |
-| Wind ×(0–5), 00 vs 06 UT file | The only parameter that moves the mean ground track; ×4 matched best |
+| Parameter (range)             | Effect                                                                                  |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| $\alpha$ (0.1–0.7)            | Strong. Larger α means fewer breakups, heavier fragments and impacts further down-track |
+| $S_1$ (0.3–2 MPa)             | Strong, on the number, mass and location of fragments                                   |
+| $K$ (0.0025–0.0105)           | Changes fragment number and mass; impact area barely changes                            |
+| $\sigma$ (1–8×10⁻⁹ s² m⁻²)    | Changes final mass only; small shift in location                                        |
+| $m_0$ (60–225 kg)             | Fragment count doubles; mean mass +~100 g; location almost unchanged                    |
+| Dust fraction (10–90 %)       | Changes fragment count only                                                             |
+| $n_f$ per breakup (2–8)       | More, smaller fragments; similar footprint                                              |
+| Wind ×(0–5), 00 vs 06 UT file | The only parameter that moves the mean ground track; ×4 matched best                    |
 
 ## Nomenclature
 

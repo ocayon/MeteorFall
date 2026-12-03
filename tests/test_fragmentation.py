@@ -1,0 +1,71 @@
+"""Fragmentation event: conservation laws, strength scaling and separation table."""
+
+import numpy as np
+import pytest
+
+from meteorfall.fragmentation import BreakupConditions, Fragment, split_in_two
+from meteorfall.randomness import SequenceRandomSource
+from meteorfall.separation import separation_coefficient
+
+PARENT = Fragment(
+    fragment_id="1",
+    time_s=2.0,
+    state=np.array([5.3e5, -4.73e6, 4.31e6, -1.9e3, 8.4e3, -1.3e4, 120.0]),
+    strength_pa=0.3e6,
+)
+CONDITIONS = BreakupConditions(air_density=1.0e-3, air_temperature=240.0)
+
+
+def split(draws):
+    return split_in_two(PARENT, CONDITIONS, 3400.0, 0.25, SequenceRandomSource(draws))
+
+
+def test_masses_follow_thesis_rule():
+    primary, secondary = split([0.4, 0.5, 0.3, 0.7])
+    assert primary.state[6] == pytest.approx(0.7 * 120.0)
+    assert secondary.state[6] == pytest.approx(0.5 * 0.3 * 120.0)
+
+
+def test_momentum_is_conserved_with_dust_at_parent_velocity():
+    primary, secondary = split([0.9, 0.95, 0.2, 0.6])
+    m_dust = PARENT.state[6] - primary.state[6] - secondary.state[6]
+    momentum = primary.state[6] * primary.state[3:6] + secondary.state[6] * secondary.state[3:6]
+    momentum += m_dust * PARENT.state[3:6]
+    np.testing.assert_allclose(momentum, PARENT.state[6] * PARENT.state[3:6], rtol=1e-12)
+
+
+def test_children_start_at_parent_position_and_time():
+    for child in split([0.1, 0.2, 0.3, 0.4]):
+        np.testing.assert_array_equal(child.state[:3], PARENT.state[:3])
+        assert child.time_s == PARENT.time_s
+
+
+def test_strength_scaling():
+    primary, secondary = split([0.4, 0.5, 0.3, 0.7])
+    assert primary.strength_pa == pytest.approx(0.3e6 * (120.0 / primary.state[6]) ** 0.25)
+    assert secondary.strength_pa == pytest.approx(0.3e6 * (120.0 / secondary.state[6]) ** 0.25)
+    assert [c.fragment_id for c in (primary, secondary)] == ["11", "12"]
+
+
+def test_lateral_velocity_is_perpendicular():
+    # primary 0.5, secondary 0.45 of the parent: mass ratio 0.9, inside the table
+    _, secondary = split([0.0, 0.9, 0.3, 0.7])
+    kick = secondary.state[3:6] - PARENT.state[3:6]
+    parent_velocity = PARENT.state[3:6]
+    assert np.linalg.norm(kick) > 1.0
+    cosine = kick @ parent_velocity / (np.linalg.norm(kick) * np.linalg.norm(parent_velocity))
+    assert abs(cosine) < 1e-12
+
+
+@pytest.mark.parametrize(
+    "ratio, mach, expected",
+    [
+        (0.45, 30.0, 1.06),  # Mach 25 table
+        (0.45, 17.5, 0.5 * (0.98 + 1.06)),  # halfway between Mach 10 and 25
+        (0.1, 30.0, 0.0),  # below tabulated ratio
+        (0.5, 3.0, 0.0),  # below Mach 4: undefined in the thesis code
+        (0.5, 10.0, 0.0),  # exactly on a node: undefined in the thesis code
+    ],
+)
+def test_separation_coefficient(ratio, mach, expected):
+    assert separation_coefficient(ratio, mach) == pytest.approx(expected)

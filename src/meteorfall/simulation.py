@@ -1,0 +1,242 @@
+"""Fall simulation: integrate the fragment tree until every fragment lands or ablates.
+
+Thesis Sec. 6.2 (``propagate_all.m``): each fragment is integrated until it
+reaches the ground, drops below the minimum mass, or its dynamic pressure
+reaches its strength. A breakup creates child fragments that are integrated
+in turn (depth first, primary before secondary, as in the recursive thesis
+code, so random numbers are drawn in the same order).
+"""
+
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from enum import Enum
+import os
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from .atmosphere import AtmosphereTable
+from .cases import FallObservation, MeteoroidProperties
+from .dynamics import FragmentDynamics, IntegrationSettings
+from .fragmentation import BreakupConditions, Fragment, split_in_two
+from .geodesy import ecef_to_lla, geodetic_height
+from .randomness import NumpyRandomSource, RandomSource
+from .wind import WindProfile
+
+
+class Outcome(str, Enum):
+    """How the integration of a fragment ended."""
+
+    GROUND = "ground"
+    BREAKUP = "breakup"
+    ABLATED = "ablated"
+    TIMEOUT = "timeout"
+
+
+_EVENT_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP)
+
+
+@dataclass(frozen=True)
+class FragmentRecord:
+    """Start and end of one fragment integration.
+
+    Attributes:
+        fragment_id (str): Lineage id of the fragment.
+        start_time_s (float): Start time [s].
+        start_state (np.ndarray): State at the start, ECEF.
+        end_time_s (float): End time [s].
+        end_state (np.ndarray): State at the end, ECEF.
+        outcome (Outcome): Why the integration ended.
+        n_steps (int): Number of accepted solver steps.
+    """
+
+    fragment_id: str
+    start_time_s: float
+    start_state: np.ndarray
+    end_time_s: float
+    end_state: np.ndarray
+    outcome: Outcome
+    n_steps: int
+
+
+@dataclass
+class FallResult:
+    """All fragment integrations of one simulated fall.
+
+    Attributes:
+        records (list[FragmentRecord]): One record per fragment, in integration order.
+        n_random_draws (int): Random numbers consumed by the fragmentation model.
+    """
+
+    records: list[FragmentRecord] = field(default_factory=list)
+    n_random_draws: int = 0
+
+    @property
+    def n_breakups(self) -> int:
+        """Number of fragmentation events."""
+        return sum(r.outcome is Outcome.BREAKUP for r in self.records)
+
+    @property
+    def ground_records(self) -> list[FragmentRecord]:
+        """Records of the fragments that reached the ground."""
+        return [r for r in self.records if r.outcome is Outcome.GROUND]
+
+    @property
+    def impact_points(self) -> np.ndarray:
+        """Latitude and longitude [deg] of the fragments on the ground, shape (n, 2)."""
+        points = [ecef_to_lla(*r.end_state[:3])[:2] for r in self.ground_records]
+        return np.array(points).reshape(-1, 2)
+
+    @property
+    def impact_masses(self) -> np.ndarray:
+        """Mass [kg] of the fragments on the ground."""
+        return np.array([r.end_state[6] for r in self.ground_records])
+
+    @property
+    def impact_speeds(self) -> np.ndarray:
+        """Ground-relative speed [m/s] of the fragments at impact."""
+        return np.array([np.linalg.norm(r.end_state[3:6]) for r in self.ground_records])
+
+    @property
+    def impact_times(self) -> np.ndarray:
+        """Time of impact [s] after the first trajectory point."""
+        return np.array([r.end_time_s for r in self.ground_records])
+
+
+def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> FragmentRecord:
+    """Integrate one fragment until its first terminal event.
+
+    Args:
+        fragment (Fragment): Fragment at the start of its flight.
+        dynamics (FragmentDynamics): Equations of motion and events.
+
+    Returns:
+        FragmentRecord: Start and end of the integration and its outcome.
+    """
+    settings = dynamics.settings
+    solution = solve_ivp(
+        dynamics.rhs,
+        (fragment.time_s, fragment.time_s + settings.max_flight_time_s),
+        fragment.state,
+        method="RK45",
+        rtol=settings.relative_tolerance,
+        atol=settings.absolute_tolerance,
+        events=dynamics.events(fragment.strength_pa),
+    )
+    if solution.status < 0:
+        raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: {solution.message}")
+
+    outcome = Outcome.TIMEOUT
+    end_time, end_state = solution.t[-1], solution.y[:, -1]
+    if solution.status == 1:
+        triggered = [i for i, times in enumerate(solution.t_events) if len(times) > 0]
+        outcome = _EVENT_OUTCOMES[triggered[0]]
+        end_time = solution.t_events[triggered[0]][0]
+        end_state = solution.y_events[triggered[0]][0]
+    return FragmentRecord(
+        fragment_id=fragment.fragment_id,
+        start_time_s=fragment.time_s,
+        start_state=np.array(fragment.state, dtype=float),
+        end_time_s=float(end_time),
+        end_state=np.array(end_state, dtype=float),
+        outcome=outcome,
+        n_steps=len(solution.t) - 1,
+    )
+
+
+def simulate_fall(
+    observation: FallObservation,
+    properties: MeteoroidProperties,
+    atmosphere: AtmosphereTable,
+    wind: WindProfile,
+    random: RandomSource,
+    settings: IntegrationSettings = IntegrationSettings(),
+) -> FallResult:
+    """Simulate one fall, from the first observed point to the ground.
+
+    Args:
+        observation (FallObservation): Observed trajectory and epoch.
+        properties (MeteoroidProperties): Meteoroid properties.
+        atmosphere (AtmosphereTable): Air density and temperature.
+        wind (WindProfile): Wind profile.
+        random (RandomSource): Source of random numbers for the fragmentation.
+        settings (IntegrationSettings): Numerical settings.
+
+    Returns:
+        FallResult: All fragment integrations.
+    """
+    dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings)
+    result = FallResult()
+    pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), properties.strength_pa)]
+    while pending:
+        fragment = pending.pop()
+        record = integrate_fragment(fragment, dynamics)
+        result.records.append(record)
+        if record.outcome is Outcome.BREAKUP:
+            height = geodetic_height(*record.end_state[:3])
+            conditions = BreakupConditions(atmosphere.density(height), atmosphere.temperature_at(height))
+            parent = Fragment(fragment.fragment_id, record.end_time_s, record.end_state, fragment.strength_pa)
+            children = split_in_two(
+                parent, conditions, properties.bulk_density_kg_m3, properties.strength_scaling_exponent, random
+            )
+            pending.extend(reversed(children))
+    result.n_random_draws = getattr(random, "n_drawn", 0)
+    return result
+
+
+# Monte Carlo ----------------------------------------------------------------
+
+_WORKER_MODEL: dict = {}
+
+
+def _init_worker(observation, properties, atmosphere, wind, settings) -> None:
+    _WORKER_MODEL.update(
+        observation=observation, properties=properties, atmosphere=atmosphere, wind=wind, settings=settings
+    )
+
+
+def _run_one(seed: np.random.SeedSequence) -> FallResult:
+    model = _WORKER_MODEL
+    return simulate_fall(
+        model["observation"],
+        model["properties"],
+        model["atmosphere"],
+        model["wind"],
+        NumpyRandomSource(seed),
+        model["settings"],
+    )
+
+
+def run_monte_carlo(
+    observation: FallObservation,
+    properties: MeteoroidProperties,
+    atmosphere: AtmosphereTable,
+    wind: WindProfile,
+    n_runs: int,
+    seed: int = 0,
+    settings: IntegrationSettings = IntegrationSettings(),
+    n_workers: int | None = None,
+) -> list[FallResult]:
+    """Run independent falls with different random draws, in parallel.
+
+    Args:
+        observation (FallObservation): Observed trajectory and epoch.
+        properties (MeteoroidProperties): Meteoroid properties.
+        atmosphere (AtmosphereTable): Air density and temperature.
+        wind (WindProfile): Wind profile.
+        n_runs (int): Number of falls.
+        seed (int): Root seed; run i uses the i-th spawned child seed.
+        settings (IntegrationSettings): Numerical settings.
+        n_workers (int | None): Worker processes (default: CPU count - 1).
+
+    Returns:
+        list[FallResult]: One result per run, in seed order.
+    """
+    seeds = np.random.SeedSequence(seed).spawn(n_runs)
+    n_workers = n_workers or max(1, (os.cpu_count() or 2) - 1)
+    init_args = (observation, properties, atmosphere, wind, settings)
+    if n_workers == 1:
+        _init_worker(*init_args)
+        return [_run_one(s) for s in seeds]
+    with ProcessPoolExecutor(n_workers, initializer=_init_worker, initargs=init_args) as pool:
+        return list(pool.map(_run_one, seeds))

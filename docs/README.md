@@ -23,3 +23,8 @@
    - Ranked findings for the orbit model (radiant corrections, barycentre, backward integration)
    - Thesis errata
    - Python port plan
+
+4. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+   - MATLAB reference harness and its overrides
+   - Component and end-to-end comparisons (same random draws)
+   - Run time, MATLAB vs Python
