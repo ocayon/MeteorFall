@@ -127,16 +127,17 @@ class AtmosphereTable:
         time_utc: datetime,
         h_max_m: float = 200e3,
         dh_m: float = 10.0,
-        f107: float | None = 150.0,
-        f107a: float | None = 150.0,
-        ap: float | None = 4.0,
+        f107: float | None = None,
+        f107a: float | None = None,
+        ap: float | None = None,
     ) -> "AtmosphereTable":
         """Tabulate NRLMSISE-00 at one location and time.
 
-        The defaults ``f107 = f107a = 150`` and ``ap = 4`` are the defaults
-        of MATLAB ``atmosnrlmsise00``, which the thesis code relied on. Pass
-        ``None`` for all three to use the observed indices (downloaded by
-        ``pymsis``).
+        By default the observed solar and geomagnetic indices of the epoch
+        are used (``pymsis`` downloads and caches the CelesTrak space-weather
+        file on first use). Pass all three to override them; the thesis code
+        ran with the MATLAB ``atmosnrlmsise00`` defaults ``f107 = f107a = 150``
+        and ``ap = 4``.
 
         Args:
             lat_deg (float): Geodetic latitude [deg].

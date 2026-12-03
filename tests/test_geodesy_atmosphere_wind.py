@@ -59,6 +59,17 @@ def test_nrlmsise00_profile_is_plausible(atmosphere):
     assert 180.0 < atmosphere.temperature_at(80e3) < 230.0
 
 
+def test_nrlmsise00_uses_observed_space_weather(observation, atmosphere):
+    """January 2018 was near solar minimum (F10.7 ~ 71): a cooler, thinner thermosphere
+    than with the F10.7 = 150 defaults the thesis code used."""
+    defaults = mf.AtmosphereTable.nrlmsise00(
+        observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc, f107=150.0, f107a=150.0, ap=4.0
+    )
+    assert atmosphere.density(200e3) < 0.7 * defaults.density(200e3)  # 0.60
+    assert atmosphere.temperature_at(200e3) < defaults.temperature_at(200e3) - 100.0
+    assert atmosphere.density(30e3) == pytest.approx(defaults.density(30e3), rel=0.01)
+
+
 def test_nrlmsise00_table_is_log_linear_between_nodes(atmosphere):
     h0 = 50e3
     h1 = h0 + atmosphere.dh
