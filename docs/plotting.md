@@ -2,19 +2,21 @@
 
 ## Overview
 
-`meteorfall.plotting` draws the results of the model with plain matplotlib. Every function takes its data as arguments and returns a `Figure` (the animation returns a `FuncAnimation`), so the same functions work for any fall. `scripts/make_figures.py` builds the full set for Hamburg into `results/figures/`, which is not under version control.
+`meteorfall.plotting` draws the results of the model with plain matplotlib. Every function takes its data as arguments and returns a `Figure` (the animation returns a `FuncAnimation`), so the same functions work for any fall. `scripts/make_figures.py <fall>` builds the full set for a fall in `data/<fall>/` into `results/<fall>/figures/`, which is not under version control.
 
 ```
-python scripts/make_figures.py                     # best configuration, 1000 runs, about 3 minutes
-python scripts/make_figures.py --case thesis --wind gfs --runs 33
-python scripts/make_figures.py --quick             # 2 runs and a 42-frame animation, for a fast check
-python scripts/make_figures.py --no-animation
+python scripts/make_figures.py hamburg_2018                  # best configuration, 1000 runs, about 3 minutes
+python scripts/make_figures.py hamburg_2018 --meteoroid thesis --wind gfs --flat --runs 33
+python scripts/make_figures.py hamburg_2018 --quick          # 2 runs and a 42-frame animation, for a fast check
+python scripts/make_figures.py hamburg_2018 --no-animation
 ```
 
 | Option | Default | Effect |
 |---|---|---|
-| `--case` | calibrated | `calibrated`: the flares Brown et al. observed, at their heights, with the sampled inputs of `mf.hamburg_2018_fall_uncertainty`; `thesis`: the thesis cascade |
-| `--wind` | era5 | `era5` or `gfs` |
+| `fall` | hamburg_2018 | Folder under `data/` |
+| `--meteoroid` | first variant | Meteoroid variant of the fall's `case.json`; for Hamburg `calibrated` (the observed flares at their heights, with the sampled inputs of `Case.fall_uncertainty`) or `thesis` (the thesis cascade) |
+| `--wind` | era5 | `era5`, `gfs` or `sounding` |
+| `--flat` | off | Flat ground instead of the terrain |
 | `--runs` | 1000 | Monte Carlo falls behind the strewn field |
 | `--seed` | 2020 | Root random seed of the Monte Carlo set |
 | `--quick` | off | 2 runs and a short animation |

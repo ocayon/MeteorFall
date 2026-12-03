@@ -1,0 +1,154 @@
+{
+  "title": "Hamburg (Michigan) 2018",
+  "short_reference": "Brown et al. (2019)",
+  "animation_title": "Hamburg meteorite fall, 17 January 2018",
+  "site": "Michigan",
+  "description": "H4 chondrite fall of 2018-01-17, 01:08 UTC, Livingston County, Michigan. Video trajectory, two flares, 26 documented recoveries.",
+  "references": [
+    "Brown, P. G. et al. (2019). The Hamburg meteorite fall: Fireball trajectory, orbit, and dynamics. MAPS 54, 2027-2045. doi:10.1111/maps.13368"
+  ],
+  "observation": {
+    "source": "Brown et al. (2019), Table 2",
+    "epoch_utc": "2018-01-17T01:08:29",
+    "start": {
+      "lat_deg": 42.32,
+      "lon_deg": -83.567,
+      "height_m": 83020.0
+    },
+    "end": {
+      "lat_deg": 42.451,
+      "lon_deg": -83.857,
+      "height_m": 19730.0
+    },
+    "entry_speed_m_s": 15830.0,
+    "ground_height_m": 260.0,
+    "ground_height_note": "Flat ground of the thesis; it is the height above sea level under the end point (226 m above the ellipsoid). The terrain grid replaces it."
+  },
+  "trajectory_uncertainty": {
+    "source": "Brown et al. (2019), Table 2: best overall estimate (fit-only lower bounds 0.02 deg, 0.13 deg, 10 m/s)",
+    "slope_deg": 0.29,
+    "azimuth_deg": 1.2,
+    "speed_m_s": 50.0,
+    "fit_only": {
+      "slope_deg": 0.02,
+      "azimuth_deg": 0.13,
+      "speed_m_s": 10.0
+    }
+  },
+  "reference_orbit": {
+    "source": "Brown et al. (2019), Table 3",
+    "a": [
+      2.73,
+      0.05
+    ],
+    "e": [
+      0.661,
+      0.006
+    ],
+    "i": [
+      0.604,
+      0.11
+    ],
+    "raan": [
+      296.421,
+      0.03
+    ],
+    "argp": [
+      211.65,
+      0.3
+    ],
+    "q": [
+      0.926,
+      0.001
+    ],
+    "Q": [
+      4.5,
+      0.1
+    ],
+    "T_J": [
+      2.99,
+      0.003
+    ]
+  },
+  "meteoroid": {
+    "calibrated": {
+      "source": "Brown et al. (2019): 225 kg best fit, K and sigma of their FM model; fragmentation events at the observed heights (48 km minor; flare 1 onset 26.5 km, ~50 % to dust; flare 2 onset 22.6 km, terminal, > 90 % to dust). Shed-fragment fractions and counts are not observed (set for ~2 kg on the ground).",
+      "mass_kg": 225.0,
+      "shape_density_coefficient": 0.0046,
+      "ablation_coefficient": 4e-09,
+      "bulk_density_kg_m3": 3400.0,
+      "strength_pa": 300000.0,
+      "strength_scaling_exponent": 0.25,
+      "events": [
+        {
+          "height_m": 48000.0,
+          "dust_fraction": [
+            0.003,
+            0.007
+          ],
+          "fragment_fraction": [
+            0.0005,
+            0.002
+          ],
+          "n_fragments": 10
+        },
+        {
+          "height_m": 26500.0,
+          "dust_fraction": [
+            0.4,
+            0.6
+          ],
+          "fragment_fraction": [
+            0.002,
+            0.01
+          ],
+          "n_fragments": 20
+        },
+        {
+          "height_m": 22600.0,
+          "dust_fraction": [
+            0.97,
+            0.995
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 50,
+          "terminal": true
+        }
+      ]
+    },
+    "thesis": {
+      "source": "Thesis baseline (Table 5, Sec. 7.1): binary fragmentation cascade",
+      "mass_kg": 150.0,
+      "shape_density_coefficient": 0.0046,
+      "ablation_coefficient": 4e-09,
+      "bulk_density_kg_m3": 3400.0,
+      "strength_pa": 300000.0,
+      "strength_scaling_exponent": 0.25
+    }
+  },
+  "monte_carlo": {
+    "source": "Event heights read from the light curve to a few hundred metres (assumption); fragment shapes from a sphere (K x 0.67) to flatter stones (upper end assumed)",
+    "event_height_offset_m": [
+      -300.0,
+      300.0
+    ],
+    "fragment_drag_factor": [
+      0.67,
+      1.33
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2018-01-17T01:08:29",
+      "2018-01-17T01:30:00",
+      "2018-01-17T02:00:00",
+      "2018-01-17T02:30:00",
+      "2018-01-17T03:00:00"
+    ],
+    "times_note": "The fall time and every half hour to 03 UT: Brown et al. found radiosonde winds interpolated to 03 UT matched the finds best; when the wind changed is not known."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}

@@ -8,7 +8,6 @@ from .cases import (
     RecoveredMeteorite,
     TrajectoryUncertainty,
     hamburg_2018,
-    HAMBURG_2018_WIND_TIMES_UTC,
     hamburg_2018_calibrated,
     hamburg_2018_data_dir,
     hamburg_2018_fall_uncertainty,
@@ -23,6 +22,7 @@ from .cases import (
     novo_mesto_2020_data_dir,
     novo_mesto_2020_recoveries,
 )
+from .case import Case, list_cases, load_case
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .era5 import Era5SurfaceSubset, Era5WindSubset, fetch_arco_era5_surface, fetch_era5, profile_from_era5
 from .frames import EarthEphemeris

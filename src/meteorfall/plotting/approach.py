@@ -209,6 +209,8 @@ class ApproachScene:
         recoveries_ecef_m (np.ndarray): Recovered meteorites, ECEF [m], shape (m, 3).
         recovery_masses_kg (np.ndarray): Their masses [kg].
         ephemeris_name (str): Name of the planetary ephemeris, for the caption.
+        title (str): Title of the animation.
+        site (str): Where the fall happened, for the descent caption.
     """
 
     epoch_utc: datetime
@@ -240,6 +242,8 @@ class ApproachScene:
     recoveries_ecef_m: np.ndarray
     recovery_masses_kg: np.ndarray
     ephemeris_name: str
+    title: str = "Meteorite fall"
+    site: str = "the fall site"
 
     @property
     def n_frames(self) -> int:
@@ -297,6 +301,8 @@ def build_approach_scene(
     recoveries: Sequence[RecoveredMeteorite],
     storyboard: Storyboard = Storyboard(),
     ephemeris_name: str = "DE440s",
+    title: str | None = None,
+    site: str = "the fall site",
 ) -> ApproachScene:
     """Sample the ephemeris, the meteoroid orbit and the camera path at every frame.
 
@@ -314,6 +320,9 @@ def build_approach_scene(
         recoveries (Sequence[RecoveredMeteorite]): Recovered meteorites.
         storyboard (Storyboard): Stage lengths.
         ephemeris_name (str): Name of the ephemeris, for the caption.
+        title (str | None): Title of the animation (default: the observation's
+            name and date).
+        site (str): Where the fall happened, e.g. "Michigan".
 
     Returns:
         ApproachScene: The sampled scene.
@@ -377,6 +386,8 @@ def build_approach_scene(
         recoveries_ecef_m=recovered,
         recovery_masses_kg=np.array([m.mass_kg for m in recoveries]),
         ephemeris_name=ephemeris_name,
+        title=title or f"{observation.name}, {observation.epoch_utc:%d %B %Y}",
+        site=site,
     )
 
 
@@ -661,7 +672,7 @@ class ApproachAnimator:
         self.scale_bar = axes.plot([], [], color=theme.ink, linewidth=1.5, solid_capstyle="butt", zorder=11)[0]
         self.scale_label = axes.text(-0.92, -0.9, "", color=secondary, fontsize=8.0, va="bottom", zorder=11)
         outline = halo(theme)
-        self.title = figure.text(0.03, 0.965, "Hamburg meteorite fall, 17 January 2018", color=theme.ink,
+        self.title = figure.text(0.03, 0.965, self.scene.title, color=theme.ink,
                                  fontsize=11.0, fontweight="bold", va="top", path_effects=outline)  # fmt: skip
         self.caption = figure.text(0.03, 0.925, "", color=secondary, fontsize=8.0, va="top", path_effects=outline)
         self.clock = figure.text(0.97, 0.965, "", color=theme.ink, fontsize=9.0, ha="right", va="top",
@@ -910,7 +921,7 @@ class ApproachAnimator:
             "meteoroid: model orbit as a two-body ellipse.",
             Stage.ZOOM: "Zooming in on the Earth; the frame of reference moves from the Sun to the Earth.",
             Stage.GEOCENTRIC: "Geocentric view: the meteoroid approaches past the Moon's orbit.",
-            Stage.DESCENT: "Turning towards the fall site in Michigan (Earth drawn without coastlines).",
+            Stage.DESCENT: f"Turning towards the fall site in {scene.site} (Earth drawn without coastlines).",
             Stage.FALL: "Side view: observed luminous trajectory and the fragments of one model run.",
             Stage.FIELD: f"Strewn field from above: {scene.n_runs} model runs and "
             f"{len(scene.recovery_masses_kg)} recovered meteorites.",

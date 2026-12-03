@@ -39,6 +39,8 @@
 4b. **[terrain.md](terrain.md)** - Terrain under the strewn field
    - AWS Terrain Tiles, geoid heights, stones landing on the real ground
 
+4c. **[cases.md](cases.md)** - Falls as data: one folder per fall, `case.json`, adding a fall
+
 ## Review
 
 7. **[review.md](review.md)** - Critical review of the thesis model and MATLAB code

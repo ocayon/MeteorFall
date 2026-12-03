@@ -1,0 +1,72 @@
+# Falls as Data
+
+## Overview
+
+Each meteorite fall is a folder `data/<fall>/`. Its `case.json` holds every value the model needs, each with its source. The other files hold the finds and the cached inputs. Adding a fall means adding a folder; no code changes.
+
+```python
+import meteorfall as mf
+
+mf.list_cases()                       # ['hamburg_2018', 'novo_mesto_2020']
+case = mf.load_case("hamburg_2018")
+case.observation                      # FallObservation: the luminous trajectory
+case.meteoroid("calibrated")          # MeteoroidProperties with its fragmentation events
+case.winds("era5")                    # one WindProfile per wind time
+case.fall_uncertainty(winds)          # FallUncertainty: what each Monte Carlo run draws
+case.terrain                          # TerrainGrid, or None for a flat ground
+case.recoveries                       # the finds
+case.results_dir                      # results/hamburg_2018/
+```
+
+```bash
+python scripts/run_case.py hamburg_2018 --runs 1000    # Monte Carlo and comparison with the finds
+python scripts/make_figures.py hamburg_2018            # figures and the animation
+```
+
+## The Folder
+
+| File | Content |
+|---|---|
+| `case.json` | The values of the fall (below) |
+| `recovered_meteorites.csv` | Finds: `date, lat_deg, lon_deg, mass_g, note` (no finder names) |
+| `era5_wind_subset_*.npz` | ERA5 pressure levels, two hours each (`scripts/fetch_era5.py`) |
+| `era5_surface_*.npz` | ERA5 near-surface fields for the same hours (`mf.fetch_arco_era5_surface`) |
+| `gfs_wind_subset_*.npz` | GFS analyses (optional) |
+| `terrain.npz` | Ground heights above the ellipsoid (`mf.fetch_terrain`; [terrain.md](terrain.md)) |
+| `README.md` | Sources and the attribution the data require |
+
+ERA5 subsets are matched to the wind times by their hours; a wind time not covered by any subset is an error.
+
+## `case.json`
+
+| Key | Content |
+|---|---|
+| `title`, `short_reference`, `animation_title`, `site` | Labels for tables, legends and the animation |
+| `description`, `references` | What the fall is, and where the data come from |
+| `observation` | `epoch_utc`, `start` and `end` (`lat_deg`, `lon_deg`, `height_m` above the WGS84 ellipsoid), `entry_speed_m_s`, `ground_height_m` (flat ground where there is no terrain) |
+| `trajectory_uncertainty` | One-sigma `slope_deg`, `azimuth_deg` (of the radiant) and `speed_m_s` |
+| `reference_orbit` (optional) | Published elements as `[value, sigma]`: `a`, `e`, `i`, `raan`, `argp`, `q`, `Q`, `T_J` |
+| `meteoroid` (optional) | Named variants: `mass_kg`, `shape_density_coefficient`, `ablation_coefficient`, `bulk_density_kg_m3`, `strength_pa`, `strength_scaling_exponent`, and `events`. Each event has `height_m` and/or `dynamic_pressure_pa`, `dust_fraction` and `fragment_fraction` ranges, `n_fragments`, optionally `mass_index` and `terminal`. Without events the thesis cascade runs. |
+| `monte_carlo` (optional) | Ranges drawn for each run: `event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor` |
+| `dark_flight_release` (optional) | A published release point, for dark-flight-only tests |
+| `wind` | `times_utc` of the wind scenarios; optionally `sounding`, a radiosonde-format file |
+| `recoveries` | Name of the finds file |
+
+Every block has a `source` entry, and notes where a value needs explaining.
+
+## Adding a Fall
+
+1. Create `data/<fall>/case.json`, starting from `hamburg_2018` or `novo_mesto_2020`, with the trajectory and its uncertainties from the paper. Add the fragmentation events of the light curve if they are published.
+2. Write the finds to `recovered_meteorites.csv` (dates, coordinates and masses only).
+3. Fetch the winds: `python scripts/fetch_era5.py --time <ISO time> --lat <deg> --lon <deg> --output data/<fall>/era5_wind_subset_<date>.npz`. Save the matching near-surface fields with `mf.fetch_arco_era5_surface(...).save(...)`. Fetch one pair of files per pair of hours spanned by the wind times.
+4. Fetch the terrain over the strewn field: `mf.fetch_terrain((lat_s, lat_n), (lon_w, lon_e), geoid_height_m).save("data/<fall>/terrain.npz")`, with the EGM96 geoid height of the site from GeographicLib's GeoidEval.
+5. Write `data/<fall>/README.md` with the sources and attributions, and run `python scripts/run_case.py <fall>`.
+
+The candidates and their data are listed in [validation_data.md](validation_data.md).
+
+## The Falls
+
+| Fall | Model | Use |
+|---|---|---|
+| `hamburg_2018` | Full flight: the flares observed by Brown et al. (2019) at their heights; thesis cascade as variant `thesis` | Calibration and the main comparison with finds ([review.md](review.md)) |
+| `novo_mesto_2020` | Dark flight from the published release point (no meteoroid model yet) | Independent test of the dark flight ([novo_mesto.md](novo_mesto.md)); `scripts/novo_mesto_dark_flight.py` |

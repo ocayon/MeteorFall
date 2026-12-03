@@ -1,4 +1,4 @@
-"""Fall observations and meteoroid properties, with the Hamburg (2018) case."""
+"""Fall observations, meteoroid properties and finds, and shortcuts to the falls in ``data/``."""
 
 import csv
 from dataclasses import dataclass, replace
@@ -183,20 +183,22 @@ class RecoveredMeteorite:
     note: str = ""
 
 
+# The falls -----------------------------------------------------------------------
+#
+# Each fall is a folder data/<name>/ with a case.json that holds its values and
+# their sources (meteorfall.case.load_case). The functions below are shortcuts
+# for the two falls used throughout the code and the tests.
+
+
+def _case(name: str):
+    from .case import load_case
+
+    return load_case(name)
+
+
 def hamburg_2018() -> FallObservation:
-    """Hamburg (Michigan) fall of 2018-01-17, from Brown et al. (2019), Table 2."""
-    return FallObservation(
-        name="Hamburg 2018",
-        epoch_utc=datetime(2018, 1, 17, 1, 8, 29),
-        start_lat_deg=42.320,
-        start_lon_deg=-83.567,
-        start_height_m=83.02e3,
-        end_lat_deg=42.451,
-        end_lon_deg=-83.857,
-        end_height_m=19.73e3,
-        entry_speed_m_s=15.83e3,
-        ground_height_m=260.0,
-    )
+    """Hamburg (Michigan) fall of 2018-01-17, Brown et al. (2019), Table 2 (``data/hamburg_2018/case.json``)."""
+    return _case("hamburg_2018").observation
 
 
 def hamburg_2018_uncertainty(fit_only: bool = False) -> TrajectoryUncertainty:
@@ -205,199 +207,67 @@ def hamburg_2018_uncertainty(fit_only: bool = False) -> TrajectoryUncertainty:
     Args:
         fit_only (bool): The lower bounds from the Monte Carlo of the
             trajectory fit, instead of the best overall estimate.
-
-    Returns:
-        TrajectoryUncertainty: Slope, azimuth and speed uncertainties.
     """
+    case = _case("hamburg_2018")
     if fit_only:
-        return TrajectoryUncertainty(slope_deg=0.02, azimuth_deg=0.13, speed_m_s=10.0)
-    return TrajectoryUncertainty(slope_deg=0.29, azimuth_deg=1.2, speed_m_s=50.0)
+        entry = case.config["trajectory_uncertainty"]["fit_only"]
+        return TrajectoryUncertainty(entry["slope_deg"], entry["azimuth_deg"], entry["speed_m_s"])
+    return case.trajectory_uncertainty
 
 
 def hamburg_2018_reference_orbit() -> dict[str, tuple[float, float]]:
-    """Orbit of Brown et al. (2019), Table 3: value and 1-sigma of each quantity.
-
-    Keys: a [AU], e, i [deg], raan [deg], argp [deg], q [AU], Q [AU], T_J.
-    """
-    return {
-        "a": (2.73, 0.05),
-        "e": (0.661, 0.006),
-        "i": (0.604, 0.11),
-        "raan": (296.421, 0.03),
-        "argp": (211.65, 0.3),
-        "q": (0.926, 0.001),
-        "Q": (4.5, 0.1),
-        "T_J": (2.99, 0.003),
-    }
+    """Orbit of Brown et al. (2019), Table 3: value and 1-sigma (a [AU], e, i, raan, argp [deg], q, Q [AU], T_J)."""
+    return _case("hamburg_2018").reference_orbit
 
 
 def hamburg_2018_calibrated() -> MeteoroidProperties:
-    """Hamburg with the fragmentation events observed by Brown et al. (2019).
+    """Hamburg with the fragmentation events observed by Brown et al. (2019), at the observed heights.
 
-    Mass 225 kg, their best fit, with K and sigma of their FM model (the same
-    as the thesis). The main body fragments at the three events they observed,
-    anchored to the observed heights:
-
-    1. 48 km: minor, about 1 % of the mass ("not conclusive"; ~0.3 MPa).
-    2. 26.5 km: onset of flare 1, about 50 % of the mass to dust (> 5 MPa).
-    3. 22.6 km: onset of flare 2, terminal, more than 90 % of the rest to dust
-       (> 7 MPa; the end mass of their model is about 1 kg).
-
-    The model's dynamic pressures at these heights come out at 0.30, 5.6 and
-    7.2 MPa, as Brown et al. report, and its fragments glow down to about
-    20 km (observed end of the luminous trajectory: 19.73 km). The shed-fragment
-    fractions and counts are not observed; they are set to give about 2 kg on
-    the ground with the largest stones of a few hundred grams.
+    225 kg; events at 48 km (minor), 26.5 km (flare 1, ~50 % to dust) and
+    22.6 km (flare 2, terminal, > 90 % to dust). The model's dynamic pressures
+    there come out at 0.30, 5.6 and 7.2 MPa, as Brown et al. report, and its
+    fragments glow down to about 20 km (observed: 19.73 km). Sources in
+    ``data/hamburg_2018/case.json`` (variant "calibrated").
     """
-    return MeteoroidProperties(
-        mass_kg=225.0,
-        shape_density_coefficient=0.0046,
-        ablation_coefficient=0.004e-6,
-        bulk_density_kg_m3=3400.0,
-        strength_pa=0.3e6,
-        strength_scaling_exponent=0.25,
-        events=(
-            FragmentationEvent(math.inf, dust_fraction=(0.003, 0.007), fragment_fraction=(0.0005, 0.002),
-                               n_fragments=10, height_m=48.0e3),  # fmt: skip
-            FragmentationEvent(math.inf, dust_fraction=(0.4, 0.6), fragment_fraction=(0.002, 0.01),
-                               n_fragments=20, height_m=26.5e3),  # fmt: skip
-            FragmentationEvent(math.inf, dust_fraction=(0.97, 0.995), fragment_fraction=(0.0, 0.0),
-                               n_fragments=50, terminal=True, height_m=22.6e3),  # fmt: skip
-        ),
-    )
-
-
-HAMBURG_2018_WIND_TIMES_UTC = (
-    datetime(2018, 1, 17, 1, 8, 29),
-    datetime(2018, 1, 17, 1, 30),
-    datetime(2018, 1, 17, 2, 0),
-    datetime(2018, 1, 17, 2, 30),
-    datetime(2018, 1, 17, 3, 0),
-)
-"""Wind times of the Hamburg Monte Carlo: the fall, and every half hour to 03 UT.
-
-Brown et al. (2019) found radiosonde winds interpolated to 03 UT matched the
-finds better than winds at the fall time; when the wind changed is not known.
-"""
-
-
-def hamburg_2018_winds(source: str = "era5") -> tuple["WindProfile", ...]:
-    """Wind profiles at the end point for each of :data:`HAMBURG_2018_WIND_TIMES_UTC`.
-
-    Args:
-        source (str): "era5" (hourly, cached subsets for 01-02 and 02-03 UT, with
-            the near-surface fields) or "gfs" (00 and 06 UT analyses of the thesis).
-
-    Returns:
-        tuple[WindProfile, ...]: One profile per time.
-    """
-    from .era5 import Era5SurfaceSubset, Era5WindSubset, profile_from_era5
-    from .wind import GfsWindSubset, profile_from_gfs
-
-    site = hamburg_2018()
-    data = hamburg_2018_data_dir()
-    if source == "gfs":
-        gfs = GfsWindSubset.load(data / "gfs_wind_subset_20180117.npz")
-        day = datetime(2018, 1, 17)
-        return tuple(
-            profile_from_gfs(replace(gfs, time_event_s=(t - day).total_seconds()), site.end_lat_deg, site.end_lon_deg)
-            for t in HAMBURG_2018_WIND_TIMES_UTC
-        )
-    if source != "era5":
-        raise ValueError(f"unknown wind source {source!r}; use 'era5' or 'gfs'")
-    hours = {  # pressure levels and near-surface fields, 01-02 and 02-03 UT
-        "first": (Era5WindSubset.load(data / "era5_wind_subset_20180117.npz"),
-                  Era5SurfaceSubset.load(data / "era5_surface_20180117.npz")),
-        "second": (Era5WindSubset.load(data / "era5_wind_subset_20180117_0203.npz"),
-                   Era5SurfaceSubset.load(data / "era5_surface_20180117_0203.npz")),
-    }  # fmt: skip
-    profiles = []
-    for t in HAMBURG_2018_WIND_TIMES_UTC:
-        levels, surface = hours["first" if t <= datetime(2018, 1, 17, 2) else "second"]
-        profiles.append(profile_from_era5(levels, site.end_lat_deg, site.end_lon_deg, epoch_utc=t, surface=surface))
-    return tuple(profiles)
-
-
-def hamburg_2018_fall_uncertainty(winds: tuple["WindProfile", ...]) -> "FallUncertainty":
-    """Uncertain inputs of the Hamburg Monte Carlo.
-
-    - Trajectory: Brown et al.'s errors (:func:`hamburg_2018_uncertainty`).
-    - Wind: one of ``winds`` per run (see :func:`hamburg_2018_winds`).
-    - Heights of the observed fragmentation events: a common offset of
-      +-300 m per run (assumption: the flare onsets are read from the light
-      curve to a few hundred metres).
-    - Fragment shapes: a factor of 0.67-1.33 on K for each fragment. 0.67 is a
-      sphere (Gamma A = 0.58 x 1.21 against the fitted K's 1.04); the upper end
-      is an assumption for flatter, higher-drag stones.
-
-    Args:
-        winds (tuple[WindProfile, ...]): Wind scenarios.
-
-    Returns:
-        FallUncertainty: The sampled inputs.
-    """
-    from .simulation import FallUncertainty
-
-    return FallUncertainty(
-        trajectory=hamburg_2018_uncertainty(),
-        winds=tuple(winds),
-        event_height_offset_m=(-300.0, 300.0),
-        fragment_drag_factor=(0.67, 1.33),
-    )
+    return _case("hamburg_2018").meteoroid("calibrated")
 
 
 def hamburg_2018_thesis_baseline() -> MeteoroidProperties:
-    """Meteoroid properties of the thesis baseline (Table 5, Sec. 7.1).
+    """Meteoroid of the thesis baseline (Table 5, Sec. 7.1), the binary cascade (variant "thesis").
 
     These reproduce the saved runs in ``results/no_sens`` of the thesis code.
     """
-    return MeteoroidProperties(
-        mass_kg=150.0,
-        shape_density_coefficient=0.0046,
-        ablation_coefficient=0.004e-6,
-        bulk_density_kg_m3=3400.0,
-        strength_pa=0.3e6,
-        strength_scaling_exponent=0.25,
-    )
+    return _case("hamburg_2018").meteoroid("thesis")
+
+
+def hamburg_2018_winds(source: str = "era5") -> tuple["WindProfile", ...]:
+    """Hamburg winds at the fall time and every half hour to 03 UT (:meth:`meteorfall.case.Case.winds`)."""
+    return _case("hamburg_2018").winds(source)
+
+
+def hamburg_2018_fall_uncertainty(winds: tuple["WindProfile", ...]) -> "FallUncertainty":
+    """Inputs drawn for each Hamburg Monte Carlo run (:meth:`meteorfall.case.Case.fall_uncertainty`)."""
+    return _case("hamburg_2018").fall_uncertainty(winds)
 
 
 def hamburg_2018_data_dir() -> Path:
-    """Directory with the Hamburg input data (wind) and reference results."""
+    """``data/hamburg_2018/``."""
     return DATA_DIR / "hamburg_2018"
 
 
 def hamburg_2018_recoveries() -> list[RecoveredMeteorite]:
     """The 26 documented Hamburg recoveries, Brown et al. (2019), Table 4."""
-    return load_recoveries(hamburg_2018_data_dir() / "recovered_meteorites.csv")
-
-
-# Novo Mesto (2020) --------------------------------------------------------------
+    return _case("hamburg_2018").recoveries
 
 
 def novo_mesto_2020_data_dir() -> Path:
-    """Directory with the Novo Mesto data (extracts of doi:10.5281/zenodo.23194261, CC BY 4.0)."""
+    """``data/novo_mesto_2020/`` (extracts of doi:10.5281/zenodo.23194261, CC BY 4.0)."""
     return DATA_DIR / "novo_mesto_2020"
 
 
 def novo_mesto_2020() -> FallObservation:
-    """Novo Mesto (Slovenia) fall of 2020-02-28, Vida et al. (submitted 2026).
-
-    Begin and end points from the WMPL solver report
-    (``trajectory/20200228_093032_report.txt``), initial speed from Table 3.
-    Ground height 260 m, as in their dark-flight configuration.
-    """
-    return FallObservation(
-        name="Novo Mesto 2020",
-        epoch_utc=datetime(2020, 2, 28, 9, 30, 32),
-        start_lat_deg=45.440491,
-        start_lon_deg=15.323708,
-        start_height_m=72569.27,
-        end_lat_deg=45.855177,
-        end_lon_deg=15.063850,
-        end_height_m=17075.37,
-        entry_speed_m_s=22.117e3,
-        ground_height_m=260.0,
-    )
+    """Novo Mesto (Slovenia) fall of 2020-02-28, Vida et al. (submitted 2026) (``data/novo_mesto_2020/case.json``)."""
+    return _case("novo_mesto_2020").observation
 
 
 @dataclass(frozen=True)
@@ -458,28 +328,13 @@ class DarkFlightRelease:
 
 
 def novo_mesto_2020_dark_flight_release() -> DarkFlightRelease:
-    """Common release point of the published Novo Mesto dark flight.
-
-    From ``dark_flight/darkflight_config.ini`` of the data record: the main
-    terminal fragment slows to 3 km/s at 15.8 km (Sec. 4.5 of the article);
-    reference time 09:30:32.27 UTC plus 4.37 s.
-    """
-    return DarkFlightRelease(
-        name="Novo Mesto 2020, dark-flight release",
-        epoch_utc=datetime(2020, 2, 28, 9, 30, 36, 638919),
-        lat_deg=45.86436,
-        lon_deg=15.05776,
-        height_m=15.8e3,
-        speed_m_s=3.0e3,
-        radiant_azimuth_deg=155.809880,
-        radiant_elevation_deg=47.388176,
-        ground_height_m=260.0,
-    )
+    """Common release point of the published Novo Mesto dark flight (15.8 km, 3 km/s)."""
+    return _case("novo_mesto_2020").dark_flight_release
 
 
 def novo_mesto_2020_recoveries() -> list[RecoveredMeteorite]:
     """The three Novo Mesto stones, Vida et al. (submitted 2026), Table 2 (finder names omitted)."""
-    return load_recoveries(novo_mesto_2020_data_dir() / "recovered_meteorites.csv")
+    return _case("novo_mesto_2020").recoveries
 
 
 def load_recoveries(path: Path) -> list[RecoveredMeteorite]:

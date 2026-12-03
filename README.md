@@ -60,7 +60,12 @@ print(orbit.as_degrees())
 ```
 
 `scripts/hamburg_summary.py` runs a Monte Carlo set and compares the strewn field with the 26 recovered meteorites (Brown et al. 2019, Table 4) and the orbit with Brown et al.
-`scripts/make_figures.py` writes the figures and the approach animation to `results/figures/`.
+Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. `mf.load_case("hamburg_2018")` reads it; adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). For any fall:
+
+```bash
+python scripts/run_case.py hamburg_2018 --runs 1000     # Monte Carlo and comparison with the finds -> results/hamburg_2018/summary.md
+python scripts/make_figures.py hamburg_2018             # figures and animation -> results/hamburg_2018/figures/
+```
 
 ## License
 

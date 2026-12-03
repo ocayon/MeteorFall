@@ -3,7 +3,7 @@
 Every plotting function takes its data as arguments and returns a
 matplotlib ``Figure`` (or ``FuncAnimation``); the only computation here is
 the geometry needed for drawing. ``scripts/make_figures.py`` builds the
-full set for the Hamburg fall; ``docs/plotting.md`` describes it.
+full set for any fall in ``data/``; ``docs/plotting.md`` describes it.
 """
 
 from .approach import ApproachAnimator, ApproachScene, Stage, Storyboard, animate_approach, build_approach_scene

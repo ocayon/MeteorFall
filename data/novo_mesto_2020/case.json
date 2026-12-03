@@ -1,0 +1,83 @@
+{
+  "title": "Novo Mesto (Slovenia) 2020",
+  "short_reference": "Vida et al. (2026)",
+  "animation_title": "Novo Mesto meteorite fall, 28 February 2020",
+  "site": "Slovenia",
+  "description": "L5 chondrite fall of 2020-02-28, 09:30 UTC, south-eastern Slovenia, in daylight. Trajectory from casual videos, three recovered stones. Used here as an independent test of the dark flight.",
+  "references": [
+    "Vida, D., Segon, D., Segon, M., et al. (submitted 2026). Atmospheric entry, fragmentation, and recovery of the Novo Mesto L5 chondrite. Meteoritics & Planetary Science. Data: doi:10.5281/zenodo.23194261 (CC BY 4.0)"
+  ],
+  "observation": {
+    "source": "WMPL solver report (trajectory/20200228_093032_report.txt) and Table 3 of the data record",
+    "epoch_utc": "2020-02-28T09:30:32",
+    "start": {
+      "lat_deg": 45.440491,
+      "lon_deg": 15.323708,
+      "height_m": 72569.27
+    },
+    "end": {
+      "lat_deg": 45.855177,
+      "lon_deg": 15.06385,
+      "height_m": 17075.37
+    },
+    "entry_speed_m_s": 22117.0,
+    "ground_height_m": 260.0,
+    "ground_height_note": "Flat ground of the published dark flight; the terrain grid replaces it."
+  },
+  "trajectory_uncertainty": {
+    "source": "Table 3 of the data record (1 sigma; the azimuth and elevation are of the radiant, apparent, ground-fixed)",
+    "slope_deg": 0.029,
+    "azimuth_deg": 0.074,
+    "speed_m_s": 14.0
+  },
+  "reference_orbit": {
+    "source": "Table 3 of the data record (WMPL)",
+    "a": [
+      1.4549,
+      0.0035
+    ],
+    "e": [
+      0.60948,
+      0.00071
+    ],
+    "i": [
+      8.776,
+      0.021
+    ],
+    "raan": [
+      338.993019,
+      2.3e-05
+    ],
+    "argp": [
+      82.76,
+      0.11
+    ],
+    "q": [
+      0.56817,
+      0.00047
+    ],
+    "Q": [
+      2.3417,
+      0.0067
+    ]
+  },
+  "dark_flight_release": {
+    "source": "dark_flight/darkflight_config.ini of the data record: the main terminal fragment slows to 3 km/s at 15.8 km; reference time 09:30:32.27 UTC plus 4.37 s",
+    "epoch_utc": "2020-02-28T09:30:36.638919",
+    "lat_deg": 45.86436,
+    "lon_deg": 15.05776,
+    "height_m": 15800.0,
+    "speed_m_s": 3000.0,
+    "radiant_azimuth_deg": 155.80988,
+    "radiant_elevation_deg": 47.388176,
+    "ground_height_m": 260.0
+  },
+  "wind": {
+    "times_utc": [
+      "2020-02-28T09:30:36.638919"
+    ],
+    "sounding": "wrf_wind_profile.txt",
+    "times_note": "The WRF profile of the published dark flight; ERA5 at the release time for comparison."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}
