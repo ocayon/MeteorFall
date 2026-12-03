@@ -12,14 +12,42 @@ depend on v_r; the position and the Coriolis term on v. The right-hand side
 is written with plain floats because it dominates the run time.
 """
 
+from bisect import bisect_right
 from dataclasses import dataclass
 import math
 
 from .atmosphere import AtmosphereTable
 from .cases import MeteoroidProperties
-from .constants import GM_EARTH, OMEGA_EARTH
+from .constants import GAMMA_AIR, GM_EARTH, OMEGA_EARTH, R_AIR
 from .geodesy import geodetic_height
 from .wind import WindProfile
+
+
+DRAG_MACH = (0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0, 4.0)
+DRAG_GAMMA = (0.328, 0.351, 0.389, 0.441, 0.504, 0.552, 0.596, 0.632, 0.618, 0.580)
+"""Drag coefficient Gamma of a symmetric body against Mach number (Ceplecha 1987, Sec. 13)."""
+
+
+def drag_factor(mach: float) -> float:
+    """Drag relative to its hypersonic value, Gamma(M) / Gamma(4) (Ceplecha 1987).
+
+    The shape-density coefficient K is fitted to the luminous flight, where
+    the Mach number is far above 4; below Mach 4 the drag follows Ceplecha's
+    table, down to 0.57 of the hypersonic value at Mach 0.2 (dark flight).
+
+    Args:
+        mach (float): Mach number of the air-relative speed.
+
+    Returns:
+        float: Factor on K (1 above Mach 4).
+    """
+    if mach >= DRAG_MACH[-1]:
+        return 1.0
+    if mach <= DRAG_MACH[0]:
+        return DRAG_GAMMA[0] / DRAG_GAMMA[-1]
+    i = bisect_right(DRAG_MACH, mach) - 1
+    w = (mach - DRAG_MACH[i]) / (DRAG_MACH[i + 1] - DRAG_MACH[i])
+    return (DRAG_GAMMA[i] + w * (DRAG_GAMMA[i + 1] - DRAG_GAMMA[i])) / DRAG_GAMMA[-1]
 
 
 @dataclass(frozen=True)
@@ -88,7 +116,8 @@ class FragmentDynamics:
 
         k = self.properties.shape_density_coefficient
         cube_root_mass = math.copysign(abs(m) ** (1.0 / 3.0), m)
-        drag = rho * k * air_speed / cube_root_mass
+        mach = air_speed / math.sqrt(GAMMA_AIR * R_AIR * self.atmosphere.temperature_at(height))
+        drag = rho * k * drag_factor(mach) * air_speed / cube_root_mass
         gravity = self.gm / (r * r * r)
         omega = self.omega
         return [

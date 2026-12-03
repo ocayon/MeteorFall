@@ -22,7 +22,8 @@ from scipy.integrate import RK45
 
 from .atmosphere import AtmosphereTable
 from .cases import MeteoroidProperties
-from .constants import GM_EARTH, OMEGA_EARTH, WGS84_A, WGS84_F
+from .constants import GAMMA_AIR, GM_EARTH, OMEGA_EARTH, R_AIR, WGS84_A, WGS84_F
+from .dynamics import DRAG_GAMMA, DRAG_MACH
 from .wind import WindProfile
 
 # Outcome codes returned by the compiled integrator
@@ -83,6 +84,33 @@ def _density(h, params, log_rho):
     return math.exp(log_rho[i] + w * (log_rho[i + 1] - log_rho[i]))
 
 
+_DRAG_MACH = np.array(DRAG_MACH)
+_DRAG_GAMMA = np.array(DRAG_GAMMA)
+
+
+@numba.njit(cache=True)
+def _temperature(h, params, temperature):
+    """Linear interpolation in the atmosphere table (as ``AtmosphereTable.temperature_at``)."""
+    s = (h - params[_H0]) / params[_DH]
+    if s <= 0.0:
+        i = 0
+        w = s
+    else:
+        i = int(s)
+        if i >= temperature.shape[0] - 1:
+            i = temperature.shape[0] - 2
+        w = s - i
+    return temperature[i] + w * (temperature[i + 1] - temperature[i])
+
+
+@numba.njit(cache=True)
+def _drag_factor(mach):
+    """Gamma(M) / Gamma(4) (as ``dynamics.drag_factor``)."""
+    if mach >= _DRAG_MACH[-1]:
+        return 1.0
+    return np.interp(mach, _DRAG_MACH, _DRAG_GAMMA) / _DRAG_GAMMA[-1]
+
+
 @numba.njit(cache=True)
 def _wind(h, params, wind):
     """Wind in ECEF axes at height h (as ``WindProfile.velocity_at``)."""
@@ -99,7 +127,7 @@ def _wind(h, params, wind):
 
 
 @numba.njit(cache=True)
-def _rhs(y, out, params, log_rho, wind):
+def _rhs(y, out, params, log_rho, temperature, wind):
     """Time derivative of [x, y, z, vx, vy, vz, m] (as ``FragmentDynamics.rhs``)."""
     x, yy, z, vx, vy, vz, m = y[0], y[1], y[2], y[3], y[4], y[5], y[6]
     r = math.sqrt(x * x + yy * yy + z * z)
@@ -110,7 +138,8 @@ def _rhs(y, out, params, log_rho, wind):
     air_speed = math.sqrt(ux * ux + uy * uy + uz * uz)
     k = params[_K]
     cube_root_mass = math.copysign(abs(m) ** (1.0 / 3.0), m)
-    drag = rho * k * air_speed / cube_root_mass
+    mach = air_speed / math.sqrt(GAMMA_AIR * R_AIR * _temperature(height, params, temperature))
+    drag = rho * k * _drag_factor(mach) * air_speed / cube_root_mass
     gravity = GM_EARTH / (r * r * r)
     omega = OMEGA_EARTH
     out[0] = vx
@@ -205,7 +234,7 @@ def _brentq(index, xa, xb, t_old, h, y_old, Q, work, params, log_rho, wind):
 
 
 @numba.njit(cache=True)
-def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, wind):
+def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind):
     """Integrate until the first terminal event or ``t_bound``.
 
     Returns:
@@ -219,7 +248,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, wind):
     work = np.zeros(n)
     y_new = np.zeros(n)
 
-    _rhs(y, K[0], params, log_rho, wind)
+    _rhs(y, K[0], params, log_rho, temperature, wind)
     f = K[0].copy()
 
     # Initial step (SciPy select_initial_step, order = error estimator order = 4)
@@ -231,7 +260,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, wind):
     h0 = min(h0, interval)
     y1 = y + h0 * f
     f1 = np.zeros(n)
-    _rhs(y1, f1, params, log_rho, wind)
+    _rhs(y1, f1, params, log_rho, temperature, wind)
     d2 = _rms((f1 - f) / scale) / h0
     if d1 <= 1e-15 and d2 <= 1e-15:
         h1 = max(1e-6, h0 * 1e-3)
@@ -266,13 +295,13 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, wind):
                     for q in range(s):
                         acc += K[q, j] * _A[s, q]
                     work[j] = y[j] + acc * h
-                _rhs(work, K[s], params, log_rho, wind)
+                _rhs(work, K[s], params, log_rho, temperature, wind)
             for j in range(n):
                 acc = 0.0
                 for q in range(n_stages):
                     acc += K[q, j] * _B[q]
                 y_new[j] = y[j] + h * acc
-            _rhs(y_new, K[n_stages], params, log_rho, wind)
+            _rhs(y_new, K[n_stages], params, log_rho, temperature, wind)
 
             error_sum = 0.0
             for j in range(n):
@@ -341,6 +370,7 @@ class CompiledFragmentModel:
         params (np.ndarray): Scalar parameters (atmosphere and wind grids,
             K, sigma, ground height, minimum mass; strength set per call).
         log_rho (np.ndarray): Natural log of the tabulated air density.
+        temperature (np.ndarray): Tabulated air temperature [K] (for the Mach number).
         wind (np.ndarray): Wind velocity on the profile grid, shape (n, 3) [m/s].
         relative_tolerance (float): ``rtol``.
         absolute_tolerance (float): ``atol``.
@@ -349,6 +379,7 @@ class CompiledFragmentModel:
 
     params: np.ndarray
     log_rho: np.ndarray
+    temperature: np.ndarray
     wind: np.ndarray
     relative_tolerance: float
     absolute_tolerance: float
@@ -381,6 +412,7 @@ class CompiledFragmentModel:
         return cls(
             params=params,
             log_rho=np.ascontiguousarray(atmosphere.log_rho, dtype=np.float64),
+            temperature=np.ascontiguousarray(atmosphere.temperature, dtype=np.float64),
             wind=np.ascontiguousarray(wind.velocity_ecef, dtype=np.float64),
             relative_tolerance=relative_tolerance,
             absolute_tolerance=absolute_tolerance,
@@ -409,5 +441,6 @@ class CompiledFragmentModel:
             self.absolute_tolerance,
             params,
             self.log_rho,
+            self.temperature,
             self.wind,
         )

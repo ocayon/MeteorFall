@@ -87,6 +87,12 @@ Symbolic `solve` runs inside every fragmentation event (for three linear equatio
 - Ten runs per sensitivity point is too few given the run-to-run spread in fragment count.
 - The mean impact point is a poor metric for an elongated, mass-sorted strewn field. Compare the **mass vs along-track distance** relation and the cross-track offset against the 26 recovered fragments instead.
 
+### R17. Constant drag coefficient through dark flight (medium)
+
+The drag uses one shape-density coefficient $K = \Gamma A \rho_m^{-2/3}$ from entry to the ground. $K$ (0.0046, Brown et al.'s fit) describes the hypersonic luminous flight. Below Mach 4 the drag coefficient of a body falls: Ceplecha (1987, Sec. 13) tabulates $\Gamma(M)$ from 0.58 at Mach 4 to 0.50 at Mach 1 and 0.33 at Mach 0.2. With the hypersonic value, dark-flight stones fall too slowly (terminal speed ∝ $\Gamma^{-1/2}$) and drift too long in the wind.
+
+- **Fix.** Multiply $K$ by $\Gamma(M)/\Gamma(4)$ from Ceplecha's table, with $M$ from the air-relative speed and the NRLMSISE-00 temperature. Above Mach 4 nothing changes, so the luminous flight and the calibrated flares stay as they are. Ablation does not change either: $\sigma \propto 1/\Gamma$, so $K\sigma$ is independent of $\Gamma$.
+
 ## Findings: Orbit Model
 
 ### R12. Radiant not corrected for Earth rotation or zenith attraction (high)
@@ -135,6 +141,7 @@ Each fix is one commit that starts with its finding number, in the order below. 
 | R13 | $v_g$ evaluated at the start point (83 km), where the entry speed was measured | $v_g$ +54 m/s; $a$ 2.781 → 2.812 AU, $e$ 0.666 → 0.669; angles change < 0.03° |
 | R12 | Ceplecha (1987) reduction: rotation correction applied to the velocity vector, zenith attraction (Δz = 3.97°) | Geocentric radiant (74.33°, 24.69°), $v_g$ = 11.105 km/s (Brown: 74.29°, 24.71°, 11.1 km/s). Orbit $a$ 2.812 → 2.726 AU, $e$ 0.669 → 0.660, $i$ 1.414 → 0.596°, $\Omega$ 296.569 → 296.506°, $\omega$ 210.429 → 211.589°: all within Brown et al.'s 1σ except $\Omega$ (0.085° off, ±0.03° quoted) |
 | R16 | Meteoroid placed at the Earth's position (Ceplecha 1987, Eq. 41), not at the trajectory start point | $\Omega$ 296.506 → 296.413°, $\omega$ 211.589 → 211.679°; $a$, $e$, $i$ change < 0.001. All five elements now within Brown et al.'s 1σ ($\Omega$ 0.008° off) |
+| R17 | Drag coefficient follows Ceplecha's $\Gamma(M)$ below Mach 4 | Calibrated case with GFS wind: median along −5.74 → −4.33 km, mass sorting 3.36 → 2.77 km per decade, cross spread 0.43 → 0.35 km; calm air −0.44 → −0.29 km. The wind drift shrinks by a quarter; flare heights and ground mass are unchanged |
 
 Not fixed as code changes:
 
@@ -174,7 +181,7 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
 
 - The calibrated fragmentation matches the flare heights, the end mass (2.2 kg on the ground against Brown et al.'s ~1 kg) and, without wind, the along-track position and the mass sorting of the finds.
 - With wind, the field moves 5.3 km up-track. The wind is needed (it gives the observed cross-track spread, and the wind time moves the field across the track as Brown et al. found), but its along-track drift is too large. Brown et al. report the same: "the finds of tens of gram-sized fragments on Bass Lake are several kilometers west of our prediction from the endpoint release".
-- What is left is dark flight: the drag is a constant supersonic $K$, while a body's drag coefficient roughly halves below Mach 1, so the model stones fall too slowly and drift too long; and the GFS wind itself (6-hourly, 0.5°). Next: Mach-dependent drag, ERA5 winds, and fragment shapes in the Monte Carlo.
+- What is left is dark flight. R17 (Mach-dependent drag) removes a quarter of the drift: with GFS at 01:08 UT the median moves to −4.33 km (03 UT: −4.12 km; calm: −0.29 km), the mass sorting to 2.77 km per decade. The remaining ~3.8 km points to the wind (GFS, 6-hourly, 0.5°; ERA5 next) and to the fragment shapes (lower-drag shapes fall faster), both to be sampled in the Monte Carlo.
 
 ## Thesis Text Errata
 
