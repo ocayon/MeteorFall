@@ -32,7 +32,7 @@ python scripts/analyse.py hamburg_2018    # downloads missing winds and terrain,
 | Optional | `dark_flight_release`: one or more points where the stones left the luminous flight, each with errors and a stone mass range | The strewn field from the dark flight alone, when no fragmentation model is published |
 | Optional | `recoveries` | Comparison of the strewn field with each find |
 | Optional | `reference_orbit` | Comparison of the orbit with the published one |
-| Optional | `material` (class, exposure age, density, notes) | The material section of the report |
+| Optional | `material` (class, exposure age, density, notes) | The material section of the report; the class also sets the defaults of density, ablation and strength not given elsewhere ([materials.md](materials.md)) |
 | Optional | `monte_carlo` (`event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor`) | Inputs drawn for each run |
 | Optional | `wind.times_utc`, `wind.sounding` | Wind scenarios (default: the fall time only); a radiosonde-format profile |
 | Fetched if missing | ERA5 pressure levels and near-surface fields for the wind times; the terrain over the end point and 25 km of ground track before it, with the geoid height | The wind (default source) and the ground |

@@ -39,6 +39,7 @@ from .fragmentation import FragmentationEvent
 
 if TYPE_CHECKING:
     from .cases import RecoveredMeteorite
+    from .materials import MaterialClass
     from .simulation import FallUncertainty
     from .release import ReleasePoint, ReleaseUncertainty, StoneModel
     from .terrain import TerrainGrid
@@ -82,6 +83,15 @@ def _event(entry: dict) -> FragmentationEvent:
         terminal=bool(entry.get("terminal", False)),
         height_m=entry.get("height_m"),
     )
+
+
+GENERIC_DEFAULTS = {"bulk_density_kg_m3": 3400.0, "ablation_coefficient": 4.0e-9, "strength_pa": 1.0e6}
+"""Used when neither case.json nor the class catalogue gives a value (stony meteoroid)."""
+
+
+def _sphere_k(density: float) -> float:
+    """K of a sphere: Ceplecha's Gamma(4) = 0.58 times the sphere's shape factor 1.209, times density^(-2/3)."""
+    return 0.58 * 1.209 * density ** (-2.0 / 3.0)
 
 
 @dataclass(frozen=True)
@@ -164,13 +174,14 @@ class Case:
         if not variants:
             raise ValueError(f"case {self.name!r} has no meteoroid model")
         entry = variants[variant or next(iter(variants))]
+        density = self._value(entry, "bulk_density_kg_m3")
         return MeteoroidProperties(
             mass_kg=entry["mass_kg"],
-            shape_density_coefficient=entry["shape_density_coefficient"],
-            ablation_coefficient=entry["ablation_coefficient"],
-            bulk_density_kg_m3=entry["bulk_density_kg_m3"],
-            strength_pa=entry["strength_pa"],
-            strength_scaling_exponent=entry["strength_scaling_exponent"],
+            shape_density_coefficient=float(entry.get("shape_density_coefficient", _sphere_k(density))),
+            ablation_coefficient=self._value(entry, "ablation_coefficient"),
+            bulk_density_kg_m3=density,
+            strength_pa=self._value(entry, "strength_pa"),
+            strength_scaling_exponent=float(entry.get("strength_scaling_exponent", 0.25)),
             events=tuple(_event(e) for e in entry.get("events", ())),
         )
 
@@ -178,6 +189,38 @@ class Case:
     def material(self) -> dict:
         """Meteorite class, density, exposure age and their source (empty if not given)."""
         return dict(self.config.get("material", {}))
+
+    @property
+    def material_class(self) -> "MaterialClass | None":
+        """Catalogue entry of the meteorite class (data/materials.json), if the class is given and catalogued."""
+        from .materials import material_class
+
+        return material_class(self.material.get("class"))
+
+    def _value(self, entry: dict, key: str) -> float:
+        """A property from the case entry, else the class default, else the generic default (see ``defaults_used``)."""
+        if key in entry:
+            return float(entry[key])
+        return self._default(key)[0]
+
+    def _default(self, key: str) -> tuple[float, str]:
+        material = self.material_class
+        found = material.default(key) if material else None
+        return found if found is not None else (GENERIC_DEFAULTS[key], "generic stony default")
+
+    def defaults_used(self) -> list[tuple[str, float, str]]:
+        """Properties not given in case.json and filled by default: (name, value, origin)."""
+        entries = []
+        variants = self.config.get("meteoroid") or {}
+        if variants:
+            entries.append(variants[next(iter(variants))])
+        entries += [e.get("stones", {}) for e in self._release_entries()]
+        keys = ["bulk_density_kg_m3", "ablation_coefficient"] + (["strength_pa"] if variants else [])
+        used = []
+        for key in keys:
+            if any(key not in e for e in entries):
+                used.append((key, *self._default(key)))
+        return used
 
     def _release_entries(self) -> list[dict]:
         entry = self.config.get("dark_flight_release")
@@ -236,11 +279,10 @@ class Case:
         from .release import StoneModel
 
         entry = release.get("stones", {})
-        density = float(entry.get("bulk_density_kg_m3", 3400.0))
-        sphere_k = 0.58 * 1.209 * density ** (-2.0 / 3.0)  # Ceplecha's Gamma(4) times the sphere's shape factor
+        density = self._value(entry, "bulk_density_kg_m3")
         return StoneModel(
-            shape_density_coefficient=float(entry.get("shape_density_coefficient", sphere_k)),
-            ablation_coefficient=float(entry.get("ablation_coefficient", 4.0e-9)),
+            shape_density_coefficient=float(entry.get("shape_density_coefficient", _sphere_k(density))),
+            ablation_coefficient=self._value(entry, "ablation_coefficient"),
             bulk_density_kg_m3=density,
             mass_range_kg=tuple(entry.get("mass_range_kg", (0.001, 1.0))),
             stones_per_run=int(entry.get("stones_per_run", 40)),

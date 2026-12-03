@@ -705,6 +705,15 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
             "Bulk density [kg/m3]", "notes": "Notes", "source": "Source"}  # fmt: skip
     material_text = _table(["", ""], [[keys.get(k, k), v] for k, v in material.items()]) if material else \
         "No material information is given for this fall (case.json: material)."
+    used = case.defaults_used() if analysis.mode != "orbit only" else []
+    if used:
+        names = {"bulk_density_kg_m3": "Bulk density", "ablation_coefficient": "Ablation coefficient",
+                 "strength_pa": "Strength (main fragmentation)"}  # fmt: skip
+        units = {"bulk_density_kg_m3": lambda v: f"{v:.0f} kg/m3", "ablation_coefficient": lambda v: f"{v:.2g} s2/m2",
+                 "strength_pa": lambda v: f"{v / 1e6:.2g} MPa"}  # fmt: skip
+        material_text += ("\n\nNot given in case.json, so taken by default (see docs/materials.md):\n\n"
+                          + _table(["Property", "Value", "From"],
+                                   [[names[k], units[k](v), origin] for k, v, origin in used]))  # fmt: skip
 
     # 9. Inputs
     rows = [["Trajectory", case.config["observation"].get("source", "-")]]
