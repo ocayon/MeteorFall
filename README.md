@@ -1,6 +1,6 @@
 # MeteorFall
 
-A numerical model of a meteoroid's flight through the atmosphere. It predicts the strewn field of meteorite fragments on the ground and reconstructs the heliocentric orbit of the meteoroid before it met the Earth. The model integrates the single-body drag and ablation equations in the Earth-fixed frame, with NRLMSISE-00 density, GFS winds and a hybrid discrete fragmentation model. It converts the observed entry state into Keplerian elements.
+A numerical model of a meteoroid's flight through the atmosphere. It predicts the strewn field of meteorite fragments on the ground and reconstructs the heliocentric orbit of the meteoroid before it met the Earth, with its likely source region. The model integrates the single-body drag and ablation equations in the Earth-fixed frame, with NRLMSISE-00 density, ERA5 winds, the fragmentation events observed in the light curve, and the real terrain. A Monte Carlo samples the observational and model uncertainties, and each fall gets a report comparing the strewn field with the recovered meteorites.
 
 This repository ports and extends the MATLAB model from the bachelor thesis *Numerical model of the trajectory of meteoroids* (O. Cayon, ESEIAAT-UPC, 2020). The thesis validated the model on the Hamburg (Michigan) meteorite fall of 17 January 2018.
 
@@ -9,26 +9,23 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Model summary and code review ([docs](docs/README.md))
 - [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](docs/reproduction.md))
 - [x] Bug fixes from the review, one commit each, with their effect on the results ([fix log](docs/review.md#fix-log)). The orbit now agrees with Brown et al. (2019) within 1σ in all five elements
+- [x] Compiled integrator (numba): a fall in 0.2 s, 1000-run Monte Carlo sets in under a minute
+- [x] Fragmentation calibrated on the flares Brown et al. observed; comparison with each recovered meteorite ([review](docs/review.md))
+- [x] ERA5 winds and terrain, fetched automatically ([wind](docs/wind.md), [terrain](docs/terrain.md))
+- [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([origin](docs/origin.md))
+- [x] Falls as data and one script per fall, with a report ([cases](docs/cases.md)); Hamburg and Novo Mesto ([dark-flight test](docs/novo_mesto.md))
 - [ ] Orbit determination by backward N-body integration with uncertainties
-- [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([results](docs/source_region.md#orbit-monte-carlo-analytic-method))
 - [ ] Escape-route probabilities from a NEO population model
+- [ ] More falls from [validation_data.md](docs/validation_data.md), starting with Saint-Pierre-le-Viger (2023 CX1)
 
 ## Documentation
 
-**Model**
-- [Model Summary](docs/model.md)
-- [Orbit and Source Region](docs/source_region.md)
-- [Where a Meteoroid Came From](docs/origin.md)
-- [Wind from ERA5](docs/wind.md)
-- [Validation Data of Other Falls](docs/validation_data.md)
-- [Novo Mesto: Test of the Dark Flight](docs/novo_mesto.md)
+See the [documentation index](docs/README.md). The main pages:
 
-**Review**
-- [Review of the Thesis Model and MATLAB Code](docs/review.md)
-- [Reproduction of the Thesis Results](docs/reproduction.md)
-
-**Figures**
-- [Figures and Animation](docs/plotting.md)
+- [Falls as Data and the Analysis of a Fall](docs/cases.md): inputs, `scripts/analyse.py`, the report
+- [Where a Meteoroid Came From](docs/origin.md): how the origin is estimated and for which meteoroids it works
+- [Review and Fix Log](docs/review.md): the thesis model, every fix and where the strewn field stands
+- [Novo Mesto: Test of the Dark Flight](docs/novo_mesto.md) and [Validation Data of Other Falls](docs/validation_data.md)
 
 ## Installation
 
@@ -43,34 +40,40 @@ The orbit uses a JPL ephemeris: set `METEORFALL_SPK` to a DE4xx `.bsp` file, or 
 
 ## Usage
 
+### Analysing a fall
+
+Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). The minimum input is the observed trajectory; [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
+
+```bash
+python scripts/analyse.py hamburg_2018      # downloads missing winds and terrain, runs, writes results/hamburg_2018/
+python scripts/analyse.py novo_mesto_2020
+```
+
+`results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
+
+### From Python
+
 ```python
 import meteorfall as mf
 
-observation = mf.hamburg_2018()
-properties = mf.hamburg_2018_thesis_baseline()
+case = mf.load_case("hamburg_2018")
+observation = case.observation
 atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
-gfs = mf.GfsWindSubset.load(mf.hamburg_2018_data_dir() / "gfs_wind_subset_20180117.npz")
-wind = mf.profile_from_gfs(gfs, observation.end_lat_deg, observation.end_lon_deg)
+winds = case.winds("era5")
 
-result = mf.simulate_fall(observation, properties, atmosphere, wind, mf.NumpyRandomSource(seed=1))
+result = mf.simulate_fall(observation, case.meteoroid(), atmosphere, winds[0], mf.NumpyRandomSource(seed=1),
+                          terrain=case.terrain)
 print(result.n_breakups, result.impact_points[:3], result.impact_masses[:3])
+
+runs = mf.run_monte_carlo(observation, case.meteoroid(), atmosphere, winds[0], n_runs=1000,
+                          uncertainty=case.fall_uncertainty(winds), terrain=case.terrain)
+print(mf.FindScore.from_comparisons(mf.compare_finds(runs, case.recoveries, mf.TrackFrame.from_observation(observation))))
 
 orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
 
-### Analysing a fall
-
-Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. `mf.load_case("hamburg_2018")` reads it; adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). For any fall:
-
-```bash
-python scripts/analyse.py hamburg_2018      # everything: downloads missing winds and terrain, runs, writes results/hamburg_2018/
-python scripts/analyse.py novo_mesto_2020
-```
-
-`results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/`, `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`. The minimum input is the observed trajectory; [docs/cases.md](docs/cases.md) lists what each optional input adds.
-
-Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix) and `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)).
+Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
 
 ## License
 
