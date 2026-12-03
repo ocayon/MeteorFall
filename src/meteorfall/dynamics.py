@@ -33,12 +33,20 @@ class IntegrationSettings:
             gram-sized fragment released at 35 km needs about 20 min to land.
         min_fragment_mass_kg (float): Fragments lighter than this, at birth or
             through ablation, are no longer followed [kg].
+        solver (str): ``"numba"`` for the compiled integrator
+            (:mod:`meteorfall.integrator`), ``"scipy"`` for ``solve_ivp`` with
+            :class:`FragmentDynamics`. Both run the same RK45 algorithm.
     """
 
     relative_tolerance: float = 1e-8
     absolute_tolerance: float = 1e-8
     max_flight_time_s: float = 3600.0
     min_fragment_mass_kg: float = 1e-3
+    solver: str = "numba"
+
+    def __post_init__(self) -> None:
+        if self.solver not in ("numba", "scipy"):
+            raise ValueError(f"unknown solver {self.solver!r}; use 'numba' or 'scipy'")
 
 
 class FragmentDynamics:

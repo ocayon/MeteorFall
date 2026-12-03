@@ -21,6 +21,7 @@ from .cases import FallObservation, MeteoroidProperties
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .fragmentation import BreakupConditions, Fragment, split_in_two
 from .geodesy import ecef_to_lla, geodetic_height
+from .integrator import STEP_TOO_SMALL, CompiledFragmentModel
 from .randomness import NumpyRandomSource, RandomSource
 from .wind import WindProfile
 
@@ -191,6 +192,34 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     )
 
 
+_COMPILED_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP, Outcome.TIMEOUT)
+
+
+def integrate_fragment_compiled(fragment: Fragment, model: CompiledFragmentModel) -> FragmentRecord:
+    """Integrate one fragment with the compiled integrator (same algorithm as
+    :func:`integrate_fragment`).
+
+    Args:
+        fragment (Fragment): Fragment at the start of its flight.
+        model (CompiledFragmentModel): Packed model of the fall.
+
+    Returns:
+        FragmentRecord: Start and end of the integration and its outcome.
+    """
+    code, end_time, end_state, n_steps = model.integrate(fragment.time_s, fragment.state, fragment.strength_pa)
+    if code == STEP_TOO_SMALL:
+        raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: step size too small")
+    return FragmentRecord(
+        fragment_id=fragment.fragment_id,
+        start_time_s=fragment.time_s,
+        start_state=np.array(fragment.state, dtype=float),
+        end_time_s=float(end_time),
+        end_state=np.array(end_state, dtype=float),
+        outcome=_COMPILED_OUTCOMES[code],
+        n_steps=int(n_steps),
+    )
+
+
 def _below_threshold_record(fragment: Fragment) -> FragmentRecord:
     """Record of a fragment born below the minimum mass: not integrated."""
     state = np.array(fragment.state, dtype=float)
@@ -218,7 +247,27 @@ def simulate_fall(
     Returns:
         FallResult: All fragment integrations.
     """
-    dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings)
+    if settings.solver == "numba":
+        model = CompiledFragmentModel.build(
+            properties,
+            atmosphere,
+            wind,
+            observation.ground_height_m,
+            settings.relative_tolerance,
+            settings.absolute_tolerance,
+            settings.max_flight_time_s,
+            settings.min_fragment_mass_kg,
+        )
+
+        def integrate(fragment: Fragment) -> FragmentRecord:
+            return integrate_fragment_compiled(fragment, model)
+
+    else:
+        dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings)
+
+        def integrate(fragment: Fragment) -> FragmentRecord:
+            return integrate_fragment(fragment, dynamics)
+
     result = FallResult()
     pending = [Fragment("1", 0.0, observation.initial_state(properties.mass_kg), properties.strength_pa)]
     while pending:
@@ -226,7 +275,7 @@ def simulate_fall(
         if fragment.state[6] < settings.min_fragment_mass_kg:
             record = _below_threshold_record(fragment)
         else:
-            record = integrate_fragment(fragment, dynamics)
+            record = integrate(fragment)
         result.records.append(record)
         if record.outcome is Outcome.TIMEOUT:
             warnings.warn(

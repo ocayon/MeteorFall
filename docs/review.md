@@ -175,7 +175,13 @@ Values are the along-track impact position; the recoveries' median is −0.5 km.
    - Draw a wind perturbation per run, correlated in altitude, e.g. Gaussian with a ~1 km correlation length and an amplitude from radiosonde-minus-analysis statistics.
    - Sample the spread between analyses or ensemble members (ERA5 EDA, GEFS).
    - Small-scale turbulence acting on the falling fragments can then be added as a random acceleration (Ornstein–Uhlenbeck).
-9. **Speed.** Runs are already parallel across CPU cores (one fall per process). Next, in order of expected gain:
-   - fewer integrations per fall: the cascade (R2) causes ~187 breakups and ~375 separate integrations per run;
-   - a compiled right-hand side (`numba`), or a cheaper integrator once the fragment is in dark flight;
-   - dark flight of all fragments integrated together as one vectorised system.
+9. **Speed** (compiled integrator done). Runs are parallel across CPU cores, one fall per process. `meteorfall.integrator` is a numba port of the RK45 algorithm and event location of `solve_ivp` (`IntegrationSettings(solver="numba")`, the default; `solver="scipy"` keeps the readable reference path). It gives the same fragment tree as SciPy, with end points within centimetres, and the same Monte Carlo statistics.
+
+   | Hamburg baseline, 12-CPU laptop | SciPy | numba |
+   |---|---|---|
+   | One unbroken trajectory | 63 ms | 0.7 ms |
+   | One fall (~190 breakups), one process | ~20 s | 0.18 s |
+   | 33 falls, 11 worker processes | 175 s | 6 s (mostly worker start-up) |
+   | 1000 falls, 11 worker processes | – | 49 s |
+
+   The rest is not needed for speed any more, only for physics: fewer integrations per fall come with fragmentation v2 (R2), which cuts the cascade of ~190 breakups.
