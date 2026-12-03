@@ -5,7 +5,7 @@ import pytest
 
 from meteorfall.fragmentation import BreakupConditions, Fragment, lateral_direction, split_in_two
 from meteorfall.randomness import NumpyRandomSource, SequenceRandomSource
-from meteorfall.separation import separation_coefficient
+from meteorfall.separation import normalised_separation_velocity
 
 PARENT = Fragment(
     fragment_id="1",
@@ -75,15 +75,29 @@ def test_lateral_direction_uses_one_draw():
     assert direction @ direction == pytest.approx(1.0)
 
 
+def test_lateral_speed_follows_passey_melosh_with_radius_ratio():
+    """m2/m1 = 1/8 is a radius ratio of 0.5: V_T = V_hat(0.5, Ma 25) sqrt(rho_a/rho_m) V."""
+    primary, secondary = split([0.6, 0.5, 0.3])  # m1 = 0.8 m, m2 = 0.1 m
+    assert secondary.state[6] / primary.state[6] == pytest.approx(0.125)
+    speed = np.linalg.norm(PARENT.state[3:6])
+    expected = 0.87 * np.sqrt(CONDITIONS.air_density / 3400.0) * speed
+    assert np.linalg.norm(secondary.state[3:6] - PARENT.state[3:6]) == pytest.approx(expected, rel=1e-12)
+
+
+def test_identical_spheres_give_passey_melosh_c_of_0_04():
+    """Laurence & Deiterding (2011): C = 0.04 for r2/r1 = 1, i.e. V_hat = sqrt(C) = 0.2."""
+    assert normalised_separation_velocity(1.0, 17.5) ** 2 == pytest.approx(0.04)
+
+
 @pytest.mark.parametrize(
-    "ratio, mach, expected",
+    "radius_ratio, mach, expected",
     [
-        (0.45, 30.0, 1.06),  # Mach 25 table
+        (0.45, 30.0, 1.06),  # Mach 25 table, shock-wave surfing peak
         (0.45, 17.5, 0.5 * (0.98 + 1.06)),  # halfway between Mach 10 and 25
-        (0.1, 30.0, 0.0),  # below tabulated ratio
+        (0.1, 30.0, 0.0),  # below the tabulated ratio: entrained
         (0.5, 3.0, 0.0),  # below Mach 4: undefined in the thesis code
         (0.5, 10.0, 0.0),  # exactly on a node: undefined in the thesis code
     ],
 )
-def test_separation_coefficient(ratio, mach, expected):
-    assert separation_coefficient(ratio, mach) == pytest.approx(expected)
+def test_normalised_separation_velocity(radius_ratio, mach, expected):
+    assert normalised_separation_velocity(radius_ratio, mach) == pytest.approx(expected)

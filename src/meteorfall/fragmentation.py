@@ -6,9 +6,10 @@ At a breakup the parent splits into two fragments and a dust cloud:
   U(0, 1) of the rest, and the dust (not integrated further) the remainder;
 * strengths: S_child = S_parent (m_parent / m_child)^alpha (Weibull scaling);
 * velocities: the secondary gets a lateral velocity perpendicular to the
-  parent velocity (Passey & Melosh 1980 scaling with Laurence & Deiterding
-  2011 coefficients), and the primary's velocity follows from conservation
-  of momentum, with the dust keeping the parent velocity.
+  parent velocity, V_T = V_hat(r2/r1, Ma) sqrt(rho_a / rho_m) V, with V_hat
+  from Laurence, Parziale & Deiterding (2012) (see :mod:`.separation`), and
+  the primary's velocity follows from conservation of momentum, with the
+  dust keeping the parent velocity.
 """
 
 from dataclasses import dataclass
@@ -18,7 +19,7 @@ import numpy as np
 
 from .constants import GAMMA_AIR, R_AIR
 from .randomness import RandomSource
-from .separation import separation_coefficient
+from .separation import normalised_separation_velocity
 
 
 @dataclass(frozen=True)
@@ -105,12 +106,12 @@ def split_in_two(
     mass_secondary = (mass - mass_primary) * random.uniform()
     mass_dust = mass - mass_primary - mass_secondary
 
-    mass_ratio = mass_secondary / mass_primary
+    radius_ratio = (mass_secondary / mass_primary) ** (1.0 / 3.0)
     mach = speed / math.sqrt(GAMMA_AIR * R_AIR * conditions.air_temperature)
-    coefficient = separation_coefficient(mass_ratio, mach)
+    normalised_speed = normalised_separation_velocity(radius_ratio, mach)
 
     direction = lateral_direction(velocity, random)
-    lateral_speed = math.sqrt(coefficient) * math.sqrt(conditions.air_density / bulk_density) * speed
+    lateral_speed = normalised_speed * math.sqrt(conditions.air_density / bulk_density) * speed
     velocity_secondary = velocity + lateral_speed * direction
 
     momentum_others = mass_secondary * velocity_secondary + mass_dust * velocity
