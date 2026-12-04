@@ -142,3 +142,15 @@ def test_monte_carlo_reproduces_the_uncertainties_of_brown_et_al(observation, ep
         assert statistics[name][1] == pytest.approx(reference[name][1], rel=0.5), name
         assert statistics[name][0] == pytest.approx(reference[name][0], abs=reference[name][1]), name
     assert statistics["T_J"][1] > 5 * reference["T_J"][1]
+
+
+def test_clone_statistics_are_robust_and_circular():
+    from meteorfall.orbit import _robust_statistics
+
+    rng = np.random.default_rng(1)
+    values = rng.normal(0.0, 1.0, 10000)
+    median, sigma = _robust_statistics(values)
+    assert abs(median) < 0.05 and sigma == pytest.approx(1.0, rel=0.05)
+    node = np.concatenate([(359.99 + rng.normal(0.0, 0.01, 9985)) % 360.0, np.full(15, 180.0)])  # 15 clones flipped
+    median, sigma = _robust_statistics(node, circular=True)
+    assert min(median, 360.0 - median) < 0.02 and sigma == pytest.approx(0.01, rel=0.1)

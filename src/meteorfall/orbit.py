@@ -231,12 +231,32 @@ class OrbitSamples:
         }
 
     def statistics(self) -> dict[str, tuple[float, float]]:
-        """Median and standard deviation of each quantity in :meth:`columns`."""
-        return {name: (float(np.median(x)), float(np.std(x))) for name, x in self.columns().items()}
+        """Median and robust spread of each quantity in :meth:`columns`.
+
+        The spread is 1.4826 times the median absolute deviation, which equals the standard deviation for
+        normally distributed clones but ignores a few outliers. The angles (raan, argp) are taken on the
+        circle: at very low inclination a few clones cross i = 0, where the node and the perihelion argument
+        jump by 180 deg; a plain standard deviation would report degrees where the real spread is
+        hundredths.
+        """
+        return {name: _robust_statistics(x, circular=name in ("raan", "argp")) for name, x in self.columns().items()}
 
     def source_region(self) -> SourceRegionSummary:
         """NEO groups, belt zones and T_J of the clones."""
         return SourceRegionSummary.from_elements(self.a_au, self.eccentricity, np.radians(self.inclination_deg))
+
+
+def _robust_statistics(values: np.ndarray, circular: bool = False) -> tuple[float, float]:
+    """Median and 1.4826 x median absolute deviation; for angles [deg], on the circle around the circular mean."""
+    values = np.asarray(values, dtype=float)
+    if not circular:
+        median = float(np.median(values))
+        return median, float(1.4826 * np.median(np.abs(values - median)))
+    radians = np.radians(values)
+    centre = math.degrees(math.atan2(np.mean(np.sin(radians)), np.mean(np.cos(radians))))
+    deviation = (values - centre + 180.0) % 360.0 - 180.0
+    offset = float(np.median(deviation))
+    return (centre + offset) % 360.0, float(1.4826 * np.median(np.abs(deviation - offset)))
 
 
 def orbit_monte_carlo(
