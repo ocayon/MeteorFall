@@ -18,6 +18,7 @@ not have yet, runs the Monte Carlo and the orbit, and writes a clean folder:
 
 import argparse
 import shutil
+import sys
 import time
 
 import meteorfall as mf
@@ -74,4 +75,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # fall names such as "Žďár" on a cp1252 console
     main()
