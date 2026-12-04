@@ -151,7 +151,7 @@ If cameras caught the same fireball, import their trajectory into the same folde
 
 ## The Automatic Case Against the Finds
 
-Issue #27. Košice and Novo Mesto are the two known falls with a CNEOS record with a velocity and a find list in this repository (Hamburg and Saint-Pierre-le-Viger are not in CNEOS; the Žďár nad Sázavou record has no velocity). `scripts/cneos_check.py` runs the automatic case of each (200 runs) and compares it with the finds and with our model on the published trajectory (`results/<fall>`, 1000 runs). The finds are used only for the comparison. The automatic cases use the same ERA5 hour and terrain as the published ones.
+Issue #27. Košice and Novo Mesto are the two known falls with a CNEOS record with a velocity and a find list in this repository (Hamburg and Saint-Pierre-le-Viger are not in CNEOS; the Žďár nad Sázavou record has no velocity). `scripts/studies/cneos_check.py` runs the automatic case of each (200 runs) and compares it with the finds and with our model on the published trajectory (`results/<fall>`, 1000 runs). The finds are used only for the comparison. The automatic cases use the same ERA5 hour and terrain as the published ones.
 
 ![Košice and Novo Mesto: the stones of the automatic CNEOS case and of the published trajectory against the finds, and the stones per run above each mass](figures/cneos_check.png)
 

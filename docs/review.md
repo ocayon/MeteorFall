@@ -4,7 +4,7 @@
 
 This page reviews the 2020 MATLAB code (`D:\TFG\PROGRAMA\HamburgMeteorite`, with `Orbit_calculation` for the backward-integration orbit) against the thesis text summarised in [model.md](model.md). Findings are ranked by their expected effect on the results. Each one records the file, what goes wrong, the expected effect, and the fix planned for the Python port.
 
-**Reproduction target.** The 96 runs saved in `HamburgMeteorite/results/no_sens/sim_*.mat` reproduce thesis Table 5 exactly: 182 fragments, 0.0938 kg mean fragment mass, mean impact point 42.448° N / 83.848° W. The port reproduced them with the bugs left in (tag `thesis-reproduction`, [reproduction.md](reproduction.md)). The fixes then went in one commit at a time, each measured against the 26 recovered meteorites with `scripts/hamburg_summary.py`.
+**Reproduction target.** The 96 runs saved in `HamburgMeteorite/results/no_sens/sim_*.mat` reproduce thesis Table 5 exactly: 182 fragments, 0.0938 kg mean fragment mass, mean impact point 42.448° N / 83.848° W. The port reproduced them with the bugs left in (tag `thesis-reproduction`, [reproduction.md](reproduction.md)). The fixes then went in one commit at a time, each measured against the 26 recovered meteorites with `scripts/studies/hamburg_summary.py`.
 
 ## Findings: Trajectory Model
 
@@ -126,7 +126,7 @@ Hamburg is the worst case for the analytic shortcut. Clark & Wiegert (2011) foun
 
 ## Fix Log
 
-Each fix is one commit that starts with its finding number, in the order below. Effects come from `scripts/hamburg_summary.py` (33 runs, seed 2020) and refer to fragments of 1–110 g. The recovered meteorites in that range have a median along-track position of −0.53 km, a mean cross-track position of −0.39 km and a cross-track spread of 0.44 km. Orbit effects are compared with Brown et al. (2019).
+Each fix is one commit that starts with its finding number, in the order below. Effects come from `scripts/studies/hamburg_summary.py` (33 runs, seed 2020) and refer to fragments of 1–110 g. The recovered meteorites in that range have a median along-track position of −0.53 km, a mean cross-track position of −0.39 km and a cross-track spread of 0.44 km. Orbit effects are compared with Brown et al. (2019).
 
 | Finding | Change | Effect on the Hamburg results |
 |---|---|---|

@@ -16,7 +16,7 @@ H4 chondrite fall of 2018-01-17, 01:08 UTC, Livingston County, Michigan. Video t
 - **Origin:** the present semi-major axis lies in the middle belt zone (3:1 to 5:2) (96 % of the clones), or the outer belt zone (5:2 to 2:1) (4 % of the clones); a hint, not a source (section 6).
 - **Strewn field:** 78 stones and 2.15 kg on the ground per run, largest 379 g; stones of 1 g-110 g centred -3.92 km along and -0.37 km across the track from the end point.
 - **Finds:** 22 finds of 1 g or more; 86 % have model stones within 250 m in some run (21 % of runs on average); where they were found, the model's stones are 4.7 times the found mass (median).
-- **Luminous end:** model fragments glow down to 20.8 km (observed: 19.70 km).
+- **Luminous end:** model fragments glow down to 19.5 km (observed: 19.70 km).
 - **Material:** H4 ordinary chondrite.
 
 ## 1. The Fireball
@@ -44,11 +44,11 @@ Fragmentation of the main body in the representative run:
 
 | Height | Dynamic pressure | Speed | Mass before | Released as dust |
 |---|---|---|---|---|
-| 48.3 km | 0.29 MPa | 15.7 km/s | 223 kg | 1.43 kg |
-| 26.8 km | 5.36 MPa | 13.4 km/s | 194 kg | 81.8 kg |
-| 22.9 km | 7.07 MPa | 11.3 km/s | 99.5 kg | 99 kg |
+| 48.1 km | 0.30 MPa | 15.7 km/s | 223 kg | 760 g |
+| 26.6 km | 5.50 MPa | 13.4 km/s | 194 kg | 101 kg |
+| 22.7 km | 7.03 MPa | 11.1 km/s | 82.5 kg | 80.8 kg |
 
-The fragments glow (faster than 3 km/s) down to 20.8 km; the observed luminous trajectory ends at 19.70 km. Mass budget of the run: 225.0 kg at entry, 1.88 kg on the ground, 40.9 kg ablated, 182.2 kg released as dust.
+The fragments glow (faster than 3 km/s) down to 19.5 km; the observed luminous trajectory ends at 19.70 km. Mass budget of the run: 225.0 kg at entry, 2.29 kg on the ground, 40.4 kg ablated, 182.3 kg released as dust.
 
 ## 3. Strewn Field
 
@@ -66,7 +66,7 @@ Configuration: meteoroid 'calibrated', ERA5 wind, terrain, 1000 runs with sample
 | Median along-track position | -3.92 km | -0.53 km |
 | Mean cross-track position | -0.37 km | -0.39 km |
 | Cross-track spread | 0.49 km | 0.44 km |
-| Along-track shift per decade of mass | 2.62 km | 0.72 km |
+| Along-track shift per decade of mass | 2.63 km | 0.72 km |
 
 What moves the field (correlation of each run's drawn input with its median along-track position):
 
@@ -83,35 +83,35 @@ The finds are not a complete sample: searches cover some places and not others, 
 
 | Found on | Mass | Along [km] | Cross [km] | Runs with a stone within 250 m | Model mass there (median) | log10(found / model) |
 |---|---|---|---|---|---|---|
-| 2018-01-20 | 3 g | -4.97 | -1.10 | 21 % | 14 g | -0.67 |
+| 2018-01-20 | 3 g | -4.97 | -1.10 | 21 % | 14.1 g | -0.67 |
 | 2018-01-27 | 10.4 g | -2.43 | -1.45 | 0 % | - | - |
 | 2018-01-20 | 6.5 g | -2.28 | -0.89 | 0 % | - | - |
-| 2018-01-19 | 13.8 g | -1.68 | -0.57 | 22 % | 53.7 g | -0.59 |
-| 2018-01-18 | 12 g | -1.63 | -0.68 | 4 % | 68.6 g | -0.76 |
-| 2018-01-19 | 12.6 g | -1.62 | -0.53 | 27 % | 53.9 g | -0.63 |
-| 2018-01-19 | 11.5 g | -1.53 | -0.41 | 39 % | 56.5 g | -0.69 |
-| 2018-01-18 | 15.8 g | -1.42 | -0.59 | 14 % | 68.4 g | -0.64 |
-| 2018-01-18 | 37 g | -1.41 | -0.58 | 14 % | 69.4 g | -0.27 |
-| 2018-01-18 | 26 g | -0.72 | -0.18 | 47 % | 105 g | -0.60 |
+| 2018-01-19 | 13.8 g | -1.68 | -0.57 | 23 % | 54.6 g | -0.60 |
+| 2018-01-18 | 12 g | -1.63 | -0.68 | 4 % | 70.7 g | -0.77 |
+| 2018-01-19 | 12.6 g | -1.62 | -0.53 | 27 % | 54.6 g | -0.64 |
+| 2018-01-19 | 11.5 g | -1.53 | -0.41 | 40 % | 56.5 g | -0.69 |
+| 2018-01-18 | 15.8 g | -1.42 | -0.59 | 15 % | 69.1 g | -0.64 |
+| 2018-01-18 | 37 g | -1.41 | -0.58 | 15 % | 69.4 g | -0.27 |
+| 2018-01-18 | 26 g | -0.72 | -0.18 | 47 % | 104 g | -0.60 |
 | 2018-01-18 | 103 g | -0.65 | -0.41 | 24 % | 110 g | -0.03 |
 | 2018-01-18 | 59.4 g | -0.40 | -0.38 | 21 % | 142 g | -0.38 |
 | 2018-01-20 | 50 g | -0.31 | -1.01 | 0 % | - | - |
-| 2018-01-18 | 60 g | -0.25 | -0.03 | 41 % | 161 g | -0.43 |
-| 2018-01-18 | 20.6 g | -0.05 | -0.06 | 38 % | 204 g | -0.99 |
-| 2018-01-18 | 17.5 g | -0.00 | +0.33 | 10 % | 193 g | -1.04 |
-| 2018-01-22 | 55.9 g | +0.08 | -0.29 | 21 % | 228 g | -0.61 |
-| 2018-01-26 | 1 g | +0.11 | +0.11 | 27 % | 230 g | -2.36 |
-| 2018-01-26 | 2 g | +0.13 | +0.11 | 27 % | 235 g | -2.07 |
-| 2018-01-19 | 20 g | +0.25 | +0.12 | 25 % | 258 g | -1.11 |
-| 2018-01-19 | 11 g | +0.40 | -0.05 | 26 % | 304 g | -1.44 |
-| 2018-01-18 | 20 g | +0.68 | +0.00 | 21 % | 342 g | -1.23 |
+| 2018-01-18 | 60 g | -0.25 | -0.03 | 41 % | 164 g | -0.44 |
+| 2018-01-18 | 20.6 g | -0.05 | -0.06 | 37 % | 205 g | -1.00 |
+| 2018-01-18 | 17.5 g | -0.00 | +0.33 | 10 % | 194 g | -1.05 |
+| 2018-01-22 | 55.9 g | +0.08 | -0.29 | 21 % | 231 g | -0.62 |
+| 2018-01-26 | 1 g | +0.11 | +0.11 | 27 % | 228 g | -2.36 |
+| 2018-01-26 | 2 g | +0.13 | +0.11 | 27 % | 232 g | -2.06 |
+| 2018-01-19 | 20 g | +0.25 | +0.12 | 25 % | 257 g | -1.11 |
+| 2018-01-19 | 11 g | +0.40 | -0.05 | 26 % | 305 g | -1.44 |
+| 2018-01-18 | 20 g | +0.68 | +0.00 | 21 % | 340 g | -1.23 |
 
 **Masses and positions, separated.** The model mass at a find mixes two things: the field is sorted by mass, so a field that is shifted puts heavier or lighter stones where the finds are.
 
 |  | Model | Finds |
 |---|---|---|
 | Median mass of the stones of 1 g or more | 10.2 g | 16.7 g |
-| Where the model puts stones of each found mass, minus where it was found (median) | -2.04 km along, +0.11 km across | - |
+| Where the model puts stones of each found mass, minus where it was found (median) | -2.05 km along, +0.11 km across | - |
 
 4 finds lighter than 1 g are not compared (the model follows stones of 1 g and more).
 
@@ -123,7 +123,7 @@ By wind time:
 | 01:30 UTC | 185 | 77 % | 27 % | -0.78 |
 | 02:00 UTC | 201 | 59 % | 17 % | -0.86 |
 | 02:30 UTC | 199 | 41 % | 14 % | -1.10 |
-| 03:00 UTC | 199 | 41 % | 12 % | -1.11 |
+| 03:00 UTC | 199 | 41 % | 12 % | -1.10 |
 
 ## 5. Orbit
 
@@ -205,4 +205,4 @@ Attributions: ERA5 contains modified Copernicus Climate Change Service informati
 
 ---
 
-Generated by MeteorFall 0.1.0 (commit 581fe32) on 2026-12-04 14:51 UTC: `python scripts/analyse.py hamburg_2018` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.
+Generated by MeteorFall 0.1.0 (commit fbd0ad3) on 2026-12-04 19:17 UTC: `python scripts/analyse.py hamburg_2018` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.

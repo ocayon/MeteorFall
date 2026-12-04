@@ -17,8 +17,8 @@ Scores: the finds with a model stone within 250 m in some run, the mean fraction
 find, and the median along-track position of the model stones in the mass range of the finds against that of the
 finds themselves.
 
-    python scripts/wide_priors.py
-    python scripts/wide_priors.py --falls hamburg_2018 --runs 300
+    python scripts/studies/wide_priors.py
+    python scripts/studies/wide_priors.py --falls hamburg_2018 --runs 300
 """
 
 import argparse

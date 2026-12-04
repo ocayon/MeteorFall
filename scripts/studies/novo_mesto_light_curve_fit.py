@@ -12,7 +12,7 @@ sigma = 0.005 s^2/km^2) and the luminous efficiency of Borovička et al. (2020):
 Prints the fitted entry mass and releases against MetSim's, and draws
 ``docs/figures/novo_mesto_light_curve_fit.png``.
 
-    python scripts/novo_mesto_light_curve_fit.py
+    python scripts/studies/novo_mesto_light_curve_fit.py
 """
 
 from dataclasses import replace
@@ -32,7 +32,7 @@ from meteorfall.lightcurve_fit import FAINT_MAGNITUDE, LightCurveModel, ReleaseF
 
 from novo_mesto_light_curve import metsim_light_curve, metsim_meteoroid, observed_light_curve
 
-FIGURE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "novo_mesto_light_curve_fit.png"
+FIGURE = Path(__file__).resolve().parents[2] / "docs" / "figures" / "novo_mesto_light_curve_fit.png"
 SHOWN_FRACTION = 0.01  # releases printed: at least this fraction of the main body
 
 

@@ -7,7 +7,7 @@ height of the luminous flight, and at best a rough photometric mass. It comes wi
 strength. Can a Monte Carlo over wide ranges of these unknowns still give a strewn field that contains the
 meteorites, and does the end height, which every trajectory solution gives, narrow it?
 
-`scripts/wide_priors.py` answers this on the three falls with a published fragmentation model and finds. It keeps
+`scripts/studies/wide_priors.py` answers this on the three falls with a published fragmentation model and finds. It keeps
 what a network would give and throws away the fragmentation knowledge.
 
 ## Set-up
@@ -79,6 +79,6 @@ narrower range or a filter on the runs.
 - The 3 km tolerance on the end height was chosen, not tuned; one seed; three falls, one with three finds.
 
 ```bash
-python scripts/wide_priors.py                 # the three falls, 1000 runs each
-python scripts/wide_priors.py --falls zdar_nad_sazavou_2014 --runs 100 --tolerance 2
+python scripts/studies/wide_priors.py                 # the three falls, 1000 runs each
+python scripts/studies/wide_priors.py --falls zdar_nad_sazavou_2014 --runs 100 --tolerance 2
 ```

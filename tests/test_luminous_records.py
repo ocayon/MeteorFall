@@ -114,7 +114,7 @@ def reference_light_curve(result, dynamics, times, luminous_speed_m_s=LUMINOUS_S
 
 
 def _novo_mesto_meteoroid():
-    path = Path(__file__).resolve().parents[1] / "scripts" / "novo_mesto_light_curve.py"
+    path = Path(__file__).resolve().parents[1] / "scripts" / "studies" / "novo_mesto_light_curve.py"
     spec = importlib.util.spec_from_file_location("novo_mesto_light_curve", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

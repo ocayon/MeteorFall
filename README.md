@@ -1,66 +1,119 @@
 # MeteorFall
 
-A numerical model of a meteoroid's flight through the atmosphere. It predicts the strewn field of meteorite fragments on the ground and reconstructs the heliocentric orbit of the meteoroid before it met the Earth, with its likely source region. The model integrates the single-body drag and ablation equations in the Earth-fixed frame, with NRLMSISE-00 density, ERA5 winds, the fragmentation events observed in the light curve, and the real terrain. A Monte Carlo samples the observational and model uncertainties, and each fall gets a report comparing the strewn field with the recovered meteorites.
+**From a fireball in the sky to the meteorites on the ground, and back to where the meteoroid came from.**
 
-This repository ports and extends the MATLAB model from the bachelor thesis *Numerical model of the trajectory of meteoroids* (O. Cayon, ESEIAAT-UPC, 2020). The thesis validated the model on the Hamburg (Michigan) meteorite fall of 17 January 2018.
+MeteorFall is an open Python model of a meteoroid's flight through the atmosphere. From an observed fireball it
+predicts where the meteorites lie (the strewn field), with the uncertainty from 1000 Monte Carlo falls, and
+reconstructs the orbit the meteoroid had before it met the Earth and the part of the asteroid belt it most likely
+came from. It is checked on five meteorite falls against the meteorites that were actually found.
 
-## Status
+<p align="center">
+  <img src="docs/figures/readme_approach.gif" width="480" alt="Animation: the orbit of the Hamburg meteoroid, its approach to the Earth, the fall of its fragments, and the strewn field against the meteorites found">
+</p>
+<p align="center"><sub>
+Hamburg (Michigan), 17 January 2018: the meteoroid's orbit, its approach past the Moon, the luminous and dark flight
+of one model run, and 1000 model runs on the ground against the meteorites found (orange). Planets: JPL DE440s;
+trajectory and finds: Brown et al. (2019).
+</sub></p>
 
-- [x] Model summary and code review ([docs](docs/README.md))
-- [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](docs/reproduction.md))
-- [x] Bug fixes from the review, one commit each, with their effect on the results ([fix log](docs/review.md#fix-log)). The orbit now agrees with Brown et al. (2019) within 1σ in all five elements
-- [x] Compiled integrator (numba): a fall in 0.2 s, 1000-run Monte Carlo sets in under a minute
-- [x] Fragmentation calibrated on the flares Brown et al. observed; comparison with each recovered meteorite ([review](docs/review.md))
-- [x] ERA5 winds and terrain, fetched automatically ([wind](docs/wind.md), [terrain](docs/terrain.md))
-- [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([origin](docs/origin.md))
-- [x] Falls as data and one script per fall, with a report ([cases](docs/cases.md))
-- [x] Five falls: Hamburg, Košice, Žďár nad Sázavou, Novo Mesto ([dark-flight test](docs/novo_mesto.md)), Saint-Pierre-le-Viger (2023 CX1); accuracy per fall in [status](docs/status.md)
-- [x] Material defaults by meteorite class, with sources ([materials](docs/materials.md))
-- [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
-- [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
-- [x] Entry mass and releases of mass fitted to an observed light curve ([fit](docs/novo_mesto.md#releases-fitted-to-the-light-curve))
-- [x] Camera trajectories for screened fireballs: GMN and UKMON searched automatically, other networks listed with their access route ([screening](docs/screening.md#camera-trajectories-gmn-and-ukmon))
-- [x] Fireball found and tracked in videos, tested on the open Ådalen videos ([video](docs/video.md)); calibration and triangulation are left to the networks and WMPL (#30)
+## What It Answers
 
-Planned work is tracked in the [issues](https://github.com/ocayon/MeteorFall/issues); [status](docs/status.md) explains what each gap costs.
+| Question | What MeteorFall gives | Example |
+|---|---|---|
+| **Where did the meteorites land?** | The strewn field of 1000 falls with sampled inputs (trajectory, fragmentation, ERA5 wind) on the real terrain, sorted by mass, compared with the finds | [Košice report](results/kosice_2010/report.md) |
+| **What happened in the atmosphere?** | Speed, mass and fragmentation along the flight; the light curve; releases of mass fitted to an observed light curve | [Novo Mesto light curve](docs/novo_mesto.md#light-curve) |
+| **Where did it come from?** | The heliocentric orbit with 10 000 clones; NEO group, Tisserand parameter, asteroid-belt zone and resonances | [Hamburg orbit](results/hamburg_2018/report.md) |
+| **Which fireballs may have dropped meteorites?** | A screen of the CNEOS fireballs, checked against satellite (GLM), radar (NEXRAD) and camera (GMN, UKMON) data | [Fireball screen](docs/screening.md) |
 
-## Documentation
+## Does It Work?
 
-See the [documentation index](docs/README.md). The main pages:
+Five falls with a camera trajectory, published fragmentation or release points, and recovered meteorites with their
+positions and masses. The finds are not inputs of the model; they are only compared at the end.
 
-- [Status](docs/status.md): what is validated on the five falls, how well, and the known gaps
-- [Falls as Data and the Analysis of a Fall](docs/cases.md): inputs, `scripts/analyse.py`, the report
-- [Where a Meteoroid Came From](docs/origin.md): how the origin is estimated and for which meteoroids it works
-- [Review and Fix Log](docs/review.md): the thesis model, every fix and where the strewn field stands
-- [Novo Mesto: Test of the Dark Flight](docs/novo_mesto.md) and [Validation Data of Other Falls](docs/validation_data.md)
+![Five strewn fields: model stones against the meteorites found](docs/figures/readme_falls.png)
 
-## Installation
+| Fall | Model from | Finds with a model stone within 250 m | Orbit against the published one | Full results |
+|---|---|---|---|---|
+| Košice 2010 (H5) | 8 published fragmentation events | **74 of 76** | within 1.3σ | [report](results/kosice_2010/report.md) |
+| Saint-Pierre-le-Viger 2023 (L5-6, asteroid 2023 CX1) | 2 published release points | **61 of 93** | within 1σ; node 0.09° off | [report](results/saint_pierre_le_viger_2023/report.md) |
+| Hamburg 2018 (H4) | 3 events at the observed flare heights | **19 of 22** | within 1σ | [report](results/hamburg_2018/report.md) |
+| Žďár nad Sázavou 2014 (L3.9) | 4 published fragmentation events | **3 of 3** | within 1.1σ | [report](results/zdar_nad_sazavou_2014/report.md) |
+| Novo Mesto 2020 (L5) | 4 published release points | **3 of 3** | within 2σ; node 0.014° off | [report](results/novo_mesto_2020/report.md) |
+
+Finds of 1 g or more; a find counts as covered if a model stone of any mass lands within 250 m of it in some run.
+Orbit offsets are in the model's and the published uncertainties combined. All five falls, with every figure:
+**[results/](results/README.md)**; how to read the numbers: [status.md](docs/status.md).
+
+Independent checks:
+
+- **Dark flight against WMPL.** For the same release point and wind, MeteorFall's stones land within 110–270 m of
+  WMPL's (Novo Mesto; [novo_mesto.md](docs/novo_mesto.md)).
+- **Light curve.** With the published fragmentation, Novo Mesto's light curve is reproduced to 0.5 mag below 50 km.
+  Fitted to the light curve alone, the releases of mass reproduce it to 0.30 mag rms ([novo_mesto.md](docs/novo_mesto.md#light-curve)).
+- **The original code.** The Python port reproduces the thesis's MATLAB code before any fix
+  ([reproduction.md](docs/reproduction.md)); every fix since is logged with its effect ([review.md](docs/review.md)).
+
+What does not work yet, ranked, is in [status.md](docs/status.md#known-gaps-most-important-first). In short: where
+the fragments leave the luminous flight decides the strewn field most and is the least known input (Hamburg's model
+stones land about 3 km up-track of the finds); fragments thrown sideways at flares are not modelled; the wind
+uncertainty is not sampled yet.
+
+## Who It Is For
+
+- **Meteor and meteorite researchers and students.** The whole chain in one open, tested package: trajectory,
+  fragmentation, dark flight with ERA5 winds and terrain, strewn field, orbit and source region. Every input is
+  stored with its source, so a result can be traced back and repeated.
+- **Anyone testing a dark-flight model.** The [five falls](data/README.md) are a dataset of inputs and finds, in
+  JSON and CSV, usable without MeteorFall.
+- **Meteorite search teams.** MeteorFall analyses a fall once its trajectory is known. Output made for searching a
+  fresh fall (forecast winds, KML/GPX) is planned ([#8](https://github.com/ocayon/MeteorFall/issues/8)); until then
+  a strewn field here is a guide, not a search plan.
+- **Teaching.** The reports and the animation walk from the Solar System to a single stone.
+
+## Try It in Five Minutes
 
 ```bash
+git clone https://github.com/ocayon/MeteorFall.git && cd MeteorFall
 python -m venv venv
-venv/Scripts/activate        # Windows; source venv/bin/activate elsewhere
-pip install -e ".[dev,era5]"  # era5: ERA5 winds from ARCO-ERA5, downloaded by scripts/analyse.py
-pytest -m "not slow"
+venv/Scripts/activate              # Windows; source venv/bin/activate elsewhere
+pip install -e ".[era5]"
+python scripts/analyse.py kosice_2010
 ```
 
-The extra `cds` (`cdsapi`, `h5netcdf`) adds the Copernicus CDS API as a fallback for ERA5 ([docs/wind.md](docs/wind.md)). The orbit uses a JPL ephemeris: set `METEORFALL_SPK` to a DE4xx `.bsp` file, or DE440s is downloaded on first use.
+The winds and terrain of the five falls are in the repository, so this needs no account. Only the planetary
+ephemeris (JPL DE440s) and the space-weather file of the atmosphere model are downloaded, once. It writes `results/kosice_2010/`:
 
-## Usage
+- `report.md`: the fireball, the atmospheric flight, the strewn field against the finds, the orbit, the source
+  region and the material, with every source;
+- `figures/`: strewn field on the terrain, atmospheric flight, orbit, source region, orbit uncertainty, and the
+  animation;
+- `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
 
-### Analysing a fall
+`--quick` runs 4 falls instead of 1000, for a first check. The results of all five falls are already in
+[results/](results/README.md).
 
-Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)); new candidates come from screening the CNEOS fireballs ([docs/screening.md](docs/screening.md)). The minimum input is the observed trajectory, which gives the orbit and the origin only; a strewn field needs a meteoroid model or a published release point. [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
+## Your Own Fireball: What You Need
+
+A fall is a folder `data/<fall>/` with a `case.json`. The more you know, the more you get:
+
+| You have | You get | Where to get it |
+|---|---|---|
+| **The trajectory**: begin and end points, speed, with errors | Orbit, NEO group, source region | A WMPL report, one row of the [Global Meteor Network](https://globalmeteornetwork.org/data/) summaries, a [UKMON](https://ukmeteors.co.uk) event, or a paper |
+| + **the meteoroid**: mass and class, or fragmentation events, or published release points | Strewn field, compared with the finds | Fall papers; [material defaults by class](docs/materials.md); a fit to the light curve |
+| + **a light curve** | Releases of mass fitted to it | Camera networks; [GLM](docs/screening.md) over the Americas |
+| + **finds** (positions and masses) | The comparison at the finds | Papers, data records |
+| Fetched for you | Winds, terrain, ephemeris | ERA5, AWS Terrain Tiles, JPL |
 
 ```bash
-python scripts/analyse.py hamburg_2018      # downloads missing winds and terrain, runs, writes results/hamburg_2018/
-python scripts/analyse.py novo_mesto_2020
-python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # start a new fall
-python scripts/import_wmpl.py <GMN traj_summary_*.txt> gmn_20261114 --gmn-id 20261114002748_QGcmG   # a GMN fireball
-python scripts/screen_fireballs.py --month 2026-11 --cases   # new CNEOS fireballs that may have dropped meteorites
-python scripts/track_video.py <video> --quiet 60             # find and track the fireball in a video (needs .[video])
+python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # from a WMPL report
+python scripts/import_wmpl.py <GMN traj_summary_*.txt> gmn_20261114 --gmn-id 20261114002748_QGcmG   # from a GMN row
+python scripts/analyse.py my_fall_2025                         # fetches ERA5 and terrain, runs, writes the report
+python scripts/screen_fireballs.py --month 2026-11 --cases      # new CNEOS fireballs that may have dropped meteorites
+python scripts/track_video.py <video> --quiet 60                # find and track the fireball in a video (needs .[video])
 ```
 
-`results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
+[cases.md](docs/cases.md) lists every input and what it adds; [wide_priors.md](docs/wide_priors.md) shows how far
+a trajectory alone gets.
 
 ### From Python
 
@@ -72,10 +125,6 @@ observation = case.observation
 atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
 winds = case.winds("era5")
 
-result = mf.simulate_fall(observation, case.meteoroid(), atmosphere, winds[0], mf.NumpyRandomSource(seed=1),
-                          terrain=case.terrain)
-print(result.n_breakups, result.impact_points[:3], result.impact_masses[:3])
-
 runs = mf.run_monte_carlo(observation, case.meteoroid(), atmosphere, winds[0], n_runs=1000,
                           uncertainty=case.fall_uncertainty(winds), terrain=case.terrain)
 print(mf.FindScore.from_comparisons(mf.compare_finds(runs, case.recoveries, mf.TrackFrame.from_observation(observation))))
@@ -84,8 +133,59 @@ orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
 
-Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)), `scripts/novo_mesto_light_curve.py` (the light-curve test), `scripts/novo_mesto_light_curve_fit.py` (releases fitted to the light curve) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
+## Documentation
+
+The [documentation index](docs/README.md) is grouped by what you want to do:
+
+- **Use it:** [falls as data](docs/cases.md), [figures](docs/plotting.md), [fireball screen](docs/screening.md), [videos](docs/video.md)
+- **Check it:** [status](docs/status.md), [Novo Mesto test](docs/novo_mesto.md), [wide priors](docs/wide_priors.md), [reproduction](docs/reproduction.md), [review and fix log](docs/review.md)
+- **How it works:** [model](docs/model.md), [wind](docs/wind.md), [terrain](docs/terrain.md), [materials](docs/materials.md), [origin](docs/origin.md), [source region](docs/source_region.md)
+- **Data:** [sources](docs/sources.md), [the five falls](data/README.md), [results](results/README.md), [other falls with public data](docs/validation_data.md)
+
+The one-off studies behind these pages are in `scripts/studies/`. Planned work is in the
+[issues](https://github.com/ocayon/MeteorFall/issues).
+
+## Related Tools
+
+The physics of meteoroid flight is well established; several groups have their own models. MeteorFall's aim is an
+open package that runs the whole chain and is checked against finds, with every input traceable.
+
+- **[WMPL](https://github.com/wmpg/WesternMeteorPyLib)** (Vida et al. 2020; MIT): trajectory solving, orbits, the
+  MetSim ablation and fragmentation model, and a Monte Carlo dark flight. MeteorFall reads WMPL reports and is
+  compared with WMPL's dark flight and MetSim on Novo Mesto.
+- **[DFN_darkflight](https://github.com/desertfireballnetwork)** (Towner et al. 2022; MIT): the dark flight of the
+  Desert Fireball Network.
+- **Moscati et al. (2026)** (arXiv:2609.01722): the closest published analogue, from an orbit to a strewn field,
+  validated on five events; its outputs are on Zenodo, its solver code is not released.
+
+More tools and data: [validation_data.md](docs/validation_data.md#open-source-references).
+
+## Data and Credits
+
+| Source | Used for | Licence |
+|---|---|---|
+| Fall papers and data records (Brown et al. 2019; Borovička et al. 2013; Tóth et al. 2015; Spurný et al. 2020; Vida et al. 2026; Egal et al. 2025) | Trajectories, fragmentation, finds, reference orbits | Numbers from the papers; data records CC BY 4.0 |
+| ERA5 (ECMWF, Copernicus Climate Change Service) | Winds | CC BY 4.0 |
+| AWS Terrain Tiles (SRTM, GMTED2010, 3DEP, EU-DEM and others) | Ground heights | [Attribution](docs/terrain.md#attribution) |
+| NRLMSISE-00 (`pymsis`) | Air density | MIT |
+| JPL DE440s | Earth and planets | Public |
+| CNEOS, GOES GLM, NEXRAD (NASA, NOAA) | Fireball screen | Public |
+| Global Meteor Network, UKMON | Camera trajectories | CC BY 4.0 |
+
+Every database, paper and data record, with what is taken from each and how to credit it:
+**[docs/sources.md](docs/sources.md)**. Each fall's `data/<fall>/README.md` gives the table or file behind every value.
+
+## Background
+
+MeteorFall began as the bachelor thesis *Numerical model of the trajectory of meteoroids* (O. Cayon, ESEIAAT,
+Universitat Politècnica de Catalunya, 2020), a MATLAB model validated on the Hamburg fall. This repository ports it
+to Python (tag `thesis-reproduction`), fixes what a review found, and extends it with ERA5 winds, terrain,
+published fragmentation, an orbit Monte Carlo with the source region, four more falls, light-curve fitting and the
+fireball screen. The development record is in [status.md](docs/status.md#development-record).
+
+When you use a result, cite this repository, the thesis, and the papers and data records of the falls you use
+([how to credit](docs/sources.md#how-to-credit)).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The data in `data/` keep the licences of their sources ([data/README.md](data/README.md)).

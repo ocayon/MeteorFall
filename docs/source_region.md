@@ -114,7 +114,7 @@ Brown et al. conclude that Hamburg most likely came from the middle-to-outer bel
 
 ## Orbit Monte Carlo (analytic method)
 
-`mf.orbit_monte_carlo` draws clones of the trajectory: the end point stays fixed, the radiant is turned by Gaussian offsets in elevation and azimuth, and the entry speed changes. Each clone is reduced with the Ceplecha (1987) method. With Brown et al.'s best-estimate errors (±0.29°, ±1.2°, ±0.05 km/s), 10000 clones (`scripts/hamburg_summary.py`, figure `orbit_uncertainty.png`) give:
+`mf.orbit_monte_carlo` draws clones of the trajectory: the end point stays fixed, the radiant is turned by Gaussian offsets in elevation and azimuth, and the entry speed changes. Each clone is reduced with the Ceplecha (1987) method. With Brown et al.'s best-estimate errors (±0.29°, ±1.2°, ±0.05 km/s), 10000 clones (`scripts/studies/hamburg_summary.py`, figure `orbit_uncertainty.png`) give:
 
 | | Clones, median ± sd | Brown et al. 2019 |
 |---|---|---|
