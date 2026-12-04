@@ -7,11 +7,11 @@ Hamburg's model stones land about 3.4 km up-track of the finds even after the fr
 Novo Mesto (Slovenia, 2020-02-28, L5 chondrite, three stones of 48, 203 and 469 g) has an open data package (Vida et al., submitted 2026; doi:10.5281/zenodo.23194261, CC BY 4.0) with:
 - the release point of the dark flight;
 - the WRF wind profile at the luminous end point;
-- the WMPL dark-flight endpoints for spheres and cones of 1 g to 50 kg from that release;
+- the authors' dark-flight endpoints for spheres and cones of 1 g to 50 kg from that release, computed with their own dark-flight code (not part of the public WMPL, which has no dark flight; its inputs come from WMPL utilities);
 - the find coordinates.
 
 The test has two questions:
-1. Does MeteorFall's dark flight agree with WMPL's for the same inputs?
+1. Does MeteorFall's dark flight agree with the published one for the same inputs?
 2. What drag do the real stones need, and is that consistent with Hamburg?
 
 `scripts/studies/novo_mesto_dark_flight.py` runs it. The extracts used are in `data/novo_mesto_2020/` (see its README for attribution).
@@ -25,9 +25,9 @@ The test has two questions:
 
 ## Results
 
-**1. Spheres: MeteorFall against WMPL, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 100–240 m. WMPL's own spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
+**1. Spheres: MeteorFall against the published dark flight, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 100–240 m. The published spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
 
-**2. WMPL's cone** corresponds to a drag factor of 2.40–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 80 m).
+**2. The published cone** corresponds to a drag factor of 2.40–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 80 m).
 
 **3. The found stones.** The table gives the distance of each stone's sphere landing point from its find, and the drag factor (relative to a sphere) that lands it closest to the find:
 
@@ -37,7 +37,7 @@ The test has two questions:
 | 203 g | 4.7 km | 2.65 | 0.33 km | 2.90 | 0.21 km |
 | 469 g | 0.87 km | 0.90 | 0.75 km | 0.95 | 0.49 km |
 
-The authors found the same pattern with WMPL (their Table 5): the two small stones match cones, the large one a sphere.
+The authors found the same pattern with their dark flight (their Table 5): the two small stones match cones, the large one a sphere.
 
 **4. Release points: where the stones left the luminous flight.** The common release point (15.8 km) is where the main mass slowed to 3 km/s. The authors also tracked fragments seen separating earlier, at 20–22 km and several km up-track (`fragment_resolved_endpoints.csv`). Released from there as plain spheres, the stones land near their finds:
 

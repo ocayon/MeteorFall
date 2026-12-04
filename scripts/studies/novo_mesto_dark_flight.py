@@ -1,12 +1,12 @@
-"""Novo Mesto (2020): MeteorFall's dark flight against WMPL and the three finds.
+"""Novo Mesto (2020): MeteorFall's dark flight against the published one and the three finds.
 
 An independent test of the dark flight, with no tuning: stones are released
 at the published common release point (15.8 km, 3 km/s, Vida et al.,
 submitted 2026) and flown through the published WRF wind profile.
 
-1. Spheres: MeteorFall against the WMPL endpoints of the same release
+1. Spheres: MeteorFall against the published endpoints of the same release
    (code-to-code check, same inputs).
-2. Shape: the drag factor, relative to a sphere, that reproduces the WMPL
+2. Shape: the drag factor, relative to a sphere, that reproduces the published
    cones, and the factor each found stone needs to land where it was found.
    This is compared with the drag Hamburg's model uses for its fragments.
 3. The same with ERA5 winds, and with the real terrain (AWS Terrain Tiles)
@@ -94,8 +94,8 @@ def main() -> None:
     print(f"Sphere K = {sphere_k(density):.5f}; Hamburg's fitted K (0.0046) is {hamburg_factor:.2f} times a sphere's\n")
 
     wind = winds["WRF"]
-    print("1. Spheres, WRF wind: MeteorFall against WMPL (same release)")
-    print("| Mass | MeteorFall-WMPL distance [m] | WMPL clone spread (2.5-97.5 %) [m] |")
+    print("1. Spheres, WRF wind: MeteorFall against the published dark flight (same release)")
+    print("| Mass | MeteorFall-published distance [m] | Published clone spread (2.5-97.5 %) [m] |")
     print("|---|---|---|")
     for row in (r for r in wmpl if r["shape"] == "sphere"):
         mass = float(row["mass_kg"])
@@ -105,7 +105,7 @@ def main() -> None:
                                    float(row["latitude_p97_5_deg"]), float(row["longitude_p97_5_deg"]))  # fmt: skip
         print(f"| {mass * 1e3:g} g | {ground_distance_m(lat, lon, target_lat, target_lon):.0f} | {spread:.0f} |")
 
-    print("\n2. Drag factor relative to a sphere that reproduces the WMPL cones (WRF wind)")
+    print("\n2. Drag factor relative to a sphere that reproduces the published cones (WRF wind)")
     print("| Mass | factor | remaining distance [m] |")
     print("|---|---|---|")
     for row in (r for r in wmpl if r["shape"] == "cone" and 0.001 <= float(r["mass_kg"]) <= 1.0):

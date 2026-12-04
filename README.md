@@ -46,8 +46,8 @@ Orbit offsets are in the model's and the published uncertainties combined. All f
 
 Independent checks:
 
-- **Dark flight against WMPL.** For the same release point and wind, MeteorFall's stones land within 110–270 m of
-  WMPL's (Novo Mesto; [novo_mesto.md](docs/novo_mesto.md)).
+- **Dark flight against the published one.** For the same release point and wind, MeteorFall's stones land within
+  100–240 m of the dark flight published with the Novo Mesto data record (Vida et al. 2026; [novo_mesto.md](docs/novo_mesto.md)).
 - **Light curve.** With the published fragmentation, Novo Mesto's light curve is reproduced to 0.5 mag below 50 km.
   Fitted to the light curve alone, the releases of mass reproduce it to 0.30 mag rms ([novo_mesto.md](docs/novo_mesto.md#light-curve)).
 - **The original code.** The Python port reproduces the thesis's MATLAB code before any fix
@@ -148,13 +148,16 @@ The one-off studies behind these pages are in `scripts/studies/`. Planned work i
 ## Related Tools
 
 The physics of meteoroid flight is well established; several groups have their own models. MeteorFall's aim is an
-open package that runs the whole chain and is checked against finds, with every input traceable.
+open package that runs the whole chain and is checked against finds, with every input traceable. No other open code
+we know of links the fragmentation, the dark flight with winds and terrain, and the orbit.
 
 - **[WMPL](https://github.com/wmpg/WesternMeteorPyLib)** (Vida et al. 2020; MIT): trajectory solving, orbits, the
-  MetSim ablation and fragmentation model, and a Monte Carlo dark flight. MeteorFall reads WMPL reports and is
-  compared with WMPL's dark flight and MetSim on Novo Mesto.
+  MetSim ablation and fragmentation model with light-curve fitting, and numerical orbits (REBOUND). It has no dark
+  flight: the Western group's dark-flight code is separate and not public. MeteorFall reads WMPL reports, and is
+  compared with MetSim and with the group's published dark-flight endpoints on Novo Mesto.
 - **[DFN_darkflight](https://github.com/desertfireballnetwork)** (Towner et al. 2022; MIT): the dark flight of the
-  Desert Fireball Network.
+  Desert Fireball Network: drag by Mach and Reynolds number and shape, WRF winds, terrain. It starts at the end of
+  the luminous flight: no fragmentation, no orbit.
 - **Moscati et al. (2026)** (arXiv:2609.01722): the closest published analogue, from an orbit to a strewn field,
   validated on five events; its outputs are on Zenodo, its solver code is not released.
 
