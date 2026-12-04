@@ -19,7 +19,7 @@ import shutil
 import sys
 
 from meteorfall.cases import DATA_DIR
-from meteorfall.wmpl import case_entries, gmn_summary_excerpt, read_gmn_summary, read_wmpl_report
+from meteorfall.wmpl import case_entries, gmn_summary_excerpt, on_ellipsoid, read_gmn_summary, read_wmpl_report
 
 
 def main() -> None:
@@ -29,10 +29,13 @@ def main() -> None:
     parser.add_argument("--gmn-id", help="unique trajectory identifier of a row of a GMN summary (its first column)")
     parser.add_argument("--title", help="title of a new fall (default: the folder name)")
     parser.add_argument("--ground-height", type=float, default=0.0,
-                        help="flat ground height [m] used only where there is no terrain (default 0)")  # fmt: skip
+                        help="flat ground height [m above the WGS84 ellipsoid] used only where there is no terrain (default 0)")  # fmt: skip
     args = parser.parse_args()
 
     report = read_gmn_summary(args.report, args.gmn_id) if args.gmn_id else read_wmpl_report(args.report)
+    if report.height_datum != "WGS84":
+        report = on_ellipsoid(report)  # GeographicLib's GeoidEval: needs the network
+        print("heights: EGM96 + geoid height N = {:+.2f} m (begin), {:+.2f} m (end) -> WGS84".format(*report.geoid_heights_m))
     folder = DATA_DIR / args.fall
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "case.json"

@@ -4,10 +4,16 @@ The Western Meteor Physics Library (WMPL, Vida et al.) solves fireball trajector
 writes a text report (``<YYYYMMDD_hhmmss>_report.txt``). Networks and fall papers publish these reports. This
 module reads what MeteorFall needs from one:
 
-* the begin and end points of the trajectory (heights above the WGS84 ellipsoid) and the time of the begin point;
+* the begin and end points of the trajectory and the time of the begin point;
 * the radiant, apparent and ground-fixed, as azimuth and elevation at the begin point, and the initial speed,
   with their one-sigma errors;
 * WMPL's own orbit, for comparison.
+
+**Heights.** Since May 2019 WMPL gives heights above the EGM96 geoid (mean sea level); MeteorFall works above
+the WGS84 ellipsoid. Reports since April 2024 print both (``Ht MSL``, ``Ht WGS84``) and the WGS84 one is used.
+Older reports print one ``Ht``, whose datum their Notes state ("Height (m) is in the EGM96 datum"; reports
+before 28 May 2019 say WGS84, though from 3 May 2019 the values were already EGM96). EGM96 heights are moved to
+the ellipsoid by adding the geoid height N of each point (:func:`on_ellipsoid`, GeographicLib's GeoidEval).
 
 The Global Meteor Network publishes no per-event reports, only trajectory summaries: one row per meteor,
 with the same WMPL solution (``globalmeteornetwork.org/data/traj_summary_data/``, CC BY 4.0).
@@ -17,7 +23,7 @@ with the same WMPL solution (``globalmeteornetwork.org/data/traj_summary_data/``
 entries of a ``case.json``; ``scripts/import_wmpl.py`` writes them into a fall's folder.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 import math
 from pathlib import Path
@@ -40,7 +46,10 @@ class WmplReport:
         initial_speed_m_s (tuple[float, float]): Initial speed, ground-fixed, and its sigma [m/s].
         orbit (dict[str, tuple[float, float]]): WMPL's orbit (a, e, i, raan, argp, q, Q, T_J) with sigmas.
         source (str): How the case cites it (default: "WMPL trajectory report <file name>").
-        heights (str): What the heights are, for the case's source notes.
+        height_datum (str): "WGS84" (above the ellipsoid) or "EGM96" (above the geoid, mean sea level).
+        geoid_heights_m (tuple[float, float] | None): Geoid heights N added at the begin and end points, if the
+            heights were moved from EGM96 to WGS84 (:func:`on_ellipsoid`).
+        heights (str): A note on the heights for the case's source notes (empty if nothing to add).
         radiant (str): Which radiant the azimuth and elevation are, for the case's source notes.
     """
 
@@ -53,7 +62,9 @@ class WmplReport:
     initial_speed_m_s: tuple[float, float]
     orbit: dict[str, tuple[float, float]]
     source: str = ""
-    heights: str = "heights above the WGS84 ellipsoid"
+    height_datum: str = "WGS84"
+    geoid_heights_m: tuple[float, float] | None = None
+    heights: str = ""
     radiant: str = "apparent, ground-fixed"
 
 
@@ -62,7 +73,9 @@ def _section(text: str, title: str) -> str:
     if start < 0:
         raise ValueError(f"WMPL report has no section {title!r}")
     end = text.find("\n\n", start)
-    return text[start : end if end > 0 else len(text)]
+    section = text[start : end if end > 0 else len(text)]
+    # the begin, end and lowest points follow each other without a blank line: stop at the next one
+    return re.split(r"\n(?=\S[^\n]*point on the trajectory:)", section)[0]
 
 
 def _value(section: str, name: str) -> tuple[float, float]:
@@ -74,8 +87,32 @@ def _value(section: str, name: str) -> tuple[float, float]:
     return float(match.group(1)), (0.0 if sigma in (None, "nan") else float(sigma))
 
 
-def _point(section: str) -> tuple[float, float, float]:
-    return _value(section, "Lat")[0], _value(section, "Lon")[0], _value(section, "Ht")[0]
+def _first(section: str, *names: str) -> tuple[float, float]:
+    """The first of ``names`` present in the section (labels changed in WMPL's 2024 reports)."""
+    for name in names[:-1]:
+        try:
+            return _value(section, name)
+        except ValueError:
+            pass
+    return _value(section, names[-1])
+
+
+def _point(section: str, legacy_datum: str) -> tuple[tuple[float, float, float], str]:
+    """Latitude, longitude, height of a point, and the datum of the height."""
+    lat, lon = _first(section, "Lat (+N)", "Lat")[0], _first(section, "Lon (+E)", "Lon")[0]
+    for name, datum in (("Ht WGS84", "WGS84"), ("Ht MSL", "EGM96"), ("Ht", legacy_datum)):
+        try:
+            return (lat, lon, _value(section, name)[0]), datum
+        except ValueError:
+            pass
+    raise ValueError(f"WMPL report: no height in\n{section[:200]}")
+
+
+def _legacy_datum(text: str) -> str:
+    """Datum of the single ``Ht`` of a report before 2024, from its Notes (EGM96 if they do not say)."""
+    if "are WGS84 coordinates of each point" in text:  # reports before 28 May 2019
+        return "WGS84"
+    return "EGM96"
 
 
 def read_wmpl_report(path: Path) -> WmplReport:
@@ -102,34 +139,69 @@ def read_wmpl_report(path: Path) -> WmplReport:
         except ValueError:
             pass
     speed, speed_sigma = _value(ground, "Vinit")
+    legacy = _legacy_datum(text)
+    begin, begin_datum = _point(_section(text, "Begin point on the trajectory:"), legacy)
+    end, end_datum = _point(_section(text, "End point on the trajectory:"), legacy)
+    if begin_datum != end_datum:
+        raise ValueError(f"WMPL report: begin height in {begin_datum}, end height in {end_datum}")
     return WmplReport(
         path=Path(path),
         reference_time_utc=datetime.fromisoformat(time.group(1)),
-        begin=_point(_section(text, "Begin point on the trajectory:")),
-        end=_point(_section(text, "End point on the trajectory:")),
+        begin=begin,
+        end=end,
         azimuth_deg=_value(ground, "Azimuth"),
         elevation_deg=_value(ground, "Elevation"),
         initial_speed_m_s=(speed * 1000.0, speed_sigma * 1000.0),
         orbit=orbit,
+        height_datum=begin_datum,
     )
 
 
-def case_entries(report: WmplReport, ground_height_m: float = 0.0) -> dict:
+def on_ellipsoid(report: WmplReport, geoid=None) -> WmplReport:
+    """The report with its heights above the WGS84 ellipsoid.
+
+    Args:
+        report (WmplReport): The report.
+        geoid (callable): ``geoid(lat_deg, lon_deg)``, the EGM96 geoid height N [m] (default: GeographicLib's
+            GeoidEval web service, :func:`meteorfall.terrain.geoid_height_egm96`). Called only for EGM96 heights.
+
+    Returns:
+        WmplReport: Unchanged if already WGS84; else with N added at the begin and end points.
+    """
+    if report.height_datum == "WGS84":
+        return report
+    if geoid is None:
+        from .terrain import geoid_height_egm96 as geoid
+    (lat0, lon0, h0), (lat1, lon1, h1) = report.begin, report.end
+    n0, n1 = float(geoid(lat0, lon0)), float(geoid(lat1, lon1))
+    return replace(report, begin=(lat0, lon0, round(h0 + n0, 3)), end=(lat1, lon1, round(h1 + n1, 3)),
+                   height_datum="WGS84", geoid_heights_m=(n0, n1))  # fmt: skip
+
+
+def case_entries(report: WmplReport, ground_height_m: float = 0.0, geoid=None) -> dict:
     """``observation``, ``trajectory_uncertainty`` and ``reference_orbit`` entries for a ``case.json``.
 
     Args:
         report (WmplReport): The report.
-        ground_height_m (float): Flat ground height used where there is no terrain [m].
+        ground_height_m (float): Flat ground height used where there is no terrain [m above the ellipsoid].
+        geoid (callable): Geoid heights for EGM96 heights (see :func:`on_ellipsoid`).
 
     Returns:
-        dict: The three entries, each with its source.
+        dict: The three entries, each with its source; heights above the WGS84 ellipsoid.
     """
+    report = on_ellipsoid(report, geoid)
     cite = report.source or f"WMPL trajectory report {report.path.name}"
     lat0, lon0, h0 = report.begin
     lat1, lon1, h1 = report.end
+    heights = "heights above the WGS84 ellipsoid"
+    if report.geoid_heights_m is not None:
+        heights += (": the EGM96 heights of the source plus the geoid height N, {:+.2f} m at the begin and {:+.2f} m "
+                    "at the end point (GeographicLib)").format(*report.geoid_heights_m)  # fmt: skip
+    if report.heights:
+        heights += f"; {report.heights}"
     return {
         "observation": {
-            "source": f"{cite}: begin and end points ({report.heights}), "
+            "source": f"{cite}: begin and end points ({heights}), "
                       f"time of the begin point, initial speed and radiant ({report.radiant})",
             "epoch_utc": report.reference_time_utc.isoformat(),
             "start": {"lat_deg": lat0, "lon_deg": lon0, "height_m": h0},
@@ -191,8 +263,8 @@ def read_gmn_summary(path: Path, trajectory_id: str) -> WmplReport:
 
     Columns are found by their header names, so the reader does not depend on their order. Heights [km] and
     speeds [km/s] are converted to SI; a missing or nan sigma becomes 0. The summary states neither the datum
-    of its heights nor whether ``Azim``/``Elev`` are the ground-fixed radiant; they are used as the report's
-    values would be, and the case's source notes say so.
+    of its heights nor whether ``Azim``/``Elev`` are the ground-fixed radiant. The heights are taken as EGM96,
+    as WMPL's own (since 2019), and the angles as a report's; the case's source notes say so.
 
     Args:
         path (Path): ``traj_summary_*.txt``.
@@ -230,7 +302,8 @@ def read_gmn_summary(path: Path, trajectory_id: str) -> WmplReport:
         initial_speed_m_s=(round(speed * 1000.0, 3), round(speed_sigma * 1000.0, 3)),
         orbit={key: value(name) for key, name in _GMN_ORBIT},
         source=f"GMN trajectory summary {Path(path).name}, trajectory {trajectory_id} (CC BY 4.0)",
-        heights="heights as given; the summary does not state their datum",
+        height_datum="EGM96",
+        heights="the summary does not state the datum of its heights; taken as EGM96, as WMPL gives them since 2019",
         radiant="azimuth and elevation of the summary; it does not state whether ground-fixed",
     )
 
