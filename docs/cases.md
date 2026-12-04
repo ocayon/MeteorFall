@@ -82,6 +82,10 @@ Steps 3 and 4 are optional: `scripts/analyse.py` fetches the ERA5 subsets and th
 
 The candidates and their data are listed in [validation_data.md](validation_data.md).
 
+## A Candidate from the Fireball Screen
+
+`python scripts/screen_fireballs.py --month YYYY-MM --cases` writes a case for each CNEOS fireball that peaked low and slowly over land: the CNEOS trajectory with assumed errors and a meteoroid with wide priors ([screening.md](screening.md)). If cameras caught the same fireball, their trajectory is better: import it into the same folder (below).
+
 ## A Fireball from the Global Meteor Network
 
 The Global Meteor Network (GMN) solves its multi-station meteors with WMPL, but publishes no per-event reports. It publishes **trajectory summaries**: one row per meteor, with the begin and end points, the radiant, the initial speed, the orbit and their errors (`globalmeteornetwork.org/data/traj_summary_data/`: `daily/`, `monthly/` and yearly files, updated every 6 h, CC BY 4.0; cite Vida et al. 2021). One row is enough for a case:

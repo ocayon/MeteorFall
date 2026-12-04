@@ -47,13 +47,14 @@ The extra `cds` (`cdsapi`, `h5netcdf`) adds the Copernicus CDS API as a fallback
 
 ### Analysing a fall
 
-Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). The minimum input is the observed trajectory, which gives the orbit and the origin only; a strewn field needs a meteoroid model or a published release point. [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
+Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)); new candidates come from screening the CNEOS fireballs ([docs/screening.md](docs/screening.md)). The minimum input is the observed trajectory, which gives the orbit and the origin only; a strewn field needs a meteoroid model or a published release point. [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
 
 ```bash
 python scripts/analyse.py hamburg_2018      # downloads missing winds and terrain, runs, writes results/hamburg_2018/
 python scripts/analyse.py novo_mesto_2020
 python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # start a new fall
 python scripts/import_wmpl.py <GMN traj_summary_*.txt> gmn_20261114 --gmn-id 20261114002748_QGcmG   # a GMN fireball
+python scripts/screen_fireballs.py --month 2026-11 --cases   # new CNEOS fireballs that may have dropped meteorites
 ```
 
 `results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
