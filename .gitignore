@@ -20,8 +20,7 @@ data/kernels/
 *.grib2
 *.nc
 
-# Outputs
-results/
+# Outputs: results/<fall>/ is kept (report, figures, animation, results), committed at milestones only
 
 # Editors / OS
 .vscode/
