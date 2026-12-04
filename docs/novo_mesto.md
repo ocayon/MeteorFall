@@ -94,11 +94,11 @@ The light curve is the basis for fitting the fragmentation events of a fall to i
 
 ![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
 
-**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 2 % (2144 kg against 2100 kg), at 0.01 mag rms.
+**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 2 % (2144 kg against 2100 kg), at 0.01 mag rms. This curve is noise-free and made by the same model, so the 2 % tests the method; it is not the uncertainty of a fitted mass (below).
 
 **On the observed curve** (rms 0.30 mag, from 70.6 to 17.8 km):
 
-| | MetSim (the authors' hand fit) | MeteorFall fit |
+| | MetSim (the authors' nominal solution) | MeteorFall fit |
 |---|---|---|
 | Entry mass | 2100 kg | 2930 kg |
 | Main flare | 35.15 km (96.5 % of the main body), 35.55 km (25 %), 36.85 km (15 %) | 35.10 km (91 %), 35.58 km (46 %), 36.27 km (3 %) |
@@ -107,10 +107,12 @@ The light curve is the basis for fitting the fragmentation events of a fall to i
 
 - **The main flare is placed where the authors put it**, to 0.05 km, from the light curve alone.
 - **The lower flares are found at about the same heights**, but with smaller fractions, and two more appear at 19.5–20.7 km, where the observed curve stays brighter than MetSim's.
-- **The entry mass is 40 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record). The light gives the mass only through the luminous efficiency, the drag and the density, which are held fixed here.
-- **The fitted main body glows down to 14.3 km**, against 17.1 km observed, with 18 kg left on the ground (720 g were found). Nothing in the fit asks the end of the light to be at the observed end; the end height (and the deceleration) are the next observations to add.
+- **The entry mass is 40 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record), which do not depend on the flight. The light gives about the mass times the luminous efficiency, uncertain by a factor 2 or more, so the fitted mass is uncertain by as much. The ablation coefficient matters less: the releases take up most of a change in it (tests in issue #1).
+- **The end of the light agrees with the observed end.** Below 17.1 km, where the cameras lost the fireball, the fitted model is at most −9.78 mag, 0.75 mag fainter than the last observed points (−10.53 mag). It slows below 3 km/s only at 14.3 km, but that is not what the cameras see.
+- **The mass on the ground is not constrained.** The fitted main body ends with 18 kg, as one body because the fit releases only dust. That end state depends on the assumed luminous efficiency, drag and ablation, which the faint, slow end of the light hardly tests. The recovered stones (48–469 g) stay an independent check and are not fitted.
+- **The deceleration is not fitted.** The WMPL report lists the measured positions along the track, and the fitted body runs ahead of them, by about 2 km at the end. Freeing the drag or the luminous efficiency would absorb that, but either one fits, with very different masses, so the data would not choose between them. The positions come from casual videos, whose timing errors are also possible. Tests and numbers are in issue #1.
 
-What is still missing for the strewn field: fragments that keep glowing after they separate (MetSim's "F" events, here turned into dust), so that the fit places the stones and not only the dust; and a second fall with both an open light curve and finds. The Hamburg and Košice light curves are not in this repository; the photometry of Saint-Pierre-le-Viger (2023 CX1) is open ([validation_data.md](validation_data.md)).
+What is still missing for the strewn field: fragments that keep glowing after they separate (MetSim's "F" events, here turned into dust), so that the fit places the stones and not only the dust, and the late deceleration may follow; and a second fall with both an open light curve and finds. The Hamburg and Košice light curves are not in this repository; the photometry of Saint-Pierre-le-Viger (2023 CX1) is open ([validation_data.md](validation_data.md)).
 
 ## Not Done Here
 

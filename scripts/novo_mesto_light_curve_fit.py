@@ -1,6 +1,6 @@
 """Novo Mesto (2020): fit where the meteoroid released its mass to the observed light curve, against MetSim.
 
-The authors' MetSim solution (Vida et al., data record, CC BY 4.0) fits ten fragmentation events by hand. Here
+The authors' nominal MetSim solution (Vida et al., data record, CC BY 4.0) has ten fragmentation events. Here
 ``meteorfall.lightcurve_fit`` fits the entry mass and the dust released along the trajectory to the observed light
 curve alone, with the meteoroid's other properties as in MetSim (density 3400 kg/m^3, Gamma A = 0.8,
 sigma = 0.005 s^2/km^2) and the luminous efficiency of Borovička et al. (2020):
@@ -88,8 +88,11 @@ def main() -> None:
     result = mf.simulate_fall(observation, fitted, atmosphere, model.wind, mf.NumpyRandomSource(0), model.settings)
     end = luminous_end(result, min_mass_kg=0.0)
     surviving = result.impact_masses
-    print(f"\nFitted model: luminous end {end.height_m / 1e3:.1f} km (observed {observation.end_height_m / 1e3:.1f} km); "
-          f"{len(surviving)} body on the ground, {surviving.sum():.1f} kg")  # fmt: skip
+    print(f"\nFitted model: below 3 km/s at {end.height_m / 1e3:.1f} km (cameras lost it at "
+          f"{observation.end_height_m / 1e3:.1f} km); {len(surviving)} body on the ground, {surviving.sum():.1f} kg")  # fmt: skip
+    below = np.arange(observation.end_height_m - 250.0, observation.end_height_m - 5000.0, -250.0)
+    print(f"Brightest model magnitude in the 5 km below the observed end: {model.magnitudes(fitted, below).min():.2f} "
+          f"(faintest observed point {observed_m.max():.2f})")  # fmt: skip
 
     # Figure: (a) the light curves, (b) where the mass was released
     curve = model_curve(model, fitted)
@@ -99,7 +102,7 @@ def main() -> None:
     left.scatter(observed_h / 1e3, observed_m, s=8, color="#e8590c", label="Observed (video, scaled to Sesvete)",
                  zorder=3)  # fmt: skip
     left.plot(metsim_h, metsim_m, color="#868e96", linewidth=1.5, linestyle="--",
-              label="MetSim, the authors' hand fit (10 events)")  # fmt: skip
+              label="MetSim, the authors' nominal solution (10 events)")  # fmt: skip
     left.plot(curve[0] / 1e3, curve[1], color="#1c7ed6", linewidth=1.8,
               label=f"MeteorFall, fitted to the light curve (rms {fit.rms_mag:.2f} mag)")  # fmt: skip
     left.set_xlim(75.0, 15.0)
