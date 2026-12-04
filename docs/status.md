@@ -64,8 +64,9 @@ authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
    masses and positions separately (section 4). Sampling the wind uncertainty: [#4](https://github.com/ocayon/MeteorFall/issues/4).
 3. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
    model's band; the paper explains them with ejection up to 5° at the flare. The model has none ([#3](https://github.com/ocayon/MeteorFall/issues/3)).
-4. **Erosion high in the atmosphere.** Dust is released at once; early eroding events glow over seconds
-   (Novo Mesto light curve above 40 km) ([#2](https://github.com/ocayon/MeteorFall/issues/2)).
+4. **Erosion is in the forward model, not yet in the fit.** Eroding fragments and flying grains reproduce
+   MetSim's Novo Mesto light curve to 0.2 mag at all heights ([light curve](novo_mesto.md#eroding-fragments)).
+   The release fit still releases dust at once with a short flare ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
 5. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets ([#6](https://github.com/ocayon/MeteorFall/issues/6)).
 6. **The end point of the trajectory is not varied** in the Monte Carlo (only the radiant and speed); for
    Košice its error is about ±1 km ([#5](https://github.com/ocayon/MeteorFall/issues/5)).
@@ -92,5 +93,6 @@ What has been built, in order, from the thesis port to now. Planned work is in t
 - [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
 - [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](novo_mesto.md#light-curve))
 - [x] Entry mass and releases of mass fitted to an observed light curve ([fit](novo_mesto.md#releases-fitted-to-the-light-curve))
+- [x] Eroding fragments and flying grains in the forward model, as MetSim's; MetSim's Novo Mesto light curve reproduced ([erosion](novo_mesto.md#eroding-fragments))
 - [x] Camera trajectories for screened fireballs: GMN and UKMON searched automatically, other networks listed with their access route ([screening](screening.md#camera-trajectories-gmn-and-ukmon))
 - [x] Fireball found and tracked in videos, tested on the open Ådalen videos ([video](video.md)); calibration and triangulation are left to the networks and WMPL ([#30](https://github.com/ocayon/MeteorFall/issues/30))

@@ -620,6 +620,7 @@ class CompiledFragmentModel:
         drag_factor: float = 1.0,
         trigger_height_m: float = -math.inf,
         record_track: bool = False,
+        mass_loss_coefficient: float | None = None,
     ) -> "Integration":
         """Integrate one fragment until its first terminal event.
 
@@ -632,6 +633,8 @@ class CompiledFragmentModel:
                 whatever its dynamic pressure [m] (-inf: no height trigger).
             record_track (bool): Keep the dense output of the steps taken while
                 the fragment is faster than the luminous speed.
+            mass_loss_coefficient (float | None): sigma + eta of this fragment
+                [s^2/m^2]; None for the meteoroid's sigma.
 
         Returns:
             Integration: Outcome, end, luminous-speed crossing and track.
@@ -640,6 +643,8 @@ class CompiledFragmentModel:
         params[_STRENGTH] = strength_pa
         params[_K] *= drag_factor
         params[_TRIGGER] = trigger_height_m
+        if mass_loss_coefficient is not None:
+            params[_SIGMA] = mass_loss_coefficient
         outcome, t_end, y_end, n_steps, t_luminous, y_luminous, *track = _integrate(
             float(time_s),
             np.ascontiguousarray(state, dtype=np.float64),
@@ -664,6 +669,11 @@ class CompiledFragmentModel:
             track=Track(*track) if record_track and len(track[0]) else None,
         )
 
+    @property
+    def ablation_coefficient(self) -> float:
+        """The meteoroid's sigma [s^2/m^2]."""
+        return float(self.params[_SIGMA])
+
     def drag_accelerations(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
         """Acceleration by the air alone, shape (3, k) [m/s^2]: the rates without gravity, Coriolis and centrifugal
         terms. Its work is what the meteor radiates (Ceplecha & ReVelle 2005); gravity's is not (issue #10)."""
@@ -677,10 +687,15 @@ class CompiledFragmentModel:
         ])  # as in _rhs
         return self.rates(states, drag_factor)[3:6] - other
 
-    def rates(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
-        """Time derivatives of states, shape (7, k), for a fragment with a factor on K."""
+    def rates(
+        self, states: np.ndarray, drag_factor: float = 1.0, mass_loss_coefficient: float | None = None
+    ) -> np.ndarray:
+        """Time derivatives of states, shape (7, k), for a fragment with a factor on K and its own sigma + eta
+        [s^2/m^2] (None: the meteoroid's sigma)."""
         params = self.params.copy()
         params[_K] *= drag_factor
+        if mass_loss_coefficient is not None:
+            params[_SIGMA] = mass_loss_coefficient
         states = np.ascontiguousarray(states, dtype=np.float64)
         return _rates(states, params, self.log_rho, self.temperature, self.wind)
 

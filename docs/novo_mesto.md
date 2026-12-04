@@ -80,17 +80,38 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 | MetSim, same solution | −20.48 mag at 35.0 km | |
 
 - **The efficiency of Borovička et al. (2020) reproduces the main flare and everything below 40 km.** It is the efficiency of the fragmentation models of meteorite-dropping fireballs, and MeteorFall uses it by default. The intrinsic efficiency of Ceplecha & ReVelle (2005) is about five times lower: 2–3 magnitudes too faint.
-- **Above 40 km the model's flares are too sharp.** The early MetSim events are eroding fragments that shed their grains over seconds; MeteorFall releases the dust at once. The observed curve rises smoothly there. Progressive erosion would fix it.
+- **Above 40 km the model's flares are too sharp.** The early MetSim events are eroding fragments that shed their grains over seconds; here they release the dust at once. The observed curve rises smoothly there. Eroding fragments fix it (next section).
 - **The dust flare time matters:** 0.05 s fits best (MetSim's main body loses most of its mass in about 0.06 s at the main flare); 0.2 s lowers the peak by 1.3 mag.
 
 The light curve is the basis for fitting the fragmentation events of a fall to its observed light curve, which is what places the release points of the stones.
+
+### Eroding Fragments
+
+Nine of MetSim's ten events are eroding fragments ("EF"). Each splits off a fragment that erodes into grains of 0.1–1 g as it flies, with an erosion coefficient $\eta$ from 2.5 s²/km² (72 km) down to 0.05 s²/km² (29 km) (`metsim_fragmentation_entries.txt` of the data record). MeteorFall now flies them as such ([model](model.md#fragmentation), [#2](https://github.com/ocayon/MeteorFall/issues/2)). The same script compares four versions of MetSim's events: the eroding fragments flown as dust released at once (as above) or as eroding fragments; and the grains' light as the 0.05 s flare, or with every grain flying and slowing down as a single body, as in MetSim. The model is averaged over a video frame (1/30 s).
+
+![Novo Mesto light curve with eroding fragments](figures/novo_mesto_light_curve_erosion.png)
+
+| MetSim's "EF" events flown as | Observed, 40–72 km | Observed, 20–40 km | MetSim, 40–72 km | MetSim, 20–40 km | Peak |
+|---|---|---|---|---|---|
+| Dust at once, flare 0.05 s | 1.08 mag | 0.51 mag | 1.28 mag | 0.35 mag | −20.04 at 34.7 km |
+| Dust at once, grains fly | 0.40 | 0.69 | 0.41 | 0.35 | −20.24 at 34.7 km |
+| Eroding, flare 0.05 s | 0.60 | 0.52 | 0.58 | 0.42 | −19.98 at 34.5 km |
+| **Eroding, grains fly** | **0.25** | **0.54** | **0.20** | **0.24** | −20.54 at 34.8 km |
+| Observed | | | | | −20.57 at 34.5 km |
+
+Mean absolute difference in magnitude at the observed points and at MetSim's.
+
+- **With eroding fragments and flying grains, MeteorFall reproduces MetSim's light curve** to 0.2 mag at all heights, peak included, from the same events. The two codes are independent, so this tests the erosion, the grains and the luminous efficiency together.
+- **Most of the old error above 40 km was the grains' flight.** A grain of 0.1–1 g shed at 70 km glows for about 1.3 s before it slows down; at 35 km for 0.05 s, which is why the 0.05 s flare fitted the main flare. Flying grains alone take the error above 40 km from 1.08 to 0.40 mag; erosion, which sheds the grains over up to 0.6 s instead of at once (90 % of the fragment at 72 km in 0.6 s, at 55 km in 0.2 s), takes it to 0.25 mag. All of MetSim's eroding fragments erode away before they slow down, so none reaches the ground.
+- **Below 40 km the observed curve is matched as well as MetSim matches it** (0.54 mag). The remaining misses, such as the shoulder at 33–34 km after the main flare, are in MetSim's curve too: they belong to the events, not to how the light is made.
+- **The flare stays the default** of `model_light_curve` and of the release fit, so the fit below and its numbers are unchanged. Fitting eroding releases with flying grains is the next step of the fit ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
 
 ## Releases Fitted to the Light Curve
 
 `scripts/studies/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
 
 1. **Grid:** a release every 1 km from the top of the observed curve to its bottom, heights fixed. The flares of a noisy light curve cannot be picked by eye or by peak detection (the stations scatter by ±0.5 mag), and the grid needs no such guess.
-2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass, such as erosion.
+2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass, such as erosion (the fit does not yet use the eroding fragments above).
 
 ![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
 

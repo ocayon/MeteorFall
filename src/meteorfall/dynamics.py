@@ -6,6 +6,8 @@ State y = [x, y, z, vx, vy, vz, m] in ECEF:
     dv/dt = -K rho_a m^(-1/3) |v_r| v_r - GM r / |r|^3 - 2 Omega x v - Omega x (Omega x r)
     dm/dt = -K sigma rho_a m^(2/3) |v_r|^3
 
+(with sigma + eta for an eroding fragment, eta its erosion coefficient: :mod:`.fragmentation`)
+
 with v the velocity relative to the ground and v_r = v - w the velocity
 relative to the air (wind w). Drag, ablation and the breakup criterion
 depend on v_r; the position and the Coriolis term on v. The right-hand side
@@ -182,6 +184,14 @@ class FragmentDynamics:
             return self
         shaped = replace(self.properties, shape_density_coefficient=self.properties.shape_density_coefficient * factor)
         return FragmentDynamics(shaped, self.atmosphere, self.wind, self.ground_height_m, self.settings, self.terrain)
+
+    def with_mass_loss_coefficient(self, coefficient: float) -> "FragmentDynamics":
+        """The same dynamics for a fragment that loses mass with sigma + eta = ``coefficient`` [s^2/m^2]
+        (an eroding fragment, or one with its own sigma)."""
+        if coefficient == self.properties.ablation_coefficient:
+            return self
+        changed = replace(self.properties, ablation_coefficient=coefficient)
+        return FragmentDynamics(changed, self.atmosphere, self.wind, self.ground_height_m, self.settings, self.terrain)
 
     def events(self, strength_pa: float, trigger_height_m: float = -math.inf) -> list:
         """Terminal events: ground reached, mass below threshold, breakup.

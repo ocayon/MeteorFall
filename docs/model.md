@@ -166,6 +166,14 @@ $V$, the Mach number and the direction of $V_T$ come from the parent's velocity 
 
 Egal et al. (2025) explain the small Saint-Pierre-le-Viger finds north of the band with ejection angles up to 5° at the flare. 5° is $V_T \approx 0.09\,V$, about 1 km/s at 12 km/s. With the law above that needs $C \sim 10^3$ at 30 km, far outside the range found for fragment clouds, so MeteorFall does not use the 5° ejection angle.
 
+**Eroding fragments** (MeteorFall, not in the thesis; [#2](https://github.com/ocayon/MeteorFall/issues/2)). An observed event may also split off eroding fragments, as MetSim's "EF" entries do (the erosion model of Borovička et al. 2007). An eroding fragment flies like any other, but it loses mass with the ablation coefficient plus an erosion coefficient $\eta$:
+
+$$
+\frac{dm}{dt} = -K(\sigma + \eta)\,\rho_a\,m^{2/3}\,|v_r|^3
+$$
+
+The share $\sigma/(\sigma+\eta)$ is vapour and gives the fragment's own light. The share $\eta/(\sigma+\eta)$ is shed as grains, which glow on their own. In the light curve the grains of erosion and the dust of a breakup are treated alike: either as a short flare (0.05 s, the default) or as grains that fly and slow down as single bodies, as MetSim's do (`grains="flight"`, `meteorfall.grains`). Grains shed at 70 km glow for about 1.3 s; at 35 km for 0.05 s. The mass budget counts the eroded mass separately (`MassBudget.eroded`).
+
 ## Numerical Scheme
 
 - **Integrator:** Dormand–Prince RK45 (`ode45`) with `RelTol = AbsTol = 1e-8`. This was chosen from a convergence study without fragmentation. Each fragment gets a window of up to 1000 s.

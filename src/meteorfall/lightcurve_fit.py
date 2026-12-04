@@ -85,6 +85,7 @@ class LightCurveModel:
         dust_flare_s (float): Decay time of a dust flare [s].
         efficiency (str): Luminous efficiency model.
         exposure_s (float): Exposure of the observed frames [s]; the model curve is averaged over it.
+        grains (str): Light of the released dust: ``"flare"`` or ``"flight"`` (:func:`model_light_curve`).
     """
 
     observation: FallObservation
@@ -96,6 +97,7 @@ class LightCurveModel:
     dust_flare_s: float = 0.05
     efficiency: str = "borovicka2020"
     exposure_s: float = 1.0 / 30.0
+    grains: str = "flare"
 
     def meteoroid_with(self, mass_kg: float, events: tuple[FragmentationEvent, ...]) -> MeteoroidProperties:
         """The meteoroid with the given entry mass and events."""
@@ -117,7 +119,8 @@ class LightCurveModel:
         dynamics = FragmentDynamics(meteoroid, self.atmosphere, self.wind, self.observation.ground_height_m,
                                     self.settings)  # fmt: skip
         curve = model_light_curve(result, dynamics, self.atmosphere, self.time_step_s, self.dust_flare_s,
-                                  efficiency=self.efficiency, exposure_s=self.exposure_s)  # fmt: skip
+                                  efficiency=self.efficiency, exposure_s=self.exposure_s,
+                                  grains=self.grains)  # fmt: skip
         order = np.argsort(curve.height_m)
         magnitude = np.minimum(curve.magnitude[order], FAINT_MAGNITUDE)
         return np.interp(heights_m, curve.height_m[order], magnitude)

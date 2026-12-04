@@ -15,9 +15,16 @@ Two luminous efficiencies are available:
   function of the air density relative to the density at the height of maximum light; it is about five
   times lower. M = -2.5 (log10 I[erg/s] - 10.185), i.e. a zero magnitude of 1531 W.
 
-The dust released at a breakup ablates at once in the model's dynamics. For the light curve its kinetic energy
-is radiated with the efficiency of small grains over a short flare, decaying exponentially with
-``dust_flare_s``. A body is luminous while it is faster than the luminous speed of the integration
+The dust released at a breakup ablates at once in the model's dynamics. An eroding fragment (issue #2) sheds
+grains all along its flight: the eroded share eta / (sigma + eta) of its mass loss (:mod:`.fragmentation`), which
+is not counted in the fragment's own light. Both are grains, and their light is modelled in one of two ways:
+
+* ``grains="flare"`` (default): the kinetic energy of the grains is radiated with the efficiency of a grain of
+  ``dust_grain_mass_kg`` over a short flare, decaying exponentially with ``dust_flare_s``.
+* ``grains="flight"``: the grains fly and slow down as single bodies, as MetSim's do (:mod:`.grains`); they
+  glow for seconds when shed high up.
+
+A body is luminous while it is faster than the luminous speed of the integration
 (``IntegrationSettings.luminous_speed_m_s``, 3 km/s).
 
 The curve reads the luminous part of each fragment's flight from the track recorded during the simulation
@@ -32,6 +39,7 @@ import numpy as np
 from .atmosphere import AtmosphereTable
 from .dynamics import FragmentDynamics
 from .geodesy import geodetic_height
+from .grains import GrainDistribution, grain_light
 from .integrator import CompiledFragmentModel, geodetic_heights
 from .simulation import FallResult, Outcome
 
@@ -103,7 +111,8 @@ class LightCurve:
         height_m (np.ndarray): Height of the main body while it exists, then the mass-weighted height of the
             luminous fragments [m].
         bodies_w (np.ndarray): Power radiated by the bodies (main body and fragments) [W].
-        dust_w (np.ndarray): Power radiated by the dust of the breakups [W].
+        dust_w (np.ndarray): Power radiated by grains: the dust of the breakups and the grains shed by eroding
+            fragments [W].
         efficiency (str): Luminous efficiency model used.
     """
 
@@ -139,6 +148,8 @@ def model_light_curve(
     dust_grain_mass_kg: float = 1e-3,
     efficiency: str = "borovicka2020",
     exposure_s: float = 0.0,
+    grains: str = "flare",
+    grain_distribution: GrainDistribution = GrainDistribution(),
 ) -> LightCurve:
     """Light curve of a simulated fall.
 
@@ -153,12 +164,15 @@ def model_light_curve(
         dynamics (FragmentDynamics): Equations of motion used for the fall (for the rates and the luminous speed).
         atmosphere (AtmosphereTable): Air density.
         time_step_s (float): Time step of the curve [s].
-        dust_flare_s (float): Decay time of a dust flare [s] (assumption).
-        dust_grain_mass_kg (float): Mass of a dust grain, for its luminous efficiency [kg] (assumption).
+        dust_flare_s (float): Decay time of a dust flare [s] (assumption; ``grains="flare"``).
+        dust_grain_mass_kg (float): Mass of a dust grain, for its luminous efficiency [kg] (assumption;
+            ``grains="flare"``).
         efficiency (str): Luminous efficiency model, see :func:`luminous_efficiency`.
         exposure_s (float): If positive, each sample is the mean power over the preceding exposure, as a camera
             frame records it [s]: the dust flares exactly, the bodies as the mean of the samples in the window
             (``round(exposure_s / time_step_s)`` of them). The curve is then continuous in the time of a breakup.
+        grains (str): Light of the grains of dust and erosion: ``"flare"`` or ``"flight"`` (see the module).
+        grain_distribution (GrainDistribution): Grain masses and density (``grains="flight"``).
 
     Returns:
         LightCurve: The curve on a uniform time grid.
@@ -166,6 +180,8 @@ def model_light_curve(
     Raises:
         ValueError: The fall was simulated without tracks.
     """
+    if grains not in ("flare", "flight"):
+        raise ValueError(f"unknown grain light {grains!r}; use 'flare' or 'flight'")
     luminous_speed_m_s = dynamics.settings.luminous_speed_m_s
     model = CompiledFragmentModel.from_dynamics(dynamics)
     luminous = [r for r in result.records if r.luminous_until_s > r.start_time_s
@@ -175,6 +191,7 @@ def model_light_curve(
     end = max(r.luminous_until_s for r in luminous) + 5.0 * dust_flare_s
     times = np.arange(0.0, end + time_step_s, time_step_s)
     samples = []  # (indices in the time grid, speed, mass, kinetic energy rate, height) per record
+    releases = []  # grains: (time, mass, speed, height, sine of the path below the horizontal, sigma)
     leading = np.full(times.shape, np.nan)
     weighted_height, total_mass = np.zeros_like(times), np.zeros_like(times)
     for record in luminous:
@@ -182,18 +199,24 @@ def model_light_curve(
         if not inside.any():
             continue
         states = record.track.states(times[inside])
-        rates = model.rates(states, record.drag_factor)
+        rates = model.rates(states, record.drag_factor, _mass_loss_coefficient(record))
         velocity, mass = states[3:6], states[6]
         speed = np.linalg.norm(velocity, axis=0)
         drag = model.drag_accelerations(states, record.drag_factor)  # gravity's work is not light (#10)
-        energy_rate = 0.5 * speed**2 * rates[6] + mass * np.einsum("ij,ij->j", velocity, drag)
+        eroded = record.eroded_share()  # the eroded grains radiate on their own, below
+        energy_rate = 0.5 * speed**2 * (1.0 - eroded) * rates[6] + mass * np.einsum("ij,ij->j", velocity, drag)
         heights = geodetic_heights(states)
+        if eroded > 0.0:  # the grains shed over each step of the grid, released in its middle
+            shed = -eroded * rates[6] * time_step_s
+            sigma = np.full(shed.shape, record.ablation_coefficient)
+            grains_out = np.column_stack([times[inside] - 0.5 * time_step_s, shed, speed, heights,
+                                          _sine_below_horizontal(states), sigma])  # fmt: skip
+            releases.append(grains_out[speed > luminous_speed_m_s])
         samples.append((np.flatnonzero(inside), speed, mass, energy_rate, heights))
         weighted_height[inside] += mass * heights
         total_mass[inside] += mass
         if re.fullmatch(r"1(\[0\])*", record.fragment_id):  # the main body and its continuations
             leading[inside] = np.where(np.isnan(leading[inside]), heights, leading[inside])
-    flares = []  # (time, kinetic energy of the dust, speed, height)
     born: dict[float, float] = {}
     for record in result.records[1:]:
         born[record.start_time_s] = born.get(record.start_time_s, 0.0) + record.start_state[6]
@@ -202,7 +225,40 @@ def model_light_curve(
             dust = record.end_state[6] - born.get(record.end_time_s, 0.0)
             speed = float(np.linalg.norm(record.end_state[3:6]))
             if dust > 0.0 and speed > luminous_speed_m_s:
-                flares.append((record.end_time_s, 0.5 * dust * speed**2, speed, geodetic_height(*record.end_state[:3])))
+                sigma = record.ablation_coefficient
+                sigma = model.ablation_coefficient if sigma is None else sigma
+                slope = float(_sine_below_horizontal(record.end_state[:, None])[0])
+                height = geodetic_height(*record.end_state[:3])
+                releases.append(np.array([[record.end_time_s, dust, speed, height, slope, sigma]]))
+    releases = np.concatenate(releases) if releases else np.zeros((0, 6))
+
+    def window_mean(power: np.ndarray) -> np.ndarray:
+        """Mean of the samples over the preceding exposure."""
+        window = max(1, round(exposure_s / time_step_s))
+        total = np.concatenate([[0.0], np.cumsum(power)])
+        first = np.maximum(np.arange(1, len(times) + 1) - window, 0)
+        return (total[1:] - total[first]) / window
+
+    def flare_light(density_at_max: float | None) -> np.ndarray:
+        """Grains radiating their kinetic energy in exponentially decaying flares."""
+        dust = np.zeros_like(times)
+        ratio = 1.0
+        if density_at_max is not None:
+            ratio = np.array([atmosphere.density(h) for h in releases[:, 3]]) / density_at_max
+        tau = luminous_efficiency(releases[:, 2], dust_grain_mass_kg, ratio, efficiency) * np.ones(len(releases))
+        energy = tau * 0.5 * releases[:, 1] * releases[:, 2] ** 2
+        for chunk in range(0, len(releases), 256):
+            t0 = releases[chunk:chunk + 256, 0, None]
+            e = energy[chunk:chunk + 256, None]
+            if exposure_s > 0.0:  # energy radiated in [t - exposure, t], over the exposure
+                start = np.maximum(times - exposure_s - t0, 0.0)
+                stop = np.maximum(times - t0, 0.0)
+                dust += np.sum(e * (np.exp(-start / dust_flare_s) - np.exp(-stop / dust_flare_s)), axis=0) / exposure_s
+            else:
+                after = times >= t0
+                dust += np.sum(np.where(after, e / dust_flare_s * np.exp(-np.maximum(times - t0, 0.0) / dust_flare_s),
+                                        0.0), axis=0)  # fmt: skip
+        return dust
 
     def curve(density_at_max: float | None) -> tuple[np.ndarray, np.ndarray]:
         bodies = np.zeros_like(times)
@@ -211,22 +267,16 @@ def model_light_curve(
             tau = luminous_efficiency(speed, mass, ratio, efficiency)
             power = np.where(speed > luminous_speed_m_s, -tau * energy_rate, 0.0)
             bodies[index] += np.maximum(power, 0.0)
-        dust = np.zeros_like(times)
-        for t0, energy, speed, height in flares:
-            ratio = 1.0 if density_at_max is None else atmosphere.density(height) / density_at_max
-            tau = float(luminous_efficiency(speed, dust_grain_mass_kg, ratio, efficiency))
-            if exposure_s > 0.0:  # energy radiated in [t - exposure, t], over the exposure
-                start = np.maximum(times - exposure_s - t0, 0.0)
-                stop = np.maximum(times - t0, 0.0)
-                dust += tau * energy * (np.exp(-start / dust_flare_s) - np.exp(-stop / dust_flare_s)) / exposure_s
-            else:
-                after = times >= t0
-                dust[after] += tau * energy / dust_flare_s * np.exp(-(times[after] - t0) / dust_flare_s)
+        if grains == "flare":
+            dust = flare_light(density_at_max)
+        else:
+            dust = grain_light(releases, times, grain_distribution, dynamics.properties.shape_density_coefficient,
+                               dynamics.properties.bulk_density_kg_m3, model.params, model.log_rho, efficiency,
+                               density_at_max, luminous_speed_m_s)  # fmt: skip
+            if exposure_s > 0.0:
+                dust = window_mean(dust)
         if exposure_s > 0.0:
-            window = max(1, round(exposure_s / time_step_s))
-            total = np.concatenate([[0.0], np.cumsum(bodies)])
-            first = np.maximum(np.arange(1, len(times) + 1) - window, 0)
-            bodies = (total[1:] - total[first]) / window
+            bodies = window_mean(bodies)
         return bodies, dust
 
     bodies, dust = curve(None)
@@ -239,3 +289,17 @@ def model_light_curve(
     if efficiency == "ceplecha_revelle2005":
         bodies, dust = curve(atmosphere.density(float(peak_height)))
     return LightCurve(times, filled, bodies, dust, efficiency)
+
+
+def _mass_loss_coefficient(record) -> float | None:
+    """sigma + eta a record flew with [s^2/m^2]; None for the meteoroid's sigma."""
+    if record.ablation_coefficient is None:
+        return None
+    return record.ablation_coefficient + record.erosion_coefficient
+
+
+def _sine_below_horizontal(states: np.ndarray) -> np.ndarray:
+    """Sine of the angle of the velocity below the local horizontal (geocentric up), states of shape (>=6, k)."""
+    position, velocity = states[:3], states[3:6]
+    up = position / np.linalg.norm(position, axis=0)
+    return -np.einsum("ij,ij->j", up, velocity) / np.linalg.norm(velocity, axis=0)

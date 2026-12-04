@@ -86,6 +86,10 @@ def _event(entry: dict) -> FragmentationEvent:
         mass_index=float(entry.get("mass_index", 1.0)),
         terminal=bool(entry.get("terminal", False)),
         height_m=entry.get("height_m"),
+        eroding_fraction=tuple(entry.get("eroding_fraction", (0.0, 0.0))),
+        n_eroding=int(entry.get("n_eroding", 1)),
+        erosion_coefficient=float(entry.get("erosion_coefficient", 0.0)),
+        eroding_ablation_coefficient=entry.get("eroding_ablation_coefficient"),
     )
 
 
