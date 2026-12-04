@@ -193,7 +193,9 @@ def profile_from_sounding(
 
     The table has the columns ``PRES HGHT TEMP DWPT RELH MIXR DRCT SKNT ...``:
     geopotential height [m], the direction the wind blows from [deg] and the
-    speed [knot]. Heights are converted to geometric height,
+    speed. The speed is in knots (``SKNT``, the classic format) or in m/s when
+    the header names the column ``SPED`` (the archive's current format).
+    Heights are converted to geometric height,
     h = R Z / (R - Z). Below the lowest level the lowest wind is kept; above
     the highest the wind is zero. There is no vertical wind.
 
@@ -207,8 +209,14 @@ def profile_from_sounding(
         WindProfile: The profile.
     """
     levels = []
+    speed_unit_m_s = _KNOT_M_S
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         fields = line.split()
+        if "DRCT" in fields and fields.index("DRCT") + 1 < len(fields):
+            speed_column = fields[fields.index("DRCT") + 1]
+            if speed_column not in ("SKNT", "SPED"):
+                raise ValueError(f"unknown wind speed column {speed_column!r} in {path}")
+            speed_unit_m_s = _KNOT_M_S if speed_column == "SKNT" else 1.0
         if len(fields) < 8:
             continue
         try:
@@ -222,7 +230,7 @@ def profile_from_sounding(
     geopotential_height = table[:, 1]
     height = _EARTH_RADIUS_M * geopotential_height / (_EARTH_RADIUS_M - geopotential_height)
     blowing_from = np.radians(table[:, 6])
-    speed = table[:, 7] * _KNOT_M_S
+    speed = table[:, 7] * speed_unit_m_s
     east = -speed * np.sin(blowing_from)
     north = -speed * np.cos(blowing_from)
 

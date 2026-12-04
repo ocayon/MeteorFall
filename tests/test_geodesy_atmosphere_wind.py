@@ -121,3 +121,16 @@ def test_pressure_velocity_is_converted_to_upward_speed():
         assert up == pytest.approx(-1.0 / (mf.us76_density(z) * 9.80665), rel=1e-9)
     _, _, up_above_100_hpa = ecef_to_enu_vector(np.array(profile.velocity_at(20000.0)), 42.5, -83.5)
     assert up_above_100_hpa == 0.0
+
+
+def test_sounding_speed_units(tmp_path):
+    from meteorfall.wind import profile_from_sounding
+
+    rows = "  850.0   1500    0.0   -1.0     90   4.0    270   20.0\n  500.0   5600  -20.0  -25.0     60   1.0    270   20.0\n"
+    knots = tmp_path / "knots.txt"
+    knots.write_text("   PRES   HGHT   TEMP   DWPT   RELH   MIXR   DRCT   SKNT\n" + rows)
+    metres = tmp_path / "metres.txt"
+    metres.write_text("   PRES   HGHT   TEMP   DWPT   RELH   MIXR   DRCT   SPED\n" + rows)
+    grid = np.array([0.0, 3000.0])
+    assert np.linalg.norm(profile_from_sounding(knots, 0.0, 0.0, grid).velocity_ecef[1]) == pytest.approx(20.0 * 0.514444)
+    assert np.linalg.norm(profile_from_sounding(metres, 0.0, 0.0, grid).velocity_ecef[1]) == pytest.approx(20.0)
