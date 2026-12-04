@@ -318,7 +318,8 @@ def make_figures(analysis: Analysis, figures_dir: Path, log=print) -> dict[str, 
     run = analysis.results[analysis.representative]
     fragment_paths = reintegrate_fragments(run, _dynamics(analysis, run))
     recoveries = case.recoveries if "recoveries" in case.config else []
-    save(plot_strewn_field(analysis.results, recoveries, observation, analysis.frame, 1e-3, f"Recovered, {source}",
+    min_mass = 1e-3 if analysis.mode == "full flight" else None  # release mode follows every stone to the ground
+    save(plot_strewn_field(analysis.results, recoveries, observation, analysis.frame, min_mass, f"Recovered, {source}",
                            note=analysis.figure_note, terrain=analysis.terrain), "strewn_field")  # fmt: skip
     note = f"Run {analysis.representative} of {len(analysis.results)}, the one closest to the median field."
     if analysis.mode == "dark flight from release":

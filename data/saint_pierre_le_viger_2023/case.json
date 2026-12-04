@@ -1,0 +1,162 @@
+{
+  "title": "Saint-Pierre-le-Viger (France) 2023",
+  "short_reference": "Egal et al. (2025)",
+  "animation_title": "Saint-Pierre-le-Viger meteorite fall (2023 CX1), 13 February 2023",
+  "site": "Normandy, France",
+  "description": "L5-6 chondrite fall of 2023-02-13, 02:59 UTC, Seine-Maritime, Normandy, from asteroid 2023 CX1, discovered 6.7 h before impact. Two-segment video trajectory (the direction changes at the double flare at 29.4/28.1 km, about 4 MPa), telescopic orbit, about 100 finds (1.3-1.4 kg) along 8 km. No fragmentation model in the case: stones are released from the two published dark-flight release points (end of the luminous flight, main flare).",
+  "references": [
+    "Egal, A., Vida, D., Colas, F., et al. (2025). Catastrophic disruption of asteroid 2023 CX1 and implications for planetary defence. Nature Astronomy 9, 1624. doi:10.1038/s41550-025-02659-8. Preprint arXiv:2509.12362v1 (CC BY 4.0), the version read here",
+    "Egal, A. (2025). 2023 CX1 - Saint-Pierre-Le-Viger data. Zenodo, doi:10.5281/zenodo.15328378 (CC BY 4.0)",
+    "Bischoff, A., et al. (2023). Saint-Pierre-le-Viger (L5-6) from asteroid 2023 CX1 recovered in Normandy, France - 220 years after the historic fall of L'Aigle (L6 breccia) in the neighborhood. MAPS 58, 1385-1398. doi:10.1111/maps.14074 (cited, not read)"
+  ],
+  "material": {
+    "class": "L5-6 ordinary chondrite",
+    "cosmic_ray_exposure_age_myr": 30,
+    "bulk_density_kg_m3": 3300,
+    "notes": "A breccia, shock stage S3. Olivine Fa 24.6-26.5, low-Ni sulfides. Bulk density 3353 +- 80 kg/m3 (photogrammetry) and 3294 +- 2 kg/m3 (laser scans) of four stones; 3300 kg/m3 adopted by the paper. Cosmic-ray exposure age 27-32 Myr from 21Ne, 30 +- 3 Myr from 26Al-21Ne. Pre-atmospheric radius 36 +- 3 cm and mass 650 +- 160 kg (weighted average, Table 2); 630 kg just before the flare, about 98 % lost in one catastrophic disruption at about 4 MPa. Likely from the Massalia family (Massalia2, about 94 %), delivered through the nu6 resonance.",
+    "source": "Egal et al. (2025): Sect. 1 (class, from Meteoritical Bulletin 112 and Bischoff et al. 2023), Sect. 2.1.3 and 4.9 (density), Sect. 2.4 (exposure age, source region), Table 2 and Sect. 2.2 (size, mass)"
+  },
+  "observation": {
+    "source": "Egal et al. (2025), Table 3, 'before the flare' segment: its beginning (first detection) and end; heights above the WGS84 ellipsoid (Table 3 caption); entry speed 14.04 +- 0.03 km/s; epoch of the first detection 02:59:13.22 UTC (Sect. 2.2)",
+    "epoch_utc": "2023-02-13T02:59:13.22",
+    "start": {
+      "lat_deg": 49.92182,
+      "lon_deg": -0.16713,
+      "height_m": 101755.0
+    },
+    "end": {
+      "lat_deg": 49.80774,
+      "lon_deg": 0.68323,
+      "height_m": 29412.0
+    },
+    "entry_speed_m_s": 14040.0,
+    "radiant": {
+      "source": "Egal et al. (2025), Table 3: apparent radiant (J2000), 128.286 +- 0.015 deg, 41.505 +- 0.015 deg. The trajectory is placed on this radiant through the published end point: the straight chord between the two points is 0.1 deg off it because the published trajectory bends under gravity. With it the model's geocentric radiant is 117.226 deg, 34.810 deg (published 117.25 +- 0.07, 34.81 +- 0.05)",
+      "apparent_ra_deg": 128.286,
+      "apparent_dec_deg": 41.505
+    },
+    "ground_height_m": 140.0,
+    "segment_note": "The trajectory is published as two straight segments because its direction changed by about 0.8 deg at the flare. The case uses the pre-flare segment, which carries the radiant and the entry speed of the orbit; its end (29.4 km) is the first fragmentation, not the end of the luminous flight. The 'after the flare' segment runs from 49.80306 N, 0.71441 E, 26.760 km (10.25 km/s, radiant azimuth 283.27 deg, slope 49.04 deg) to 49.78903 N, 0.80614 E, 18.9119 km (2.68 km/s). The strewn field comes from the release points, not from this chord. The published trajectory bends under gravity (slope 49.098 deg at the beginning, 48.725 deg at the end), so the direction is taken from the published radiant (observation.radiant), not from the chord.",
+    "ground_height_note": "Flat ground only where there is no terrain: 140 m above the ellipsoid, the ground under the end of the luminous flight in terrain.npz (142 m; the published dark flight stopped at 0.1 km). The terrain grid replaces it."
+  },
+  "trajectory_uncertainty": {
+    "source": "Egal et al. (2025), Table 3, beginning of the pre-flare segment (1 sigma; radiant azimuth from north and slope above the local horizon)",
+    "slope_deg": 0.01,
+    "azimuth_deg": 0.015,
+    "speed_m_s": 30.0
+  },
+  "reference_orbit": {
+    "source": "Egal et al. (2025), Table 1: telescopic solution JPL #13, osculating at 2022-12-14.0 TDB (60 days before impact). Q and T_J are computed here from a, e, i (a_Jupiter = 5.2026 AU; sigmas without correlations). Other solutions in Table 1: in-atmosphere (fireball only) a = 1.6356 +- 0.006 AU, e = 0.4369 +- 0.002, i = 3.430 +- 0.03 deg, Omega = 323.87032 +- 0.0009 deg, omega = 218.779 +- 0.07 deg, q = 0.92106 +- 0.0005 AU; combined JPL #14 a = 1.629318 +- 1e-5 AU, e = 0.4345664 +- 6e-6, i = 3.418380 +- 4e-5 deg, Omega = 323.8709589 +- 2e-6 deg, omega = 218.788170 +- 7e-5 deg, q = 0.92127115 +- 8e-7 AU",
+    "a": [
+      1.629319,
+      4e-05
+    ],
+    "e": [
+      0.434567,
+      1e-05
+    ],
+    "i": [
+      3.41838,
+      0.0001
+    ],
+    "raan": [
+      323.8709587,
+      5e-06
+    ],
+    "argp": [
+      218.78816,
+      0.0002
+    ],
+    "q": [
+      0.9212712,
+      2e-06
+    ],
+    "Q": [
+      2.337367,
+      6e-05
+    ],
+    "T_J": [
+      4.19935,
+      7e-05
+    ]
+  },
+  "dark_flight_release": [
+    {
+      "label": "end of luminous flight",
+      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_end_{sphere,brick,cone}/2023CX1_df_params.txt (WMPL dark-flight input; identical apart from the shape): ejection at 19.427 km, 3.5 km/s, radiant azimuth 282.334441 deg, altitude 48.713874 deg; reference time 02:59:13.797314 UTC plus 8.496 s. Heights above the WGS84 ellipsoid (WMPL). This release point is about 200 m below and 1 deg in azimuth from the post-flare segment of Table 3 (283.34 +- 0.12 deg): the dark-flight runs used a different trajectory fit.",
+      "epoch_utc": "2023-02-13T02:59:22.293314",
+      "lat_deg": 49.789882,
+      "lon_deg": 0.79771,
+      "height_m": 19427.0,
+      "speed_m_s": 3500.0,
+      "radiant_azimuth_deg": 282.334441,
+      "radiant_elevation_deg": 48.713874,
+      "ground_height_m": 140.0,
+      "uncertainty": {
+        "source": "Same files, [Monte Carlo] block: v_sigma 0.2 km/s, lat_sigma 0.005 deg, lon_sigma 0.005 deg with lon_cos_corr (factor 1/cos(lat), giving 0.00774 deg), ht_sigma 0.5 km, az_sigma 0.1 deg with az_cos_corr (factor 1/cos(alt), giving 0.1516 deg), alt_sigma 0.1 deg",
+        "lat_deg": 0.005,
+        "lon_deg": 0.00774,
+        "height_m": 500.0,
+        "speed_m_s": 200.0,
+        "azimuth_deg": 0.1516,
+        "elevation_deg": 0.1
+      },
+      "stones": {
+        "source": "Same files, [Meteorite] block: masses 0.01-10 kg, density 3500 kg/m3 (the meteorite's measured density is 3300). Ablation coefficient 0.005 s^2/km^2, the standard value of the paper for the fragments (Sect. 4.4). Spheres; the drag factor of monte_carlo spans the published sphere, brick and cone runs.",
+        "bulk_density_kg_m3": 3500.0,
+        "ablation_coefficient": 5e-09,
+        "mass_range_kg": [
+          0.01,
+          10.0
+        ],
+        "stones_per_run": 40
+      }
+    },
+    {
+      "label": "main flare (27.7 km)",
+      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_frag_27.7km_{sphere,brick,cone}/2023CX1_df_params.txt: ejection at 27.727 km, 12.5 km/s, radiant azimuth 282.253738 deg, altitude 48.784082 deg; reference time 02:59:13.797314 UTC plus 7.199 s. The paper places the two flare peaks at 29.4 and 28.1 km (Table 4) and the acoustic source at 27.9 +- 1.0 km.",
+      "epoch_utc": "2023-02-13T02:59:20.996314",
+      "lat_deg": 49.80425,
+      "lon_deg": 0.700403,
+      "height_m": 27727.0,
+      "speed_m_s": 12500.0,
+      "radiant_azimuth_deg": 282.253738,
+      "radiant_elevation_deg": 48.784082,
+      "ground_height_m": 140.0,
+      "uncertainty": {
+        "source": "Same files, [Monte Carlo] block: v_sigma 0.2 km/s, lat_sigma 0.002 deg, lon_sigma 0.002 deg with 1/cos(lat) (0.00310 deg), ht_sigma 0.2 km, az_sigma 0.2 deg with 1/cos(alt) (0.3035 deg), alt_sigma 0.2 deg",
+        "lat_deg": 0.002,
+        "lon_deg": 0.0031,
+        "height_m": 200.0,
+        "speed_m_s": 200.0,
+        "azimuth_deg": 0.3035,
+        "elevation_deg": 0.2
+      },
+      "stones": {
+        "source": "Same files, [Meteorite] block: masses 1-500 g, density 3500 kg/m3; the paper models these small (< 50 g) flare fragments as the main source of the many small finds (Sect. 4.5). Ablation coefficient 0.005 s^2/km^2 (Sect. 4.4).",
+        "bulk_density_kg_m3": 3500.0,
+        "ablation_coefficient": 5e-09,
+        "mass_range_kg": [
+          0.001,
+          0.5
+        ],
+        "stones_per_run": 40
+      }
+    }
+  ],
+  "monte_carlo": {
+    "source": "Fragment shapes: 1.0-2.0 times a sphere's drag, the project's standard range (as for Novo Mesto); the published dark flights bracket it with spheres, bricks and cones. Not fitted to these finds.",
+    "fragment_drag_factor": [
+      1.0,
+      2.0
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2023-02-13T02:59:13.22"
+    ],
+    "times_note": "The fall time only. The paper's dark flights of the video fragments used ALADIN at 03:00 UTC (Sect. 4.5), one minute later, and its shape-model runs a WRF profile at 02:59:16 UTC; it compares wind models (a Herstmonceux radiosonde shifted the field slightly) but does not discuss a change of the wind with time.",
+    "sounding_note": "No radiosonde-format profile in the data record. Dark_flight.zip holds the WRF profile used by the shape-model runs (vertical_profile_wrfout_d04_2023-02-13_00_00_00_2023-02-13T02_59_16.000_49.78952_0.80043.csv: height every 100 m to 29.2 km, temperature, pressure, humidity, wind speed and direction, east, north and vertical wind, density) and Fragments_Deviation_5deg_Main_Flare/wind.txt (pressure, height to 44.8 km, temperature, azimuth, speed; the azimuth convention and the model are not stated). meteorfall reads only University of Wyoming text soundings, so neither is used; ERA5 is the wind."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}
