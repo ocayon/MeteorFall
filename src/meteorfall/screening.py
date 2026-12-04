@@ -347,7 +347,7 @@ def case_config(fireball: CneosFireball) -> dict:
             "docs/screening.md), strength 0.1-10 times the default, both log-uniform; fragment shapes",
             "mass_factor": list(CNEOS_MASS_RANGE),
             "strength_factor": [0.1, 10.0],
-            "fragment_drag_factor": [0.67, 1.33],
+            "fragment_drag_factor_sphere": [1.0, 2.0],
         },
         "wind": {"times_utc": [fireball.time_utc.isoformat()]},
     }

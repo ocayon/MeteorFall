@@ -108,7 +108,7 @@ The thesis model is described below. The Python port adds ERA5 (hourly, 0.25°, 
 
 - **Source:** NOAA GFS 0.5° analyses from NOMADS, on pressure levels (1–1000 hPa for $u, v$ and 100–1000 hPa for the vertical component), at 00 and 06 UT on the fall date.
 - **Profile:** a single vertical profile at the observed **end point** of the luminous trajectory (42.451° N, 83.857° W). It is sampled every 500 m from 0 to 30 km. Each altitude maps to pressure through COESA $p(z)$, the profile is interpolated linearly in space (`interp3`) and in time between the two analyses, and then rotated from ENU to ECEF.
-- **Above 30 km** the wind is zero. The argument is that drag only couples strongly to the wind once $v \lesssim 100$ m/s, which happens below ~25–30 km.
+- **Above 30 km** the wind is zero. The argument is that drag only couples strongly to the wind once $v \lesssim 100$ m/s, which happens below ~25–30 km. (The ERA5 profile of the port goes up to the 1 hPa level, about 48 km, and tapers the wind to zero above it: [wind.md](wind.md), issue #40. The GFS path keeps the thesis top.)
 - A per-time-step interpolation along the actual path was tested. It was more than twice as slow, and the 0.5° grid gives almost no spatial variation over the path anyway.
 
 ⚠ The GFS vertical component is pressure velocity ω in Pa s⁻¹, but it is used as m s⁻¹ (R5, small effect).

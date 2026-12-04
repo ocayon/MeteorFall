@@ -78,6 +78,7 @@ def test_nrlmsise00_table_is_log_linear_between_nodes(atmosphere):
 
 
 def test_wind_is_zero_outside_profile(wind):
+    assert wind.taper_m == 0.0  # the thesis GFS profile stops at 30 km
     assert wind.velocity_at(-1.0) == (0.0, 0.0, 0.0)
     assert wind.velocity_at(30000.0) == (0.0, 0.0, 0.0)
     assert any(abs(c) > 1.0 for c in wind.velocity_at(10000.0))
@@ -146,4 +147,32 @@ def test_raised_profile_keeps_its_winds_and_reaches_the_ground():
     assert below.velocity_at(-100.0) == pytest.approx((1.0, 0.0, 0.0))  # ground below the shifted first level
     above = profile.raised(47.0)
     assert above.velocity_at(10.0) == pytest.approx((1.0, 0.0, 0.0))  # ground below the shifted first level
-    assert above.velocity_at(1047.0) == (0.0, 0.0, 0.0)  # top moved up too
+    assert above.taper_m == profile.taper_m
+    assert above.velocity_at(1047.0) == pytest.approx((3.0, 0.0, 0.0))  # top moved up too
+    assert above.velocity_at(1047.0 + profile.taper_m) == (0.0, 0.0, 0.0)  # and the taper with it
+
+
+def test_wind_tapers_to_zero_above_the_top():
+    """Issue #40: above the top of the grid the wind falls linearly to zero instead of in one step."""
+    profile = mf.WindProfile.uniform(10.0, 0.0, 0.0, 0.0, top_m=30000.0, taper_m=5000.0)
+    full = np.array(profile.velocity_at(29999.0))
+    assert np.linalg.norm(full) == pytest.approx(10.0)
+    assert np.array(profile.velocity_at(30000.0)) == pytest.approx(full)
+    assert np.array(profile.velocity_at(30001.0)) == pytest.approx(full * (1.0 - 1.0 / 5000.0))
+    assert np.array(profile.velocity_at(32500.0)) == pytest.approx(0.5 * full)
+    assert profile.velocity_at(35000.0) == (0.0, 0.0, 0.0)
+    assert profile.velocity_at(60000.0) == (0.0, 0.0, 0.0)
+    step = mf.WindProfile.uniform(10.0, 0.0, 0.0, 0.0, top_m=30000.0, taper_m=0.0)
+    assert step.velocity_at(30000.0) == (0.0, 0.0, 0.0)  # no taper: zero from the top, as in the thesis
+    with pytest.raises(ValueError, match="taper_m"):
+        mf.WindProfile.uniform(10.0, 0.0, 0.0, 0.0, taper_m=-1.0)
+
+
+def test_compiled_wind_tapers_as_the_profile(atmosphere):
+    """The compiled integrator uses the same taper as WindProfile.velocity_at."""
+    from meteorfall.integrator import CompiledFragmentModel, _wind
+
+    profile = mf.WindProfile.uniform(10.0, -4.0, 42.5, -83.5, top_m=30000.0, taper_m=5000.0)
+    model = CompiledFragmentModel.build(mf.hamburg_2018_thesis_baseline(), atmosphere, profile, 0.0, 1e-8, 1e-3, 100.0, 1e-3)
+    for height in (-10.0, 0.0, 15000.0, 29999.0, 30000.0, 31000.0, 34999.0, 35000.0, 50000.0):
+        assert _wind(height, model.params, model.wind) == pytest.approx(profile.velocity_at(height), abs=1e-12)

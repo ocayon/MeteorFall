@@ -86,6 +86,37 @@ def test_fragment_drag_factor_changes_only_the_fragments(observation, atmosphere
     assert not np.allclose(low.impact_points, high.impact_points)
 
 
+def test_fragment_drag_range_in_sphere_units():
+    """Issue #43: a range in sphere units becomes a factor on the meteoroid's own K."""
+    from meteorfall.dynamics import sphere_shape_density_coefficient
+
+    body = mf.hamburg_2018_calibrated()  # K = 0.0046 = 1.48 x a sphere's at 3400 kg/m3
+    sphere_k = sphere_shape_density_coefficient(body.bulk_density_kg_m3)
+    uncertainty = mf.FallUncertainty(fragment_drag_factor_sphere=(1.0, 2.0))
+    low, high = uncertainty.fragment_drag_range(body)
+    assert low * body.shape_density_coefficient == pytest.approx(sphere_k)
+    assert high * body.shape_density_coefficient == pytest.approx(2.0 * sphere_k)
+    sphere_body = replace(body, shape_density_coefficient=sphere_k)
+    assert uncertainty.fragment_drag_range(sphere_body) == pytest.approx((1.0, 2.0))
+    assert mf.FallUncertainty(fragment_drag_factor=(0.67, 1.33)).fragment_drag_range(body) == (0.67, 1.33)
+    assert mf.FallUncertainty().fragment_drag_range(body) is None
+    with pytest.raises(ValueError, match="not both"):
+        mf.FallUncertainty(fragment_drag_factor=(1.0, 2.0), fragment_drag_factor_sphere=(1.0, 2.0))
+
+
+def test_runs_draw_fragment_drag_in_sphere_units(observation, atmosphere, wind):
+    """A run with the sphere-unit range flies its fragments with K between 1 and 2 times a sphere's."""
+    from meteorfall.dynamics import sphere_shape_density_coefficient
+
+    body = mf.hamburg_2018_calibrated()
+    sphere_ratio = sphere_shape_density_coefficient(body.bulk_density_kg_m3) / body.shape_density_coefficient
+    uncertainty = mf.FallUncertainty(fragment_drag_factor_sphere=(1.0, 2.0))
+    result = run(observation, body, atmosphere, wind, uncertainty, n_runs=1)[0]
+    factors = [r.drag_factor for r in result.records if r.drag_factor != 1.0]
+    assert factors
+    assert all(sphere_ratio <= f <= 2.0 * sphere_ratio for f in factors)
+
+
 def test_drag_factor_is_the_same_in_both_solvers(observation, small_body, atmosphere, wind):
     settings = mf.IntegrationSettings(solver="scipy")
     compiled = mf.simulate_fall(observation, small_body, atmosphere, wind, mf.NumpyRandomSource(4), drag_factor_range=(0.7, 1.3))

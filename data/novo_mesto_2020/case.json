@@ -191,8 +191,8 @@
     }
   ],
   "monte_carlo": {
-    "source": "Fragment shapes: 1.0-2.0 times a sphere's drag, the same physical range as Hamburg (K x 0.67-1.33 of its 1.48 x sphere K); not fitted to these finds",
-    "fragment_drag_factor": [
+    "source": "Fragment shapes: 1.0-2.0 times a sphere's K at the stones' density, the project's standard range for every fall (issue #43); not fitted to these finds",
+    "fragment_drag_factor_sphere": [
       1.0,
       2.0
     ]

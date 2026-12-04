@@ -31,6 +31,17 @@ DRAG_MACH = (0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0, 4.0)
 DRAG_GAMMA = (0.328, 0.351, 0.389, 0.441, 0.504, 0.552, 0.596, 0.632, 0.618, 0.580)
 """Drag coefficient Gamma of a symmetric body against Mach number (Ceplecha 1987, Sec. 13)."""
 
+SPHERE_SHAPE_FACTOR = 1.209
+"""Shape factor A = S / V^(2/3) of a sphere, (9 pi / 16)^(1/3)."""
+
+
+def sphere_shape_density_coefficient(density_kg_m3: float) -> float:
+    """K = Gamma(4) A rho^(-2/3) of a sphere: Ceplecha's Gamma(4) = 0.58 times A = 1.209 [m^2 kg^(-2/3)].
+
+    The reference of the fragment drag range ``fragment_drag_factor_sphere`` (issue #43).
+    """
+    return DRAG_GAMMA[-1] * SPHERE_SHAPE_FACTOR * density_kg_m3 ** (-2.0 / 3.0)
+
 
 def drag_factor(mach: float) -> float:
     """Drag relative to its hypersonic value, Gamma(M) / Gamma(4) (Ceplecha 1987).

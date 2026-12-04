@@ -19,7 +19,9 @@ atmosphere:
    w = -omega / (rho g(h)), with rho = p / (R_d T) and
    g(h) = g0 (R / (R + h))^2, the gravity that defines Z.
 4. The level values are interpolated linearly in height onto a uniform
-   altitude grid, and the ENU wind is rotated to ECEF as in :mod:`.wind`.
+   altitude grid (default every 500 m up to the top level, about 48 km), and
+   the ENU wind is rotated to ECEF as in :mod:`.wind`. Above the top the wind
+   falls linearly to zero over a few kilometres (issue #40).
 
 The heavy dependencies (xarray, zarr, gcsfs, numcodecs, cdsapi) are
 imported only inside the fetch functions, so the package imports without
@@ -41,7 +43,7 @@ from scipy.interpolate import RegularGridInterpolator
 
 from .constants import G0
 from .geodesy import enu_to_ecef_vector
-from .wind import WindProfile
+from .wind import DEFAULT_TAPER_M, WindProfile
 
 ARCO_ERA5_STORE = "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 """ARCO-ERA5 analysis-ready store: 37 pressure levels, hourly, 0.25 deg (Carver et al. 2023)."""
@@ -494,15 +496,20 @@ def profile_from_era5(
     subset: Era5WindSubset,
     lat_deg: float,
     lon_deg: float,
-    altitude_m: np.ndarray = np.arange(0.0, 30000.0 + 1.0, 500.0),
+    altitude_m: np.ndarray | None = None,
     epoch_utc: datetime | None = None,
     surface: Era5SurfaceSubset | None = None,
+    taper_m: float = DEFAULT_TAPER_M,
 ) -> WindProfile:
     """Build the vertical wind profile at one site from ERA5.
 
     The level values of :meth:`Era5WindSubset.column` are interpolated
-    linearly in geometric height; above the top level (1 hPa, about 48 km)
-    the wind is zero.
+    linearly in geometric height. By default the altitude grid runs every
+    500 m from 0 km to the highest multiple of 500 m at or below the top level
+    (1 hPa, about 48 km; issue #40). Above the top of the grid the wind falls
+    linearly to zero over ``taper_m`` (:class:`WindProfile`). A grid given in
+    ``altitude_m`` that reaches above the top level gets the same taper,
+    starting at the top level.
 
     Near the ground the pressure levels are not enough: 1000 hPa can lie
     below the ground (ECMWF extrapolates values there) or above it. With
@@ -515,9 +522,11 @@ def profile_from_era5(
         subset (Era5WindSubset): ERA5 pressure-level fields around the site.
         lat_deg (float): Latitude of the profile [deg].
         lon_deg (float): Longitude of the profile [deg].
-        altitude_m (np.ndarray): Uniform, ascending geometric altitudes of the profile [m].
+        altitude_m (np.ndarray | None): Uniform, ascending geometric altitudes of the profile [m];
+            default every 500 m from 0 to the top level (:func:`default_altitude_grid`).
         epoch_utc (datetime | None): Time (UTC); default the event time of the subset.
         surface (Era5SurfaceSubset | None): ERA5 near-surface fields at the same hours.
+        taper_m (float): Height above the top over which the wind falls to zero [m].
 
     Returns:
         WindProfile: Wind in ECEF axes.
@@ -531,17 +540,28 @@ def profile_from_era5(
         east = np.concatenate([[near.east_10m, near.east_100m], east[above]])
         north = np.concatenate([[near.north_10m, near.north_100m], north[above]])
         up = np.concatenate([[0.0, 0.0], up[above]])
-    altitude = np.asarray(altitude_m, dtype=float)
-    above_top = altitude > heights[-1]
-    components = []
-    for values in (east, north, up):
-        interpolated = np.interp(altitude, heights, values)
-        interpolated[above_top] = 0.0
-        components.append(interpolated)
+    top = float(heights[-1])
+    altitude = default_altitude_grid(top) if altitude_m is None else np.asarray(altitude_m, dtype=float)
+    # 1 at and below the top level, falling linearly to 0 over taper_m above it (np.interp holds the top value)
+    above = np.maximum(altitude - top, 0.0)
+    scale = np.clip(1.0 - above / taper_m, 0.0, 1.0) if taper_m > 0.0 else (above == 0.0).astype(float)
+    components = [np.interp(altitude, heights, values) * scale for values in (east, north, up)]
     velocity = np.array(
         [enu_to_ecef_vector(e, n, u, lat_deg, lon_deg % 360.0) for e, n, u in zip(*components, strict=True)]
     )
-    return WindProfile(altitude_m=altitude, velocity_ecef=velocity)
+    return WindProfile(altitude_m=altitude, velocity_ecef=velocity, taper_m=taper_m)
+
+
+PROFILE_STEP_M = 500.0
+"""Spacing of the default altitude grid of an ERA5 profile [m] (as the GFS profile of the thesis)."""
+
+
+def default_altitude_grid(top_m: float, step_m: float = PROFILE_STEP_M) -> np.ndarray:
+    """Altitudes every ``step_m`` from 0 to the highest multiple of ``step_m`` at or below ``top_m`` [m].
+
+    The nodes below 30 km are those of the former 0-30 km grid, so the winds there do not change (issue #40).
+    """
+    return np.arange(0.0, math.floor(top_m / step_m) * step_m + 1.0, step_m)
 
 
 def cache_path(
