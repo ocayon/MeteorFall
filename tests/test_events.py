@@ -59,7 +59,8 @@ def test_calibrated_hamburg_fragments_where_brown_et_al_saw_the_flares(observati
     properties = mf.hamburg_2018_calibrated()
     result = mf.simulate_fall(observation, properties, atmosphere, wind, mf.NumpyRandomSource(4))
     main = [b for b in breakup_table(result, atmosphere) if b.main_body]
-    assert [b.height_m / 1e3 for b in main] == pytest.approx([48.0, 26.5, 22.6], abs=0.01)
+    # The observed 48.0, 26.5 and 22.6 km, above the geoid, plus N = -34 m
+    assert [b.height_m / 1e3 for b in main] == pytest.approx([47.966, 26.466, 22.566], abs=0.01)
     # The model's pressures at the observed heights match Brown et al.: ~0.3, > 5, > 7 MPa
     assert main[0].dynamic_pressure_pa == pytest.approx(0.3e6, rel=0.15)
     assert main[1].dynamic_pressure_pa > 5e6 and main[2].dynamic_pressure_pa > 6.5e6

@@ -21,7 +21,7 @@ def test_hamburg_case():
     assert case.observation.entry_speed_m_s == 15830.0
     assert case.meteoroid_variants == ["calibrated", "thesis"]
     calibrated = case.meteoroid()
-    assert [e.height_m for e in calibrated.events] == [48000.0, 26500.0, 22600.0]
+    assert [e.height_m for e in calibrated.events] == [47966.0, 26466.0, 22566.0]  # observed heights plus N
     assert all(math.isinf(e.dynamic_pressure_pa) for e in calibrated.events)
     assert calibrated.events[-1].terminal
     assert case.meteoroid("thesis").events == ()

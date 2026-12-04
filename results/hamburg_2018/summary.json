@@ -4,19 +4,19 @@
   "mode": "full flight",
   "configuration": "meteoroid 'calibrated', ERA5 wind, terrain, 1000 runs with sampled inputs",
   "orbit": {
-    "a_au": 2.72547445390145,
-    "e": 0.6601540459699935,
-    "i_deg": 0.5959965202672061,
-    "raan_deg": 296.41339551192766,
-    "argp_deg": 211.6793393427965,
-    "q_au": 0.9262414659705492,
-    "aphelion_au": 4.5247074418323505,
-    "tisserand_jupiter": 2.996215309716242,
+    "a_au": 2.7254555108513863,
+    "e": 0.6601516858504789,
+    "i_deg": 0.5959774828792102,
+    "raan_deg": 296.41338902937457,
+    "argp_deg": 211.6793820876151,
+    "q_au": 0.9262414606523655,
+    "aphelion_au": 4.524669561050407,
+    "tisserand_jupiter": 2.9962278058033878,
     "neo_group": "Apollo",
-    "geocentric_speed_km_s": 11.10528413018783,
+    "geocentric_speed_km_s": 11.105254815432502,
     "geocentric_radiant_ra_dec_deg": [
-      74.32677911494538,
-      24.69146150947371
+      74.32684430063043,
+      24.691407072654435
     ]
   },
   "source_region": {
@@ -27,72 +27,76 @@
       "middle": 0.9582,
       "outer": 0.0418
     },
-    "tisserand_median": 2.996488573429451,
-    "tisserand_std": 0.03569381892595712,
+    "tisserand_median": 2.996501061613167,
+    "tisserand_std": 0.03569384277150183,
     "fraction_tisserand_below_3": 0.5417
   },
   "orbit_clones": {
     "a": {
-      "median": 2.7251665415669346,
-      "std": 0.05492396153946197
+      "median": 2.7251475844723005,
+      "std": 0.054923177629456976
     },
     "e": {
-      "median": 0.6601027422805301,
-      "std": 0.006607627819250924
+      "median": 0.6601003808205206,
+      "std": 0.0066076260953698614
     },
     "i": {
-      "median": 0.5968734710680403,
-      "std": 0.13303279292987938
+      "median": 0.5968544075069008,
+      "std": 0.1330327845886269
     },
     "raan": {
-      "median": 296.4136936786223,
-      "std": 0.04455893563715798
+      "median": 296.41368720621705,
+      "std": 0.044561560652143895
     },
     "argp": {
-      "median": 211.69103506250767,
-      "std": 0.3944670115215147
+      "median": 211.69107950413888,
+      "std": 0.39446705307769925
     },
     "q": {
-      "median": 0.926235301220973,
-      "std": 0.0012834664532897174
+      "median": 0.9262352957941576,
+      "std": 0.0012834661131663825
     },
     "Q": {
-      "median": 4.523827410562028,
-      "std": 0.10887939703542544
+      "median": 4.523789619553405,
+      "std": 0.10887793783390359
     },
     "T_J": {
-      "median": 2.996488573429451,
-      "std": 0.035833565421124536
+      "median": 2.996501061613167,
+      "std": 0.035833598925289235
     }
   },
   "strewn_field": {
     "runs": 1000,
     "ground_fragments_per_run": 77.971,
-    "ground_mass_per_run_kg": 2.147446561687312,
-    "largest_fragment_kg": 0.37948289351036146,
+    "ground_mass_per_run_kg": 2.1474524575514513,
+    "largest_fragment_kg": 0.37948390668435084,
     "mass_range_kg": [
       0.001,
       0.11
     ],
-    "median_along_km": -3.9133151538854807,
-    "mean_cross_km": -0.3724326621408545,
-    "cross_spread_km": 0.4888221325410987,
-    "along_km_per_decade": 2.627650731929739,
-    "representative_run": 470,
+    "median_along_km": -3.9163855874393905,
+    "mean_cross_km": -0.3704077424709431,
+    "cross_spread_km": 0.4891147131329232,
+    "along_km_per_decade": 2.6226358739273774,
+    "representative_run": 934,
     "sensitivity": {
-      "azimuth_offset_deg": 0.016734211461314867,
-      "event_height_offset_m": -0.05972677185457256,
-      "slope_offset_deg": -0.01111869108367529,
-      "speed_offset_m_s": -0.019213620734528248,
-      "wind_index": 0.1742047070845416,
-      "run-to-run spread of the median along-track position [km]": 0.6265827191821172
+      "azimuth_offset_deg": 0.01678426868918101,
+      "event_height_offset_m": -0.060092662448416816,
+      "slope_offset_deg": -0.010928082614076979,
+      "speed_offset_m_s": -0.01908516077319703,
+      "wind_index": 0.17445113736598178,
+      "run-to-run spread of the median along-track position [km]": 0.6256587736602236
     }
   },
-  "luminous_end_km": 19.497902287657276,
+  "luminous_end_km": 20.753063531338185,
   "finds": {
     "n_compared": 22,
     "covered_fraction": 0.8636363636363636,
-    "mean_hit_fraction": 0.2136818181818182,
-    "median_log10_mass_ratio": -0.6684079418175533
+    "mean_hit_fraction": 0.21286363636363637,
+    "median_log10_mass_ratio": -0.6684089541543983,
+    "found_median_mass_kg": 0.016665,
+    "model_median_mass_kg": 0.0101960571335206,
+    "along_offset_of_found_masses_km": -2.0404318022311108,
+    "cross_offset_of_found_masses_km": 0.11417241561869243
   }
 }

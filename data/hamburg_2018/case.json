@@ -19,16 +19,17 @@
     "start": {
       "lat_deg": 42.32,
       "lon_deg": -83.567,
-      "height_m": 83020.0
+      "height_m": 82985.3
     },
     "end": {
       "lat_deg": 42.451,
       "lon_deg": -83.857,
-      "height_m": 19730.0
+      "height_m": 19695.75
     },
+    "height_note": "Heights above the WGS84 ellipsoid: Table 2 gives 83.02 and 19.73 km, 'referenced to the WGS84 geoid', taken as the EGM96 geoid (inferred: the solver is WMPL's Monte Carlo line-of-sight method of Vida et al., whose heights are above the EGM96 geoid since May 2019; before that it took the station heights as ellipsoidal, which gives heights above sea level for sea-level station heights; the paper gives no station heights). The EGM96 geoid height N is added: -34.70 m at the start, -34.25 m at the end (GeographicLib).",
     "entry_speed_m_s": 15830.0,
-    "ground_height_m": 260.0,
-    "ground_height_note": "Flat ground of the thesis; it is the height above sea level under the end point (226 m above the ellipsoid). The terrain grid replaces it."
+    "ground_height_m": 225.75,
+    "ground_height_note": "Flat ground of the thesis, 260 m above sea level under the end point, plus N = -34.25 m; the terrain grid replaces it."
   },
   "trajectory_uncertainty": {
     "source": "Brown et al. (2019), Table 2: best overall estimate (fit-only lower bounds 0.02 deg, 0.13 deg, 10 m/s)",
@@ -78,7 +79,7 @@
   },
   "meteoroid": {
     "calibrated": {
-      "source": "Brown et al. (2019): 225 kg best fit, K and sigma of their FM model; fragmentation events at the observed heights (48 km minor; flare 1 onset 26.5 km, ~50 % to dust; flare 2 onset 22.6 km, terminal, > 90 % to dust). Shed-fragment fractions and counts are not observed (set for ~2 kg on the ground).",
+      "source": "Brown et al. (2019): 225 kg best fit, K and sigma of their FM model; fragmentation events at the observed heights (48 km minor; flare 1 onset 26.5 km, ~50 % to dust; flare 2 onset 22.6 km, terminal, > 90 % to dust). Shed-fragment fractions and counts are not observed (set for ~2 kg on the ground). Event heights are above the ellipsoid: the observed heights plus the EGM96 geoid height along the track (-34.4 m at 48 km, -34.3 m at 26.5 and 22.6 km), as for the trajectory.",
       "mass_kg": 225.0,
       "shape_density_coefficient": 0.0046,
       "ablation_coefficient": 4e-09,
@@ -87,7 +88,7 @@
       "strength_scaling_exponent": 0.25,
       "events": [
         {
-          "height_m": 48000.0,
+          "height_m": 47966.0,
           "dust_fraction": [
             0.003,
             0.007
@@ -99,7 +100,7 @@
           "n_fragments": 10
         },
         {
-          "height_m": 26500.0,
+          "height_m": 26466.0,
           "dust_fraction": [
             0.4,
             0.6
@@ -111,7 +112,7 @@
           "n_fragments": 20
         },
         {
-          "height_m": 22600.0,
+          "height_m": 22566.0,
           "dust_fraction": [
             0.97,
             0.995

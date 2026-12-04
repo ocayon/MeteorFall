@@ -83,11 +83,11 @@
   "dark_flight_release": [
     {
       "label": "end of luminous flight",
-      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_end_{sphere,brick,cone}/2023CX1_df_params.txt (WMPL dark-flight input; identical apart from the shape): ejection at 19.427 km, 3.5 km/s, radiant azimuth 282.334441 deg, altitude 48.713874 deg; reference time 02:59:13.797314 UTC plus 8.496 s. Heights above the WGS84 ellipsoid (WMPL). This release point is about 200 m below and 1 deg in azimuth from the post-flare segment of Table 3 (283.34 +- 0.12 deg): the dark-flight runs used a different trajectory fit.",
+      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_end_{sphere,brick,cone}/2023CX1_df_params.txt (WMPL dark-flight input; identical apart from the shape): ejection at 19.427 km, 3.5 km/s, radiant azimuth 282.334441 deg, altitude 48.713874 deg; reference time 02:59:13.797314 UTC plus 8.496 s. Heights above the WGS84 ellipsoid: the files' values come from wmpl.Utils.SampleTrajectoryPositions (comment in the files), whose heights are above the EGM96 geoid (mean sea level), as WMPL's since 2019; their end_ht of 0.1 km is the ground above sea level (142 m above the ellipsoid in terrain.npz). The geoid height N = +45.14 m is added (GeographicLib). This release point is then about 155 m below and 1 deg in azimuth from the post-flare segment of Table 3 (283.34 +- 0.12 deg): the dark-flight runs used a different trajectory fit.",
       "epoch_utc": "2023-02-13T02:59:22.293314",
       "lat_deg": 49.789882,
       "lon_deg": 0.79771,
-      "height_m": 19427.0,
+      "height_m": 19472.14,
       "speed_m_s": 3500.0,
       "radiant_azimuth_deg": 282.334441,
       "radiant_elevation_deg": 48.713874,
@@ -114,11 +114,11 @@
     },
     {
       "label": "main flare (27.7 km)",
-      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_frag_27.7km_{sphere,brick,cone}/2023CX1_df_params.txt: ejection at 27.727 km, 12.5 km/s, radiant azimuth 282.253738 deg, altitude 48.784082 deg; reference time 02:59:13.797314 UTC plus 7.199 s. The paper places the two flare peaks at 29.4 and 28.1 km (Table 4) and the acoustic source at 27.9 +- 1.0 km.",
+      "source": "Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_frag_27.7km_{sphere,brick,cone}/2023CX1_df_params.txt: ejection at 27.727 km, 12.5 km/s, radiant azimuth 282.253738 deg, altitude 48.784082 deg; reference time 02:59:13.797314 UTC plus 7.199 s. The paper places the two flare peaks at 29.4 and 28.1 km (Table 4) and the acoustic source at 27.9 +- 1.0 km. Heights above the WGS84 ellipsoid: the files' values come from wmpl.Utils.SampleTrajectoryPositions (comment in the files), whose heights are above the EGM96 geoid (mean sea level), as WMPL's since 2019; their end_ht of 0.1 km is the ground above sea level (142 m above the ellipsoid in terrain.npz). The geoid height N = +45.09 m is added (GeographicLib).",
       "epoch_utc": "2023-02-13T02:59:20.996314",
       "lat_deg": 49.80425,
       "lon_deg": 0.700403,
-      "height_m": 27727.0,
+      "height_m": 27772.09,
       "speed_m_s": 12500.0,
       "radiant_azimuth_deg": 282.253738,
       "radiant_elevation_deg": 48.784082,

@@ -14,8 +14,8 @@ L5-6 chondrite fall of 2023-02-13, 02:59 UTC, Seine-Maritime, Normandy, from ast
 
 - **Orbit:** Apollo (crosses the Earth's orbit from outside), a = 1.635 AU, e = 0.437, i = 3.43 deg; Tisserand parameter T_J = 4.190 +- 0.010 (0 % of the clones below 3).
 - **Origin:** the present semi-major axis lies in the region inside the belt's inner edge (nu6, a < 2.1 AU) (100 % of the clones); a hint, not a source (section 6).
-- **Strewn field:** 80 stones released per run, sampled over the published mass ranges; stones of 1 g-490 g centred +8.46 km along and +3.29 km across the track from the end point.
-- **Finds:** 93 finds of 1 g or more; 66 % have model stones within 250 m in some run (6 % of runs on average); where they were found, the model's stones are 1.6 times the found mass (median).
+- **Strewn field:** 80 stones released per run, sampled over the published mass ranges; stones of 1 g-490 g centred +8.49 km along and +3.29 km across the track from the end point.
+- **Finds:** 93 finds of 1 g or more; 67 % have model stones within 250 m in some run (6 % of runs on average); where they were found, the model's stones are 1.6 times the found mass (median).
 - **Material:** L5-6 ordinary chondrite.
 
 ## 1. The Fireball
@@ -43,8 +43,8 @@ No fragmentation model: stones are released where the published analysis says th
 
 | Release | Position | Height | Speed | Stones per run | Masses | Drag factor |
 |---|---|---|---|---|---|---|
-| end of luminous flight | 49.7899 deg N, 0.7977 deg E | 19.4 km | 3.5 km/s | 40 | 10 g-10 kg | 1-2 |
-| main flare (27.7 km) | 49.8043 deg N, 0.7004 deg E | 27.7 km | 12.5 km/s | 40 | 1 g-500 g | 1-2 |
+| end of luminous flight | 49.7899 deg N, 0.7977 deg E | 19.5 km | 3.5 km/s | 40 | 10 g-10 kg | 1-2 |
+| main flare (27.7 km) | 49.8043 deg N, 0.7004 deg E | 27.8 km | 12.5 km/s | 40 | 1 g-500 g | 1-2 |
 
 ## 3. Strewn Field
 
@@ -59,7 +59,7 @@ Configuration: 80 stones per run from 2 published release points, ERA5 wind, ter
 | Stones on the ground per run | 80.0 | 94 found |
 | Mass on the ground per run | 58.10 kg (stones sampled over a mass range: not a mass budget) | 1.416 kg found |
 | Largest stone (median over runs) | 8.58 kg | 490 g |
-| Median along-track position | +8.46 km | +6.30 km |
+| Median along-track position | +8.49 km | +6.30 km |
 | Mean cross-track position | +3.29 km | +4.45 km |
 | Cross-track spread | 1.01 km | 0.88 km |
 | Along-track shift per decade of mass | 2.75 km | 2.00 km |
@@ -86,41 +86,41 @@ The finds are not a complete sample: searches cover some places and not others, 
 
 | Found on | Mass | Along [km] | Cross [km] | Runs with a stone within 250 m | Model mass there (median) | log10(found / model) |
 |---|---|---|---|---|---|---|
-| not published | 2.2 g | +5.51 | +4.91 | 5 % | 2.72 g | -0.09 |
-| not published | 2 g | +5.55 | +4.86 | 6 % | 2.84 g | -0.15 |
-| not published | 2.6 g | +5.61 | +4.82 | 4 % | 3.14 g | -0.08 |
-| not published | 2.5 g | +5.63 | +4.85 | 4 % | 3.11 g | -0.09 |
-| not published | 2.2 g | +5.65 | +4.85 | 3 % | 3.06 g | -0.14 |
-| not published | 1.81 g | +5.71 | +4.74 | 4 % | 3.45 g | -0.28 |
-| not published | 1.09 g | +5.78 | +4.53 | 10 % | 4 g | -0.56 |
-| not published | 3.4 g | +5.84 | +4.47 | 10 % | 4.74 g | -0.14 |
-| not published | 2.94 g | +5.85 | +4.61 | 4 % | 3.68 g | -0.10 |
-| not published | 4.6 g | +5.85 | +4.33 | 23 % | 5.33 g | -0.06 |
-| not published | 1.87 g | +5.86 | +4.55 | 6 % | 3.87 g | -0.32 |
-| not published | 3.9 g | +5.89 | +4.38 | 14 % | 5.73 g | -0.17 |
-| not published | 4.4 g | +5.89 | +4.38 | 14 % | 5.73 g | -0.12 |
-| not published | 1.63 g | +5.92 | +4.58 | 3 % | 3.56 g | -0.34 |
-| not published | 3.07 g | +5.93 | +4.47 | 7 % | 4.95 g | -0.21 |
-| not published | 2.94 g | +5.93 | +4.70 | 1 % | 3.27 g | -0.05 |
+| not published | 2.2 g | +5.51 | +4.91 | 6 % | 2.66 g | -0.08 |
+| not published | 2 g | +5.55 | +4.86 | 6 % | 2.75 g | -0.14 |
+| not published | 2.6 g | +5.61 | +4.82 | 6 % | 3.08 g | -0.07 |
+| not published | 2.5 g | +5.63 | +4.85 | 4 % | 3 g | -0.08 |
+| not published | 2.2 g | +5.65 | +4.85 | 4 % | 2.97 g | -0.13 |
+| not published | 1.81 g | +5.71 | +4.74 | 5 % | 3.52 g | -0.29 |
+| not published | 1.09 g | +5.78 | +4.53 | 12 % | 4.23 g | -0.59 |
+| not published | 3.4 g | +5.84 | +4.47 | 12 % | 4.55 g | -0.13 |
+| not published | 2.94 g | +5.85 | +4.61 | 5 % | 3.72 g | -0.10 |
+| not published | 4.6 g | +5.85 | +4.33 | 26 % | 5.19 g | -0.05 |
+| not published | 1.87 g | +5.86 | +4.55 | 7 % | 3.86 g | -0.31 |
+| not published | 3.9 g | +5.89 | +4.38 | 16 % | 5.59 g | -0.16 |
+| not published | 4.4 g | +5.89 | +4.38 | 16 % | 5.57 g | -0.10 |
+| not published | 1.63 g | +5.92 | +4.58 | 4 % | 3.61 g | -0.35 |
+| not published | 3.07 g | +5.93 | +4.47 | 7 % | 4.86 g | -0.20 |
+| not published | 2.94 g | +5.93 | +4.70 | 2 % | 3.08 g | -0.02 |
 | not published | 2.4 g | +5.93 | +5.25 | 0 % | - | - |
 | not published | 2.1 g | +5.93 | +5.25 | 0 % | - | - |
-| 2023-03-22 | 5.1 g | +5.95 | +4.37 | 11 % | 6.09 g | -0.08 |
+| 2023-03-22 | 5.1 g | +5.95 | +4.37 | 13 % | 5.98 g | -0.07 |
 | not published | 1.8 g | +5.96 | +5.18 | 0 % | - | - |
-| not published | 2.34 g | +5.96 | +4.98 | 0 % | 3.32 g | -0.15 |
-| not published | 3.2 g | +5.97 | +5.04 | 0 % | - | - |
-| not published | 3.96 g | +5.99 | +4.62 | 2 % | 3.11 g | +0.10 |
-| not published | 2.58 g | +5.99 | +4.81 | 1 % | 3.44 g | -0.12 |
-| not published | 3.3 g | +6.00 | +4.46 | 5 % | 5.63 g | -0.23 |
+| not published | 2.34 g | +5.96 | +4.98 | 0 % | 2.8 g | -0.08 |
+| not published | 3.2 g | +5.97 | +5.04 | 0 % | 3.72 g | -0.07 |
+| not published | 3.96 g | +5.99 | +4.62 | 2 % | 3.44 g | +0.06 |
+| not published | 2.58 g | +5.99 | +4.81 | 1 % | 3.6 g | -0.14 |
+| not published | 3.3 g | +6.00 | +4.46 | 5 % | 5.02 g | -0.18 |
 | not published | 2.3 g | +6.03 | +5.04 | 0 % | - | - |
-| not published | 5.5 g | +6.04 | +4.34 | 9 % | 6.79 g | -0.09 |
-| not published | 4.4 g | +6.05 | +4.38 | 6 % | 6.53 g | -0.17 |
-| not published | 2.6 g | +6.06 | +4.46 | 4 % | 6.09 g | -0.37 |
+| not published | 5.5 g | +6.04 | +4.34 | 10 % | 6.35 g | -0.06 |
+| not published | 4.4 g | +6.05 | +4.38 | 7 % | 6.09 g | -0.14 |
+| not published | 2.6 g | +6.06 | +4.46 | 4 % | 5.78 g | -0.35 |
 | not published | 7.6 g | +6.07 | +5.37 | 0 % | - | - |
 | not published | 8.7 g | +6.07 | +5.18 | 0 % | - | - |
 | not published | 7.8 g | +6.07 | +5.18 | 0 % | - | - |
 | not published | 2.4 g | +6.08 | +4.97 | 0 % | 12.2 g | -0.71 |
-| not published | 2.1 g | +6.10 | +4.43 | 4 % | 6.94 g | -0.52 |
-| not published | 2.15 g | +6.11 | +4.62 | 1 % | 4.4 g | -0.31 |
+| not published | 2.1 g | +6.10 | +4.43 | 4 % | 6.86 g | -0.51 |
+| not published | 2.15 g | +6.11 | +4.62 | 1 % | 5.21 g | -0.38 |
 | not published | 7 g | +6.11 | +5.13 | 0 % | - | - |
 | not published | 7.1 g | +6.12 | +5.41 | 0 % | - | - |
 | not published | 5.1 g | +6.12 | +5.31 | 0 % | - | - |
@@ -132,53 +132,60 @@ The finds are not a complete sample: searches cover some places and not others, 
 | not published | 2.8 g | +6.23 | +5.27 | 0 % | - | - |
 | not published | 1.4 g | +6.23 | +5.27 | 0 % | - | - |
 | not published | 2.1 g | +6.28 | +5.47 | 0 % | - | - |
-| not published | 4.2 g | +6.30 | +4.03 | 19 % | 9.77 g | -0.37 |
+| not published | 4.2 g | +6.30 | +4.03 | 21 % | 9.33 g | -0.35 |
 | not published | 1.7 g | +6.30 | +5.17 | 0 % | - | - |
-| not published | 3.6 g | +6.31 | +3.99 | 22 % | 10.2 g | -0.45 |
+| not published | 3.6 g | +6.31 | +3.99 | 24 % | 10 g | -0.44 |
 | not published | 1.9 g | +6.32 | +5.23 | 0 % | - | - |
 | not published | 2.3 g | +6.32 | +5.62 | 0 % | - | - |
 | not published | 3.8 g | +6.33 | +5.29 | 0 % | - | - |
-| 2023-02-16 | 3.5 g | +6.34 | +4.20 | 5 % | 8.63 g | -0.39 |
+| 2023-02-16 | 3.5 g | +6.34 | +4.20 | 5 % | 8.56 g | -0.39 |
 | not published | 4.6 g | +6.40 | +5.12 | 0 % | - | - |
 | not published | 3.6 g | +6.40 | +5.12 | 0 % | - | - |
 | not published | 1.7 g | +6.40 | +4.92 | 0 % | - | - |
 | not published | 4.88 g | +6.42 | +5.06 | 0 % | - | - |
 | not published | 4.2 g | +6.42 | +5.16 | 0 % | - | - |
-| 2023-02-20 | 5 g | +6.43 | +4.29 | 2 % | 8.71 g | -0.24 |
+| 2023-02-20 | 5 g | +6.43 | +4.29 | 2 % | 8.47 g | -0.23 |
 | 2023-03-01 | 6.6 g | +6.43 | +5.80 | 0 % | - | - |
-| 2023-02-17 | 7.2 g | +6.46 | +4.24 | 2 % | 8.8 g | -0.09 |
+| 2023-02-17 | 7.2 g | +6.46 | +4.24 | 3 % | 8.71 g | -0.08 |
 | not published | 6 g | +6.49 | +5.17 | 0 % | - | - |
 | not published | 6.4 g | +6.52 | +4.95 | 0 % | - | - |
-| 2023-02-17 | 4 g | +6.55 | +4.20 | 2 % | 12.1 g | -0.48 |
-| not published | 11 g | +6.60 | +4.47 | 0 % | 11.4 g | -0.02 |
+| 2023-02-17 | 4 g | +6.55 | +4.20 | 2 % | 11.2 g | -0.45 |
+| not published | 11 g | +6.60 | +4.47 | 0 % | 11.2 g | -0.01 |
 | not published | 2.35 g | +6.61 | +5.00 | 0 % | - | - |
-| 2023-02-23 | 6 g | +6.62 | +4.33 | 1 % | 10.9 g | -0.26 |
-| 2023-02-17 | 9 g | +6.65 | +4.29 | 1 % | 11.4 g | -0.10 |
-| not published | 8.4 g | +6.65 | +4.46 | 0 % | 16.7 g | -0.30 |
-| not published | 7.1 g | +6.67 | +4.36 | 0 % | 11.2 g | -0.20 |
-| 2023-02-17 | 7.6 g | +6.68 | +4.13 | 2 % | 14.6 g | -0.28 |
-| 2023-02-24 | 5.89 g | +6.70 | +4.48 | 0 % | 11.2 g | -0.28 |
+| 2023-02-23 | 6 g | +6.62 | +4.33 | 1 % | 10.6 g | -0.25 |
+| 2023-02-17 | 9 g | +6.65 | +4.29 | 1 % | 11.2 g | -0.10 |
+| not published | 8.4 g | +6.65 | +4.46 | 0 % | 11.2 g | -0.13 |
+| not published | 7.1 g | +6.67 | +4.36 | 0 % | 10.6 g | -0.17 |
+| 2023-02-17 | 7.6 g | +6.68 | +4.13 | 2 % | 14.5 g | -0.28 |
+| 2023-02-24 | 5.89 g | +6.70 | +4.48 | 0 % | 16.7 g | -0.45 |
 | 2023-02-19 | 5.4 g | +6.71 | +4.08 | 2 % | 14.5 g | -0.43 |
-| not published | 8.56 g | +6.74 | +3.57 | 42 % | 17.8 g | -0.32 |
-| 2023-02-18 | 6 g | +6.96 | +3.64 | 17 % | 21.3 g | -0.55 |
-| 2023-02-25 | 8 g | +7.04 | +3.84 | 3 % | 16.5 g | -0.32 |
+| not published | 8.56 g | +6.74 | +3.57 | 43 % | 17.7 g | -0.31 |
+| 2023-02-18 | 6 g | +6.96 | +3.64 | 19 % | 20.4 g | -0.53 |
+| 2023-02-25 | 8 g | +7.04 | +3.84 | 4 % | 17 g | -0.33 |
 | not published | 13.4 g | +7.41 | +3.67 | 3 % | 22.1 g | -0.22 |
 | 2023-02-18 | 11 g | +7.46 | +3.65 | 3 % | 22.1 g | -0.30 |
-| not published | 7.07 g | +7.52 | +3.61 | 4 % | 23.2 g | -0.52 |
+| not published | 7.07 g | +7.52 | +3.61 | 4 % | 22.9 g | -0.51 |
 | 2023-02-28 | 20 g | +7.59 | +3.74 | 2 % | 15.9 g | +0.10 |
-| 2023-02-18 | 23.6 g | +7.63 | +3.66 | 2 % | 20.2 g | +0.07 |
-| 2023-02-18 | 18 g | +7.68 | +3.61 | 3 % | 20.8 g | -0.06 |
-| 2023-02-19 | 17 g | +7.75 | +3.41 | 8 % | 42.3 g | -0.40 |
-| 2023-02-18 | 23.8 g | +7.86 | +3.39 | 7 % | 36.1 g | -0.18 |
-| 2023-02-17 | 2 g | +7.88 | +3.55 | 3 % | 19.1 g | -0.98 |
-| not published | 14 g | +7.91 | +3.02 | 40 % | 55.5 g | -0.60 |
-| 2023-02-20 | 28 g | +8.12 | +3.86 | 6 % | 15.6 g | +0.25 |
-| 2023-02-15 | 92.6 g | +9.77 | +3.59 | 28 % | 32.3 g | +0.46 |
-| 2023-02-19 | 175 g | +10.18 | +2.22 | 47 % | 164 g | +0.03 |
-| not published | 148 g | +10.98 | +2.13 | 39 % | 229 g | -0.19 |
-| 2023-02-26 | 490 g | +12.70 | +1.41 | 26 % | 1.24 kg | -0.40 |
-| 2023-02-26 | 5.12 g | +12.70 | +1.41 | 26 % | 1.24 kg | -2.39 |
-| 2023-02-28 | 1.51 g | +12.70 | +1.41 | 26 % | 1.24 kg | -2.92 |
+| 2023-02-18 | 23.6 g | +7.63 | +3.66 | 2 % | 19.3 g | +0.09 |
+| 2023-02-18 | 18 g | +7.68 | +3.61 | 3 % | 22.9 g | -0.10 |
+| 2023-02-19 | 17 g | +7.75 | +3.41 | 8 % | 41.2 g | -0.38 |
+| 2023-02-18 | 23.8 g | +7.86 | +3.39 | 7 % | 37.5 g | -0.20 |
+| 2023-02-17 | 2 g | +7.88 | +3.55 | 4 % | 18.9 g | -0.98 |
+| not published | 14 g | +7.91 | +3.02 | 43 % | 53.5 g | -0.58 |
+| 2023-02-20 | 28 g | +8.12 | +3.86 | 6 % | 15.4 g | +0.26 |
+| 2023-02-15 | 92.6 g | +9.77 | +3.59 | 28 % | 32 g | +0.46 |
+| 2023-02-19 | 175 g | +10.18 | +2.22 | 48 % | 164 g | +0.03 |
+| not published | 148 g | +10.98 | +2.13 | 38 % | 228 g | -0.19 |
+| 2023-02-26 | 490 g | +12.70 | +1.41 | 26 % | 1.19 kg | -0.38 |
+| 2023-02-26 | 5.12 g | +12.70 | +1.41 | 26 % | 1.19 kg | -2.37 |
+| 2023-02-28 | 1.51 g | +12.70 | +1.41 | 26 % | 1.19 kg | -2.90 |
+
+**Masses and positions, separated.** The model mass at a find mixes two things: the field is sorted by mass, so a field that is shifted puts heavier or lighter stones where the finds are.
+
+|  | Model | Finds |
+|---|---|---|
+| Median mass of the stones of 1 g or more | 69.7 g | 4.4 g |
+| Where the model puts stones of each found mass, minus where it was found (median) | -0.83 km along, -0.24 km across | - |
 
 1 finds lighter than 1 g are not compared (the model follows stones of 1 g and more).
 
@@ -240,8 +247,8 @@ The belt zone of the present orbit is a hint, not an origin: after a body leaves
 |---|---|
 | Trajectory | Egal et al. (2025), Table 3, 'before the flare' segment: its beginning (first detection) and end; heights above the WGS84 ellipsoid (Table 3 caption); entry speed 14.04 +- 0.03 km/s; epoch of the first detection 02:59:13.22 UTC (Sect. 2.2) |
 | Trajectory errors | Egal et al. (2025), Table 3, beginning of the pre-flare segment (1 sigma; radiant azimuth from north and slope above the local horizon) |
-| Release: end of luminous flight | Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_end_{sphere,brick,cone}/2023CX1_df_params.txt (WMPL dark-flight input; identical apart from the shape): ejection at 19.427 km, 3.5 km/s, radiant azimuth 282.334441 deg, altitude 48.713874 deg; reference time 02:59:13.797314 UTC plus 8.496 s. Heights above the WGS84 ellipsoid (WMPL). This release point is about 200 m below and 1 deg in azimuth from the post-flare segment of Table 3 (283.34 +- 0.12 deg): the dark-flight runs used a different trajectory fit. |
-| Release: main flare (27.7 km) | Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_frag_27.7km_{sphere,brick,cone}/2023CX1_df_params.txt: ejection at 27.727 km, 12.5 km/s, radiant azimuth 282.253738 deg, altitude 48.784082 deg; reference time 02:59:13.797314 UTC plus 7.199 s. The paper places the two flare peaks at 29.4 and 28.1 km (Table 4) and the acoustic source at 27.9 +- 1.0 km. |
+| Release: end of luminous flight | Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_end_{sphere,brick,cone}/2023CX1_df_params.txt (WMPL dark-flight input; identical apart from the shape): ejection at 19.427 km, 3.5 km/s, radiant azimuth 282.334441 deg, altitude 48.713874 deg; reference time 02:59:13.797314 UTC plus 8.496 s. Heights above the WGS84 ellipsoid: the files' values come from wmpl.Utils.SampleTrajectoryPositions (comment in the files), whose heights are above the EGM96 geoid (mean sea level), as WMPL's since 2019; their end_ht of 0.1 km is the ground above sea level (142 m above the ellipsoid in terrain.npz). The geoid height N = +45.14 m is added (GeographicLib). This release point is then about 155 m below and 1 deg in azimuth from the post-flare segment of Table 3 (283.34 +- 0.12 deg): the dark-flight runs used a different trajectory fit. |
+| Release: main flare (27.7 km) | Zenodo record, Dark_flight.zip: Shape_model_Flare_vs_Endpoint/df_frag_27.7km_{sphere,brick,cone}/2023CX1_df_params.txt: ejection at 27.727 km, 12.5 km/s, radiant azimuth 282.253738 deg, altitude 48.784082 deg; reference time 02:59:13.797314 UTC plus 7.199 s. The paper places the two flare peaks at 29.4 and 28.1 km (Table 4) and the acoustic source at 27.9 +- 1.0 km. Heights above the WGS84 ellipsoid: the files' values come from wmpl.Utils.SampleTrajectoryPositions (comment in the files), whose heights are above the EGM96 geoid (mean sea level), as WMPL's since 2019; their end_ht of 0.1 km is the ground above sea level (142 m above the ellipsoid in terrain.npz). The geoid height N = +45.09 m is added (GeographicLib). |
 | Monte Carlo ranges | Fragment shapes: 1.0-2.0 times a sphere's drag, the project's standard range (as for Novo Mesto); the published dark flights bracket it with spheres, bricks and cones. Not fitted to these finds. |
 | Wind (ERA5) | 1 scenario(s): 2023-02-13 02:59 UTC |
 | Terrain | AWS Terrain Tiles (terrarium), zoom 12, 30 tiles; EGM96 geoid height +45.12 m added |
@@ -270,4 +277,4 @@ Attributions: ERA5 contains modified Copernicus Climate Change Service informati
 
 ---
 
-Generated by MeteorFall 0.1.0 (commit 91556c6) on 2026-12-04 08:15 UTC: `python scripts/analyse.py saint_pierre_le_viger_2023` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.
+Generated by MeteorFall 0.1.0 (commit 581fe32) on 2026-12-04 14:57 UTC: `python scripts/analyse.py saint_pierre_le_viger_2023` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.

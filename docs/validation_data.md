@@ -336,7 +336,7 @@ Radiosondes used by the EN papers come from the University of Wyoming archive (`
 
 ### Reference Inputs
 
-All values from the papers cited above; heights above the WGS84 ellipsoid.
+All values from the papers cited above, with heights as published. Saint-Pierre-le-Viger's are above the WGS84 ellipsoid (Table 3 of Egal et al.). Žďár's and Novo Mesto's are above the EGM96 geoid, and so, inferred, are Hamburg's. Ribbeck's and Winchcombe's datums were not checked. The cases in `data/` add the geoid height N where needed (see their `height_note`).
 
 | Event | Begin (lat, lon, h) | End (lat, lon, h) | $v_\infty$ [km/s] | Apparent radiant (α, δ) | Epoch (UT) |
 |---|---|---|---|---|---|

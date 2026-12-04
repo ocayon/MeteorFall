@@ -1,19 +1,19 @@
 # Status: What Is Validated, and How Well
 
 One page on where MeteorFall stands. The numbers come from `results/<fall>/` (1000 Monte Carlo runs and
-10 000 orbit clones per fall, ERA5 winds, terrain; commit `3e7e3ca`, Novo Mesto re-run after its heights were moved
-from the geoid to the ellipsoid). How each fall is set up is in its
+10 000 orbit clones per fall, ERA5 winds, terrain; commit `3e7e3ca`; Novo Mesto, Hamburg and Saint-Pierre-le-Viger
+re-run after their heights were moved from the geoid to the ellipsoid, issue #18). How each fall is set up is in its
 `data/<fall>/README.md`.
 
 ## The Five Falls
 
 | Fall | Strewn field from | Finds compared | Finds with a model stone within 250 m | Model mass at the finds (median) | Median along track, model / finds |
 |---|---|---|---|---|---|
-| Hamburg 2018 (H4) | Full flight, flares at the observed heights | 22 | 86 % | 4.7 × found | −3.91 / −0.53 km |
+| Hamburg 2018 (H4) | Full flight, flares at the observed heights | 22 | 86 % | 4.7 × found | −3.92 / −0.53 km |
 | Košice 2010 (H5) | Full flight, 8 published fragmentation events | 76 | 97 % | 5.0 × found | +6.08 / +6.23 km |
 | Žďár nad Sázavou 2014 (L3.9) | Full flight, 4 published fragmentation events | 3 | 100 % | 0.8 × found | −9.89 / +1.39 km |
 | Novo Mesto 2020 (L5) | 4 published release points | 3 | 100 % | 0.3 × found | −5.67 / −5.43 km |
-| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 66 % | 1.6 × found | +8.46 / +6.30 km |
+| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 67 % | 1.6 × found | +8.49 / +6.30 km |
 
 "Within 250 m" counts a find as covered if any run puts a model stone of any mass there. The model mass at a
 find is the median mass of the model stones within 250 m of it. The medians along the track compare stones in
