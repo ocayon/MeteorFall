@@ -62,6 +62,9 @@ class FragmentRecord:
         luminous_end_state (np.ndarray | None): State then, ECEF.
         track (Track | None): Dense output of the fragment's own flight while it
             was faster than the luminous speed (``IntegrationSettings.record_tracks``).
+        erosion_coefficient (float): eta the fragment flew with [s^2/m^2] (0: it only ablated).
+        ablation_coefficient (float | None): Its own sigma [s^2/m^2]; None for the meteoroid's (an eroding
+            fragment simulated by :func:`simulate_fall` always has its sigma here).
     """
 
     fragment_id: str
@@ -75,6 +78,16 @@ class FragmentRecord:
     luminous_end_time_s: float = math.nan
     luminous_end_state: np.ndarray | None = None
     track: Track | None = None
+    erosion_coefficient: float = 0.0
+    ablation_coefficient: float | None = None
+
+    def eroded_share(self) -> float:
+        """Share of the fragment's mass loss that eroded into grains: eta / (sigma + eta)."""
+        if self.erosion_coefficient == 0.0:
+            return 0.0
+        if self.ablation_coefficient is None:
+            raise ValueError(f"eroding fragment {self.fragment_id} has no ablation coefficient")
+        return self.erosion_coefficient / (self.ablation_coefficient + self.erosion_coefficient)
 
     @property
     def luminous_until_s(self) -> float:
@@ -96,6 +109,7 @@ class MassBudget:
         dust (float): Released as dust at breakups.
         below_threshold (float): Fragments dropped below the minimum mass.
         airborne (float): Fragments still in flight at the end of the window.
+        eroded (float): Eroded into grains by eroding fragments during flight.
     """
 
     initial: float
@@ -104,11 +118,13 @@ class MassBudget:
     dust: float
     below_threshold: float
     airborne: float
+    eroded: float = 0.0
 
     @property
     def residual(self) -> float:
         """Initial mass minus all sinks; zero up to round-off."""
-        return self.initial - (self.ground + self.vapour + self.dust + self.below_threshold + self.airborne)
+        return self.initial - (self.ground + self.vapour + self.dust + self.below_threshold + self.airborne
+                               + self.eroded)  # fmt: skip
 
 
 @dataclass
@@ -157,15 +173,18 @@ class FallResult:
         return np.array([r.end_time_s for r in self.ground_records])
 
     def mass_budget(self) -> MassBudget:
-        """Split the initial mass into ground, vapour, dust and lost fragments."""
+        """Split the initial mass into ground, vapour, dust, eroded grains and lost fragments."""
         # Children start where and when their parent broke up: sum their masses by birth time
         born_mass: dict[float, float] = {}
         for record in self.records[1:]:
             born_mass[record.start_time_s] = born_mass.get(record.start_time_s, 0.0) + record.start_state[6]
         end_mass = {outcome: 0.0 for outcome in Outcome}
-        vapour = dust = 0.0
+        vapour = dust = eroded = 0.0
         for record in self.records:
-            vapour += record.start_state[6] - record.end_state[6]
+            lost = record.start_state[6] - record.end_state[6]
+            share = record.eroded_share()
+            vapour += (1.0 - share) * lost
+            eroded += share * lost
             end_mass[record.outcome] += record.end_state[6]
             if record.outcome is Outcome.BREAKUP:
                 dust += record.end_state[6] - born_mass.get(record.end_time_s, 0.0)
@@ -176,6 +195,7 @@ class FallResult:
             dust=dust,
             below_threshold=end_mass[Outcome.ABLATED],
             airborne=end_mass[Outcome.TIMEOUT],
+            eroded=eroded,
         )
 
 
@@ -191,12 +211,15 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     """
     settings = dynamics.settings
     dynamics = dynamics.with_drag_factor(fragment.drag_factor)
+    dynamics = dynamics.with_mass_loss_coefficient(
+        fragment.mass_loss_coefficient(dynamics.properties.ablation_coefficient)
+    )
     if (dynamics.dynamic_pressure(fragment.state) >= fragment.strength_pa
             or geodetic_height(*fragment.state[:3]) <= fragment.trigger_height_m):
         # born past its strength or below its trigger height: breaks at once (#11), as the compiled solver
         state = np.array(fragment.state, dtype=float)
         return FragmentRecord(fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.BREAKUP, 0,
-                              fragment.drag_factor)  # fmt: skip
+                              fragment.drag_factor, **_erosion(fragment))  # fmt: skip
     terminal = dynamics.events(fragment.strength_pa, fragment.trigger_height_m)
     solution = solve_ivp(
         dynamics.rhs,
@@ -241,7 +264,13 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         luminous_end_time_s=luminous_end_time,
         luminous_end_state=np.array(crossing_states[0], dtype=float) if len(crossings) else None,
         track=track,
+        **_erosion(fragment),
     )
+
+
+def _erosion(fragment: Fragment) -> dict:
+    """The erosion and ablation coefficients of a fragment, for its record."""
+    return {"erosion_coefficient": fragment.erosion_coefficient, "ablation_coefficient": fragment.ablation_coefficient}
 
 
 _COMPILED_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP, Outcome.TIMEOUT)
@@ -268,6 +297,7 @@ def integrate_fragment_compiled(
         fragment.drag_factor,
         fragment.trigger_height_m,
         record_track,
+        fragment.mass_loss_coefficient(model.ablation_coefficient),
     )
     if run.outcome == STEP_TOO_SMALL:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: step size too small")
@@ -283,6 +313,7 @@ def integrate_fragment_compiled(
         luminous_end_time_s=run.luminous_end_time_s,
         luminous_end_state=run.luminous_end_state,
         track=run.track,
+        **_erosion(fragment),
     )
 
 
@@ -290,7 +321,8 @@ def _below_threshold_record(fragment: Fragment) -> FragmentRecord:
     """Record of a fragment born below the minimum mass: not integrated."""
     state = np.array(fragment.state, dtype=float)
     return FragmentRecord(
-        fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.ABLATED, 0, fragment.drag_factor
+        fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.ABLATED, 0, fragment.drag_factor,
+        **_erosion(fragment),
     )
 
 
@@ -357,6 +389,8 @@ def simulate_fall(
     dark_parent: dict[str, FragmentRecord] = {}  # fragment id -> its parent, if the parent had stopped glowing
     while pending:
         fragment = pending.pop()
+        if fragment.erosion_coefficient > 0.0 and fragment.ablation_coefficient is None:
+            fragment = replace(fragment, ablation_coefficient=properties.ablation_coefficient)  # for its record
         if fragment.state[6] < settings.min_fragment_mass_kg:
             record = _below_threshold_record(fragment)
         else:
@@ -379,7 +413,9 @@ def simulate_fall(
             conditions = BreakupConditions(
                 atmosphere.density(height), atmosphere.temperature_at(height), wind.velocity_at(height)
             )
-            parent = Fragment(fragment.fragment_id, record.end_time_s, record.end_state, fragment.strength_pa)
+            parent = Fragment(fragment.fragment_id, record.end_time_s, record.end_state, fragment.strength_pa,
+                              erosion_coefficient=fragment.erosion_coefficient,
+                              ablation_coefficient=fragment.ablation_coefficient)  # fmt: skip
             event_index = next_event.pop(fragment.fragment_id, None)
             if event_index is None:
                 children = split_in_two(

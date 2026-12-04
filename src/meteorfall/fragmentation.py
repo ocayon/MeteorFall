@@ -12,6 +12,15 @@ At a breakup the parent splits into two fragments and a dust cloud:
   Passey-Melosh cloud-dispersion floor sqrt(C), C drawn per fragment (see
   :mod:`.separation`); the primary's velocity follows from conservation of
   momentum, with the dust keeping the parent velocity.
+
+Eroding fragments (issue #2) follow the erosion model of Borovička et al. (2007), as MetSim's "EF"
+fragmentation entries (Vida et al.): an eroding fragment loses mass as
+
+    dm/dt = -K (sigma + eta) rho_a v^3 m^(2/3),
+
+of which the share sigma / (sigma + eta) ablates (vapour, the fragment's own light) and the share
+eta / (sigma + eta) erodes into grains, which glow on their own (:mod:`.grains`). eta is the erosion
+coefficient. A fragment with eta = 0 ablates as before.
 """
 
 from dataclasses import dataclass
@@ -38,6 +47,8 @@ class Fragment:
             fragment (its shape); 1 for the calibrated K.
         trigger_height_m (float): Height at which the fragment breaks up whatever
             its dynamic pressure [m]; -inf for none (used for observed events).
+        erosion_coefficient (float): eta [s^2/m^2]; 0 for a fragment that only ablates.
+        ablation_coefficient (float | None): sigma of this fragment [s^2/m^2]; None for the meteoroid's.
     """
 
     fragment_id: str
@@ -46,6 +57,13 @@ class Fragment:
     strength_pa: float
     drag_factor: float = 1.0
     trigger_height_m: float = -math.inf
+    erosion_coefficient: float = 0.0
+    ablation_coefficient: float | None = None
+
+    def mass_loss_coefficient(self, meteoroid_ablation_coefficient: float) -> float:
+        """sigma + eta of this fragment [s^2/m^2], given the meteoroid's sigma."""
+        sigma = self.ablation_coefficient if self.ablation_coefficient is not None else meteoroid_ablation_coefficient
+        return sigma + self.erosion_coefficient
 
 
 @dataclass(frozen=True)
@@ -131,7 +149,8 @@ def split_in_two(
 
     Random draws, in order: primary mass fraction, secondary mass fraction,
     the azimuth of the lateral velocity and the dispersion constant C
-    (:func:`separation_kick`).
+    (:func:`separation_kick`). Both children keep the parent's
+    erosion and ablation coefficients.
 
     Args:
         parent (Fragment): The fragment at the breakup point.
@@ -163,7 +182,9 @@ def split_in_two(
     ):
         strength = parent.strength_pa * (mass / child_mass) ** strength_scaling_exponent
         state = np.concatenate([position, child_velocity, [child_mass]])
-        children.append(Fragment(f"{parent.fragment_id}{index}", parent.time_s, state, strength))
+        children.append(Fragment(f"{parent.fragment_id}{index}", parent.time_s, state, strength,
+                                 erosion_coefficient=parent.erosion_coefficient,
+                                 ablation_coefficient=parent.ablation_coefficient))  # fmt: skip
     return children
 
 
@@ -178,9 +199,10 @@ class FragmentationEvent:
     ``dynamic_pressure_pa`` or when it descends through ``height_m``,
     whichever comes first; an event observed in a light curve is best
     anchored to its height (pressure ``math.inf``). It releases a fraction of its mass as dust (which
-    ablates at once and makes the flare), sheds a fraction as fragments, and
-    keeps the rest. A terminal event destroys the main body: everything that is
-    not dust becomes fragments. Fractions are drawn uniformly from their ranges.
+    ablates at once and makes the flare), may split off a fraction as eroding fragments (MetSim's "EF",
+    issue #2), sheds a fraction as fragments, and keeps the rest. A terminal event destroys the main
+    body: everything that is neither dust nor eroding becomes fragments. Fractions are drawn uniformly
+    from their ranges.
 
     Attributes:
         dynamic_pressure_pa (float): Dynamic pressure at the start of the event [Pa].
@@ -194,6 +216,12 @@ class FragmentationEvent:
         terminal (bool): The main body does not survive the event.
         height_m (float | None): Height of the event [m]; None for a purely
             pressure-triggered event.
+        eroding_fraction (tuple[float, float]): Range of the fraction of the main body split off as
+            eroding fragments, which then erode into grains (0 for none).
+        n_eroding (int): Number of eroding fragments, of equal mass.
+        erosion_coefficient (float): eta of the eroding fragments [s^2/m^2].
+        eroding_ablation_coefficient (float | None): sigma of the eroding fragments [s^2/m^2]; None for the
+            meteoroid's.
     """
 
     dynamic_pressure_pa: float
@@ -203,6 +231,19 @@ class FragmentationEvent:
     mass_index: float = 1.0
     terminal: bool = False
     height_m: float | None = None
+    eroding_fraction: tuple[float, float] = (0.0, 0.0)
+    n_eroding: int = 1
+    erosion_coefficient: float = 0.0
+    eroding_ablation_coefficient: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.eroding_fraction[1] > 0.0 and (self.n_eroding < 1 or self.erosion_coefficient < 0.0):
+            raise ValueError("eroding fragments need n_eroding >= 1 and a non-negative erosion coefficient")
+
+    @property
+    def erodes(self) -> bool:
+        """The event splits off eroding fragments."""
+        return self.eroding_fraction[1] > 0.0
 
     @property
     def trigger_height_m(self) -> float:
@@ -254,6 +295,11 @@ def apply_event(
     gets ``next_strength_pa``. After a terminal event the fragments keep their
     lateral kicks without a balancing main body (a small momentum excess).
 
+    Eroding fragments (``event.erodes``) take an equal share each of the eroding mass, the event's
+    erosion and ablation coefficients, and a lateral velocity and strength as the shed fragments. Their
+    random draws (the eroding fraction after the dust fraction, their directions after the shed
+    fragments') are made only for an event that erodes, so other events draw the same numbers as before.
+
     Args:
         parent (Fragment): Main body at the event (its strength is the event's pressure).
         event (FragmentationEvent): The event.
@@ -265,8 +311,8 @@ def apply_event(
 
     Returns:
         tuple[Fragment | None, list[Fragment]]: Surviving main body (None after
-        a terminal event) and the shed fragments. Ids are "<parent>[0]" for the
-        main body and "<parent>[1]", "<parent>[2]", ... for the fragments, so
+        a terminal event) and the shed fragments, then the eroding ones. Ids are "<parent>[0]" for the
+        main body and "<parent>[1]", "<parent>[2]", ... for the fragments (the eroding ones last), so
         they cannot collide with the "<parent>1", "<parent>2" of binary splits.
     """
     position = parent.state[:3]
@@ -274,12 +320,18 @@ def apply_event(
     mass = parent.state[6]
 
     dust = _draw(event.dust_fraction, random) * mass
+    eroding_mass = min(_draw(event.eroding_fraction, random) * mass, mass - dust) if event.erodes else 0.0
     if event.terminal:
-        shed_mass = mass - dust
+        shed_mass = mass - dust - eroding_mass
     else:
-        shed_mass = min(_draw(event.fragment_fraction, random) * mass, mass - dust)
-    main_mass = 0.0 if event.terminal else mass - dust - shed_mass
+        shed_mass = min(_draw(event.fragment_fraction, random) * mass, mass - dust - eroding_mass)
+    main_mass = 0.0 if event.terminal else mass - dust - eroding_mass - shed_mass
     masses = shed_mass * power_law_weights(event.n_fragments, event.mass_index, random)
+    n_shed = len(masses)
+    eroding = {"erosion_coefficient": event.erosion_coefficient,
+               "ablation_coefficient": event.eroding_ablation_coefficient}  # fmt: skip
+    if event.erodes:
+        masses = np.concatenate([masses, np.full(event.n_eroding, eroding_mass / event.n_eroding)])
     reference_mass = main_mass if main_mass > 0.0 else float(masses.max())
 
     fragments = []
@@ -290,11 +342,14 @@ def apply_event(
         momentum_shed += fragment_mass * fragment_velocity
         strength = parent.strength_pa * (mass / fragment_mass) ** strength_scaling_exponent
         state = np.concatenate([position, fragment_velocity, [fragment_mass]])
-        fragments.append(Fragment(f"{parent.fragment_id}[{index}]", parent.time_s, state, strength))
+        fragments.append(Fragment(f"{parent.fragment_id}[{index}]", parent.time_s, state, strength,
+                                  **(eroding if index > n_shed else {})))  # fmt: skip
 
     main = None
     if main_mass > 0.0:
         main_velocity = (mass * velocity - momentum_shed - dust * velocity) / main_mass
         state = np.concatenate([position, main_velocity, [main_mass]])
-        main = Fragment(f"{parent.fragment_id}[0]", parent.time_s, state, next_strength_pa)
+        main = Fragment(f"{parent.fragment_id}[0]", parent.time_s, state, next_strength_pa,
+                        erosion_coefficient=parent.erosion_coefficient,
+                        ablation_coefficient=parent.ablation_coefficient)  # fmt: skip
     return main, fragments

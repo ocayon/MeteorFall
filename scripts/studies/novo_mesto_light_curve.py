@@ -12,6 +12,11 @@ fragments ("EF") become dust; its fragments ("F") are shed as fragments. The lig
 This tests the luminous efficiency and the conversion of mass loss into light, not the fragmentation: the
 events are the authors'. The figure goes to ``docs/figures/novo_mesto_light_curve.png``.
 
+Then the eroding fragments (issue #2): MetSim's "EF" events flown as eroding fragments, with MetSim's erosion and
+ablation coefficients (``metsim_fragmentation_entries.txt``), against the same events taken as dust released at
+once, each with the grains' light as a short flare or with the grains flying (``meteorfall.grains``). The
+figure goes to ``docs/figures/novo_mesto_light_curve_erosion.png``.
+
 The heights of the data record (events, observed and MetSim curves) are above the EGM96 geoid, like WMPL's;
 the case and the model are above the WGS84 ellipsoid, so the geoid height N of the site is added to them.
 
@@ -38,6 +43,9 @@ DATA = mf.load_case("novo_mesto_2020").data_dir
 GEOID_M = mf.load_case("novo_mesto_2020").terrain.geoid_height_m
 """EGM96 geoid height N at the end point [m]: data-record heights (above the geoid) + N = heights above the ellipsoid."""
 FIGURE = Path(__file__).resolve().parents[2] / "docs" / "figures" / "novo_mesto_light_curve.png"
+EROSION_FIGURE = FIGURE.with_name("novo_mesto_light_curve_erosion.png")
+EXPOSURE_S = 1.0 / 30.0
+"""Video frame: the erosion comparison averages the model over it, as the fit does."""
 
 
 def read_table(path: Path) -> list[list[str]]:
@@ -59,14 +67,41 @@ def metsim_light_curve() -> tuple[np.ndarray, np.ndarray]:
     return values[keep, 0] + GEOID_M / 1e3, values[keep, 1]
 
 
-def metsim_meteoroid() -> mf.MeteoroidProperties:
-    """The MetSim nominal solution as a MeteorFall meteoroid with height-anchored events."""
+def metsim_entries() -> list[dict]:
+    """MetSim's fragmentation entries (``metsim_fragmentation_entries.txt``): type, height [km], number, mass [%],
+    ablation and erosion coefficients [s^2/km^2] (None where the entry leaves them unchanged)."""
+    entries = []
+    for line in (DATA / "metsim_fragmentation_entries.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        fields = [f.strip() for f in line.split("#")[0].split(",")]
+        number = lambda text: float(text) if text else None  # noqa: E731
+        entries.append({"type": fields[0], "height_km": float(fields[1]), "number": int(fields[2]),
+                        "mass_percent": float(fields[3]), "sigma": number(fields[4]), "erosion": number(fields[6])})  # fmt: skip
+    return entries
+
+
+def metsim_meteoroid(eroding: bool = False) -> mf.MeteoroidProperties:
+    """The MetSim nominal solution as a MeteorFall meteoroid with height-anchored events.
+
+    Args:
+        eroding (bool): Fly MetSim's eroding fragments ("EF") as eroding fragments, with MetSim's erosion and
+            ablation coefficients (issue #2). False: they release their mass as dust at once.
+    """
     rows = list(csv.DictReader((DATA / "metsim_fragmentation_events.csv").open(encoding="utf-8")))
+    entries = metsim_entries()
     events = []
-    for row in rows:
+    for row, entry in zip(rows, entries, strict=True):
         fraction = float(row["released_fraction"])
         height = float(row["height_m"]) + GEOID_M
-        if row["mode"] == "EF":  # eroding fragment: its grains ablate quickly, i.e. dust
+        assert abs(entry["height_km"] * 1e3 - float(row["height_m"])) < 1.0 and entry["type"] == row["mode"]
+        if row["mode"] == "EF" and eroding:
+            sigma = None if entry["sigma"] is None else entry["sigma"] * 1e-6
+            event = FragmentationEvent(math.inf, (0.0, 0.0), (0.0, 0.0), 0, height_m=height,
+                                       eroding_fraction=(fraction, fraction), n_eroding=entry["number"],
+                                       erosion_coefficient=entry["erosion"] * 1e-6,
+                                       eroding_ablation_coefficient=sigma)  # fmt: skip
+        elif row["mode"] == "EF":  # eroding fragment taken as dust: its grains ablate quickly
             event = FragmentationEvent(math.inf, (fraction, fraction), (0.0, 0.0), 0, height_m=height)
         else:  # "F": discrete fragments
             event = FragmentationEvent(math.inf, (0.0, 0.0), (fraction, fraction), int(row["number"]), mass_index=2.0,
@@ -127,6 +162,62 @@ def main() -> None:
     axes.legend(frameon=False, loc="upper left", fontsize=8.5)
     figure.savefig(FIGURE, dpi=150)
     print(f"figure: {FIGURE}")
+    erosion_comparison(observation, atmosphere, wind, observed_h, observed_m, metsim_h, metsim_m)
+
+
+def mean_deviation(curve, heights_km: np.ndarray, magnitudes: np.ndarray, band: tuple[float, float]) -> float:
+    """Mean |reference - model| [mag] at the reference points inside a height band [km]."""
+    order = np.argsort(curve.height_m)
+    finite = np.isfinite(curve.magnitude[order])
+    model = np.interp(heights_km * 1e3, curve.height_m[order][finite], curve.magnitude[order][finite])
+    inside = (heights_km > band[0]) & (heights_km < band[1])
+    return float(np.mean(np.abs(magnitudes[inside] - model[inside])))
+
+
+def erosion_comparison(observation, atmosphere, wind, observed_h, observed_m, metsim_h, metsim_m) -> None:
+    """MetSim's eroding fragments as dust at once or eroding, grains as flares or flying (issue #2)."""
+    settings = IntegrationSettings(record_tracks=True)
+    variants = {}
+    for eroding in (False, True):
+        meteoroid = metsim_meteoroid(eroding)
+        result = mf.simulate_fall(observation, meteoroid, atmosphere, wind, mf.NumpyRandomSource(1), settings)
+        dynamics = FragmentDynamics(meteoroid, atmosphere, wind, observation.ground_height_m, settings)
+        for grains in ("flare", "flight"):
+            variants[(eroding, grains)] = model_light_curve(result, dynamics, atmosphere, exposure_s=EXPOSURE_S,
+                                                            grains=grains)  # fmt: skip
+    labels = {(False, "flare"): "dust at once, flare 0.05 s", (False, "flight"): "dust at once, grains fly",
+              (True, "flare"): "eroding, flare 0.05 s", (True, "flight"): "eroding, grains fly"}  # fmt: skip
+    print("\nEroding fragments (issue #2): mean |reference - model| [mag], model averaged over a 1/30 s frame")
+    print(f"{'MetSim EF events as':>28} | {'obs 40-72 km':>12} {'obs 20-40 km':>12} | {'MetSim 40-72':>12} "
+          f"{'MetSim 20-40':>12} | {'peak':>14}")  # fmt: skip
+    for key, curve in variants.items():
+        h, m = curve.peak
+        print(f"{labels[key]:>28} | {mean_deviation(curve, observed_h, observed_m, (40, 72)):12.2f} "
+              f"{mean_deviation(curve, observed_h, observed_m, (20, 40)):12.2f} | "
+              f"{mean_deviation(curve, metsim_h, metsim_m, (40, 72)):12.2f} "
+              f"{mean_deviation(curve, metsim_h, metsim_m, (20, 40)):12.2f} | {m:6.2f} @ {h / 1e3:4.1f} km")  # fmt: skip
+
+    colors = {(False, "flare"): "#74c0fc", (False, "flight"): "#a9e34b", (True, "flare"): "#f59f00",
+              (True, "flight"): "#1c7ed6"}  # fmt: skip
+    figure, axes = plt.subplots(1, 2, figsize=(12.0, 5.0), layout="constrained", width_ratios=(1.6, 1.0))
+    for axis, (left, right) in zip(axes, ((75.0, 15.0), (42.0, 28.0))):
+        axis.scatter(observed_h, observed_m, s=8, color="#e8590c", label="Observed (video, scaled to Sesvete)",
+                     zorder=3)  # fmt: skip
+        axis.plot(metsim_h, metsim_m, color="#868e96", linewidth=2.5, alpha=0.6, label="MetSim, authors' solution")
+        for key, curve in variants.items():
+            shown = np.isfinite(curve.magnitude)
+            axis.plot(curve.height_m[shown] / 1e3, curve.magnitude[shown], color=colors[key],
+                      linewidth=1.8 if key == (True, "flight") else 1.2, label=f"MeteorFall: {labels[key]}")  # fmt: skip
+        axis.set_xlim(left, right)
+        axis.set_ylim(-9.0, -21.5)
+        axis.set_xlabel("Height [km]")
+        axis.grid(alpha=0.3)
+    axes[0].set_ylabel("Absolute magnitude")
+    axes[0].set_title("Novo Mesto (2020): MetSim's events, eroding fragments", loc="left", fontweight="bold")
+    axes[1].set_title("Main flare", loc="left")
+    axes[0].legend(frameon=False, loc="upper left", fontsize=8)
+    figure.savefig(EROSION_FIGURE, dpi=150)
+    print(f"figure: {EROSION_FIGURE}")
 
 
 if __name__ == "__main__":
