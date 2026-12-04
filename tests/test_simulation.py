@@ -18,7 +18,7 @@ def small_fall(observation, properties, atmosphere, wind) -> mf.FallResult:
 def test_small_fall_breaks_and_lands(small_fall):
     assert small_fall.n_breakups >= 1
     assert len(small_fall.ground_records) >= 1
-    assert small_fall.n_random_draws == 3 * small_fall.n_breakups
+    assert small_fall.n_random_draws == 4 * small_fall.n_breakups  # masses, azimuth, dispersion C
 
 
 def test_mass_budget_closes(small_fall):

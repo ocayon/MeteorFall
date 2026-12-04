@@ -154,6 +154,18 @@ $$
 
 ⚠ The code uses $V_T=\sqrt{C_\text{tab}}\sqrt{\rho_a/\rho_m}\,V$, drops $r_1/r_2$, looks up the table by **mass** ratio rather than radius ratio, and draws the azimuth from a biased distribution (R3, R4).
 
+**Dispersion floor (MeteorFall, [#3](https://github.com/ocayon/MeteorFall/issues/3)).** The Laurence & Deiterding tables describe two touching spheres. Below a radius ratio of 0.2 (Mach 10 and 25 tables; 0.4 at Mach 4–6) they give no speed at all: the smaller sphere stays in the larger one's shock layer. At meteor speeds that covers every fragment under about 1 % of the main body's mass ($0.2^3$), so most fragments of a power-law event left with no sideways speed. A breaking meteoroid is a cloud of fragments, though, and the cloud spreads sideways as a whole (Passey & Melosh 1980; Artemieva & Shuvalov 1996, 2001; thesis Sec. 4.9). MeteorFall therefore gives each fragment the larger of the two-sphere value and the equal-size Passey–Melosh speed:
+
+$$
+V_T = \max\!\left(\hat V_\text{LD}\!\left(\tfrac{r_2}{r_1}, \text{Ma}\right),\ \sqrt{C}\right)\sqrt{\frac{\rho_a}{\rho_m}}\;V,\qquad C \sim U(0.02,\ 0.1)\ \text{per fragment}
+$$
+
+The floor is **an assumption**. The range of $C$ is the literature range for fragment clouds, and the uniform draw within it is our choice. The floor leaves out the factor $r_1/r_2$ of the thesis form, so small fragments get the same floor as large ones and the floor errs on the low side. For a stony body at 30 km and 15 km/s the floor is 5–11 m/s, and at 50 km it is 1–3 m/s. Each fragment draws $C$ after its azimuth, so a binary split now draws four numbers and an event fragment draws two.
+
+$V$, the Mach number and the direction of $V_T$ come from the parent's velocity **relative to the air** ($\mathbf{v}-\mathbf{w}$), as in the drag. $V_T$ is perpendicular to it, and the kick is added to the ground-relative velocity. The tables and the two-sphere law are kept as they are.
+
+Egal et al. (2025) explain the small Saint-Pierre-le-Viger finds north of the band with ejection angles up to 5° at the flare. 5° is $V_T \approx 0.09\,V$, about 1 km/s at 12 km/s. With the law above that needs $C \sim 10^3$ at 30 km, far outside the range found for fragment clouds, so MeteorFall does not use the 5° ejection angle.
+
 ## Numerical Scheme
 
 - **Integrator:** Dormand–Prince RK45 (`ode45`) with `RelTol = AbsTol = 1e-8`. This was chosen from a convergence study without fragmentation. Each fragment gets a window of up to 1000 s.
@@ -264,5 +276,8 @@ The fragments sort by mass along track: heavier pieces travel further. The thesi
 - Ceplecha, Z. & ReVelle, D. O. (2005). Fragmentation model of meteoroid motion, mass loss, and radiation in the atmosphere. *Meteoritics & Planetary Science* 40(1).
 - Passey, Q. R. & Melosh, H. J. (1980). Effects of atmospheric breakup on crater field formation. *Icarus* 42.
 - Laurence, S. J. & Deiterding, R. (2011). Shock-wave surfing. *J. Fluid Mech.* 676.
+- Artemieva, N. A. & Shuvalov, V. V. (1996). Interaction of shock waves during the passage of a disrupted meteoroid through the atmosphere. *Shock Waves* 5, 359–367.
+- Artemieva, N. A. & Shuvalov, V. V. (2001). Motion of a fragmented meteoroid through the planetary atmosphere. *J. Geophys. Res.* 106(E2), 3297–3309.
+- Egal, A. et al. (2025). Catastrophic disruption of asteroid 2023 CX1 and implications for planetary defence. *Nature Astronomy* 9, 1624.
 - Wheeler, L. F., Register, P. J. & Mathias, D. L. (2017). A fragment-cloud model for asteroid breakup and atmospheric energy deposition. *Icarus* 295.
 - Curtis, H. D. (2010). *Orbital Mechanics for Engineering Students*, Ch. 4. Butterworth-Heinemann.

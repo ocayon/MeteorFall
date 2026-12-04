@@ -24,7 +24,10 @@ def test_exposure_spreads_the_light_but_keeps_its_energy(observation, atmosphere
     dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, FIT_SETTINGS)
     point = model_light_curve(result, dynamics, atmosphere, time_step_s=0.002)
     frame = model_light_curve(result, dynamics, atmosphere, time_step_s=0.002, exposure_s=0.04)
-    assert np.sum(frame.dust_w) == pytest.approx(np.sum(point.dust_w), rel=0.01)
+    # 2 ms samples of a 50 ms flare miss up to dt/tau = 4 % of its energy, depending on where the flare
+    # starts on the grid; the reference for the dust energy is sampled ten times finer
+    fine = model_light_curve(result, dynamics, atmosphere, time_step_s=0.0002)
+    assert 0.002 * np.sum(frame.dust_w) == pytest.approx(0.0002 * np.sum(fine.dust_w), rel=0.005)
     assert np.sum(frame.bodies_w) == pytest.approx(np.sum(point.bodies_w), rel=0.01)
     assert frame.dust_w.max() < point.dust_w.max()
 
