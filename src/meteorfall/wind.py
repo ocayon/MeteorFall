@@ -161,6 +161,16 @@ class WindProfile:
         velocity = enu_to_ecef_vector(east_m_s, north_m_s, 0.0, lat_deg, lon_deg)
         return cls(altitude_m=np.array([0.0, top_m]), velocity_ecef=np.vstack([velocity, velocity]))
 
+    def raised(self, dz_m: float) -> "WindProfile":
+        """The same winds with their heights raised by ``dz_m``.
+
+        Weather models give heights above mean sea level; the model works above the WGS84 ellipsoid, so a profile
+        is raised by the geoid height N of the site (issue #16). One level is added below, with the lowest wind, so
+        that the profile still reaches ground that lies below its old first level after the shift.
+        """
+        altitude = np.concatenate([[self.altitude_m[0] - self._dz], self.altitude_m]) + dz_m
+        return WindProfile(altitude_m=altitude, velocity_ecef=np.vstack([self.velocity_ecef[:1], self.velocity_ecef]))
+
     def velocity_at(self, height_m: float) -> tuple[float, float, float]:
         """Wind velocity [m/s] in ECEF axes at geodetic height ``height_m``.
 

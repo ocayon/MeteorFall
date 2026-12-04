@@ -134,3 +134,16 @@ def test_sounding_speed_units(tmp_path):
     grid = np.array([0.0, 3000.0])
     assert np.linalg.norm(profile_from_sounding(knots, 0.0, 0.0, grid).velocity_ecef[1]) == pytest.approx(20.0 * 0.514444)
     assert np.linalg.norm(profile_from_sounding(metres, 0.0, 0.0, grid).velocity_ecef[1]) == pytest.approx(20.0)
+
+
+def test_raised_profile_keeps_its_winds_and_reaches_the_ground():
+    import numpy as np
+
+    profile = mf.WindProfile(altitude_m=np.array([0.0, 500.0, 1000.0]),
+                             velocity_ecef=np.array([[1.0, 0.0, 0.0], [2.0, 0.0, 0.0], [3.0, 0.0, 0.0]]))
+    below = profile.raised(-34.0)  # Hamburg: the geoid is 34 m below the ellipsoid
+    assert below.velocity_at(250.0 - 34.0) == pytest.approx(profile.velocity_at(250.0))
+    assert below.velocity_at(-100.0) == pytest.approx((1.0, 0.0, 0.0))  # ground below the shifted first level
+    above = profile.raised(47.0)
+    assert above.velocity_at(10.0) == pytest.approx((1.0, 0.0, 0.0))  # ground below the shifted first level
+    assert above.velocity_at(1047.0) == (0.0, 0.0, 0.0)  # top moved up too

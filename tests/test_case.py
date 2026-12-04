@@ -53,3 +53,15 @@ def test_find_dates_may_be_missing(tmp_path):
     assert finds[0].found_on.isoformat() == "2023-02-15"
     assert finds[1].found_on is None and finds[1].mass_kg == 0.1482
 
+
+
+def test_winds_are_raised_to_the_ellipsoid_by_the_geoid_height():
+    """The weather models' heights are above mean sea level; the case's winds are above the ellipsoid (#16)."""
+    case = mf.load_case("novo_mesto_2020")
+    geoid_m = case.terrain.geoid_height_m
+    assert 40.0 < geoid_m < 50.0
+    for source in ("era5", "sounding"):
+        raised = case.winds(source)[0]
+        sea_level = case._winds_above_sea_level(source)[0]
+        for height in (300.0, 2000.0, 9000.0):
+            assert raised.velocity_at(height + geoid_m) == pytest.approx(sea_level.velocity_at(height), abs=1e-9)

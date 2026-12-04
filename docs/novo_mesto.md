@@ -19,22 +19,22 @@ The test has two questions:
 ## Set-up
 
 - **Release:** the common release point of the published dark flight (`dark_flight/darkflight_config.ini`): 45.86436° N, 15.05776° E, 15.8 km, 3.0 km/s, radiant azimuth 155.81° and elevation 47.39°, 4.37 s after 09:30:32.27 UTC. This is where the main terminal fragment slows to 3 km/s. Ground at 260 m, density 3400 kg/m³ (`mf.novo_mesto_2020_dark_flight_release()`). WMPL's heights are above the EGM96 geoid (mean sea level); MeteorFall works above the WGS84 ellipsoid, so the case adds the geoid height N = +46.8 m to the trajectory, the release points and the flat ground (15 847 m and 307 m above the ellipsoid).
-- **Wind:** the published WRF profile, read with `mf.profile_from_sounding`; ERA5 for comparison.
+- **Wind:** the published WRF profile, read with `mf.profile_from_sounding`; ERA5 for comparison. Both give heights above mean sea level, so they are raised by N as well (issue #16; before, the winds were 47 m too low, which moved the spheres' endpoints by 7–32 m).
 - **Atmosphere:** NRLMSISE-00 at the release.
 - **Drag:** a sphere, $K = \Gamma A \rho_m^{-2/3}$ with Ceplecha's $\Gamma(4)$ = 0.58, $A$ = 1.209 and $\rho_m$ = 3400 kg/m³, giving $K$ = 0.00310. The drag follows $\Gamma(M)$ below Mach 4 (R17). Other shapes are expressed as a factor on this $K$.
 
 ## Results
 
-**1. Spheres: MeteorFall against WMPL, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 110–270 m. WMPL's own spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
+**1. Spheres: MeteorFall against WMPL, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 100–240 m. WMPL's own spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
 
-**2. WMPL's cone** corresponds to a drag factor of 2.40–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 105 m).
+**2. WMPL's cone** corresponds to a drag factor of 2.40–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 80 m).
 
 **3. The found stones.** The table gives the distance of each stone's sphere landing point from its find, and the drag factor (relative to a sphere) that lands it closest to the find:
 
 | Stone | Sphere, WRF: distance to find | Best factor, WRF | Distance at best factor | Best factor, ERA5 | Distance |
 |---|---|---|---|---|---|
-| 48 g | 3.9 km | 2.05 | 1.3 km | 2.30 | 0.65 km |
-| 203 g | 4.6 km | 2.65 | 0.32 km | 2.90 | 0.22 km |
+| 48 g | 3.9 km | 2.05 | 1.3 km | 2.30 | 0.66 km |
+| 203 g | 4.7 km | 2.65 | 0.33 km | 2.90 | 0.21 km |
 | 469 g | 0.87 km | 0.90 | 0.75 km | 0.95 | 0.49 km |
 
 The authors found the same pattern with WMPL (their Table 5): the two small stones match cones, the large one a sphere.
@@ -43,9 +43,9 @@ The authors found the same pattern with WMPL (their Table 5): the two small ston
 
 | Release (height) | 48 g: distance to find | 203 g | 469 g |
 |---|---|---|---|
-| Common release (15.8 km), WRF | 3.9 km | 4.6 km | 0.87 km |
-| Fragment 12 (21.9 km), WRF / ERA5 | 1.24 / 0.86 km | 1.00 / 1.46 km | 3.71 / 3.26 km |
-| Fragment 14 (21.3 km), WRF / ERA5 | 1.09 / 0.88 km | 1.28 / 1.77 km | 3.45 / 2.99 km |
+| Common release (15.8 km), WRF | 3.9 km | 4.7 km | 0.87 km |
+| Fragment 12 (21.9 km), WRF / ERA5 | 1.25 / 0.86 km | 1.01 / 1.47 km | 3.70 / 3.25 km |
+| Fragment 14 (21.3 km), WRF / ERA5 | 1.10 / 0.90 km | 1.29 / 1.79 km | 3.45 / 2.98 km |
 
 The two small stones fit fragments that separated at about 21–22 km. The 469 g stone fits the main mass at 15.8 km.
 
