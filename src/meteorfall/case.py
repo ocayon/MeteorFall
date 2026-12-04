@@ -379,6 +379,8 @@ class Case:
             event_pressure_factor=_range(entry.get("event_pressure_factor")),
             event_height_offset_m=_range(entry.get("event_height_offset_m")),
             fragment_drag_factor=_range(entry.get("fragment_drag_factor")),
+            mass_factor=_range(entry.get("mass_factor")),
+            strength_factor=_range(entry.get("strength_factor")),
         )
 
 

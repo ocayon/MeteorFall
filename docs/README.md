@@ -51,3 +51,5 @@
     - Light curve: MeteorFall's brightness model against the observed curve and MetSim (0.5 mag)
 13. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
     - Ranked falls, asteroids observed before impact, databases and APIs, recommended next falls
+14. **[wide_priors.md](wide_priors.md)** - How far a trajectory alone gets: strewn fields from wide priors
+    - Unknown mass and strength drawn over wide ranges, the observed end height as a filter, against the finds of three falls

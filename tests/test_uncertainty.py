@@ -79,3 +79,27 @@ def test_event_height_offset_moves_the_observed_events(observation, atmosphere, 
         assert -300.0 <= offset <= 300.0
         heights = [b.height_m for b in breakup_table(result, atmosphere) if b.main_body]
         assert heights == pytest.approx([48.0e3 + offset, 26.5e3 + offset, 22.6e3 + offset], abs=10.0)
+
+
+def test_mass_and_strength_factors_are_drawn_log_uniformly_and_last(observation, small_body, atmosphere, wind):
+    trajectory = mf.hamburg_2018_uncertainty()
+    before = run(observation, small_body, atmosphere, wind, mf.FallUncertainty(trajectory=trajectory))
+    uncertainty = mf.FallUncertainty(trajectory=trajectory, mass_factor=(0.1, 10.0), strength_factor=(0.5, 2.0))
+    results = run(observation, small_body, atmosphere, wind, uncertainty, n_runs=3)
+    for old, new in zip(before, results):
+        # the earlier draws are untouched: the same trajectory offsets as without the new factors
+        assert new.inputs["speed_offset_m_s"] == old.inputs["speed_offset_m_s"]
+        assert 0.1 <= new.inputs["mass_factor"] <= 10.0 and 0.5 <= new.inputs["strength_factor"] <= 2.0
+        assert new.records[0].start_state[6] == pytest.approx(small_body.mass_kg * new.inputs["mass_factor"])
+    rng = np.random.default_rng(1)
+    draws = np.log10([mf.simulation._log_uniform(rng, (0.1, 10.0)) for _ in range(4000)])
+    assert np.mean(draws < 0) == pytest.approx(0.5, abs=0.03)  # half below the log-centre
+    assert np.mean(draws < -0.5) == pytest.approx(0.25, abs=0.03)  # uniform in log
+
+
+def test_case_reads_mass_and_strength_factors():
+    case = mf.load_case("hamburg_2018")
+    config = dict(case.config, monte_carlo={"mass_factor": [0.1, 10], "strength_factor": [0.3, 3]})
+    uncertainty = mf.Case(name="hamburg_2018", config=config).fall_uncertainty(())
+    assert uncertainty.mass_factor == (0.1, 10.0) and uncertainty.strength_factor == (0.3, 3.0)
+    assert case.fall_uncertainty(()).mass_factor is None  # not drawn unless asked

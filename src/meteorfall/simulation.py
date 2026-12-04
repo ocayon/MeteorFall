@@ -378,6 +378,12 @@ class FallUncertainty:
         fragment_drag_factor (tuple[float, float] | None): Range of a factor on
             K drawn for each fragment born at a breakup (its shape); the main
             body keeps the calibrated K.
+        mass_factor (tuple[float, float] | None): Range of a factor on the
+            entry mass, drawn log-uniformly: an unknown mass (e.g. a photometric
+            mass uncertain by the luminous efficiency).
+        strength_factor (tuple[float, float] | None): Range of a factor on the
+            strength of the main body, drawn log-uniformly (the thesis cascade;
+            with events, ``event_pressure_factor`` plays this role).
     """
 
     trajectory: TrajectoryUncertainty | None = None
@@ -385,6 +391,8 @@ class FallUncertainty:
     event_pressure_factor: tuple[float, float] | None = None
     event_height_offset_m: tuple[float, float] | None = None
     fragment_drag_factor: tuple[float, float] | None = None
+    mass_factor: tuple[float, float] | None = None
+    strength_factor: tuple[float, float] | None = None
 
     def draw(
         self,
@@ -421,7 +429,22 @@ class FallUncertainty:
             )
             properties = replace(properties, events=events)
             inputs["event_height_offset_m"] = offset
+        # drawn last, so that falls without them keep the same draws as before
+        if self.mass_factor is not None:
+            factor = _log_uniform(rng, self.mass_factor)
+            properties = replace(properties, mass_kg=properties.mass_kg * factor)
+            inputs["mass_factor"] = factor
+        if self.strength_factor is not None:
+            factor = _log_uniform(rng, self.strength_factor)
+            properties = replace(properties, strength_pa=properties.strength_pa * factor)
+            inputs["strength_factor"] = factor
         return observation, properties, wind, inputs
+
+
+def _log_uniform(rng: np.random.Generator, bounds: tuple[float, float]) -> float:
+    """A value drawn uniformly in log between two positive bounds."""
+    low, high = bounds
+    return float(math.exp(rng.uniform(math.log(low), math.log(high))))
 
 
 def _init_worker(observation, properties, atmosphere, wind, settings, uncertainty, terrain) -> None:
