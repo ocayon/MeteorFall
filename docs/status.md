@@ -32,10 +32,11 @@ the mass range of the finds, so with few finds (Žďár, Novo Mesto) they mostly
 The node Ω is known to better than 0.001° from WMPL and telescopes. The analytic method (Ceplecha 1987) misses it
 by 0.01–0.09°, most at low inclination (2023 CX1: i = 3.4°).
 
-**Light curve.** With the authors' fragmentation events, Novo Mesto's light curve is reproduced to 0.5 mag
-below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-curve)). Fitted to the light
-curve alone, the releases of mass reproduce it to 0.30 mag rms and place the main flare within 0.05 km of the
-authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
+**Light curve.** With the authors' fragmentation events, eroding fragments and flying grains, MeteorFall
+reproduces MetSim's Novo Mesto light curve to 0.2–0.25 mag at all heights ([novo_mesto.md](novo_mesto.md#eroding-fragments)).
+Fitted to the light curve alone, the releases of mass reproduce it to 0.28 mag rms and place the main flare
+within 0.2 km of the authors'; on a test curve made with MetSim's eroding events the fit gives back the entry
+mass to 5 % ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 
 ## What Is Validated
 

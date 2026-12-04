@@ -14,8 +14,11 @@ magnitudes against height (:func:`~meteorfall.lightcurve.model_light_curve`). Th
    main body (:func:`noticeable_releases`) are fitted as well, each between its neighbours. The other releases
    stay on the grid: together they stand for a gradual loss of mass, such as erosion.
 
-The released dust ablates at once and makes a flare; the main body that survives the last release carries on to
-the ground. Fragments that keep glowing after they separate (MetSim's "F" fragments) are not modelled: their
+The released dust ablates at once; its grains fly and slow down as single bodies (``grains="flight"``,
+:mod:`.grains`), so dust released high up glows for up to seconds, as an eroding fragment's grains do. Releases
+on the 1 km grid then reproduce a light curve made by MetSim's eroding fragments (issue #2) to 0.17 mag; eroding
+releases themselves were tried and are slower by more than a factor 30 without fitting better. The main body
+that survives the last release carries on to the ground. Fragments that keep glowing after they separate (MetSim's "F" fragments) are not modelled: their
 light is attributed to releases along the main body's path.
 
 Each evaluation flies the whole fall; the Jacobian (one flight per parameter) is flown in parallel.
@@ -85,7 +88,8 @@ class LightCurveModel:
         dust_flare_s (float): Decay time of a dust flare [s].
         efficiency (str): Luminous efficiency model.
         exposure_s (float): Exposure of the observed frames [s]; the model curve is averaged over it.
-        grains (str): Light of the released dust: ``"flare"`` or ``"flight"`` (:func:`model_light_curve`).
+        grains (str): Light of the released dust: ``"flight"`` (default: its grains fly and slow down) or
+            ``"flare"`` (:func:`model_light_curve`).
     """
 
     observation: FallObservation
@@ -97,7 +101,7 @@ class LightCurveModel:
     dust_flare_s: float = 0.05
     efficiency: str = "borovicka2020"
     exposure_s: float = 1.0 / 30.0
-    grains: str = "flare"
+    grains: str = "flight"
 
     def meteoroid_with(self, mass_kg: float, events: tuple[FragmentationEvent, ...]) -> MeteoroidProperties:
         """The meteoroid with the given entry mass and events."""
