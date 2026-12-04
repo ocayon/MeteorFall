@@ -138,6 +138,7 @@ def model_light_curve(
     dust_flare_s: float = 0.05,
     dust_grain_mass_kg: float = 1e-3,
     efficiency: str = "borovicka2020",
+    exposure_s: float = 0.0,
 ) -> LightCurve:
     """Light curve of a simulated fall.
 
@@ -155,6 +156,9 @@ def model_light_curve(
         dust_flare_s (float): Decay time of a dust flare [s] (assumption).
         dust_grain_mass_kg (float): Mass of a dust grain, for its luminous efficiency [kg] (assumption).
         efficiency (str): Luminous efficiency model, see :func:`luminous_efficiency`.
+        exposure_s (float): If positive, each sample is the mean power over the preceding exposure, as a camera
+            frame records it [s]: the dust flares exactly, the bodies as the mean of the samples in the window
+            (``round(exposure_s / time_step_s)`` of them). The curve is then continuous in the time of a breakup.
 
     Returns:
         LightCurve: The curve on a uniform time grid.
@@ -210,8 +214,18 @@ def model_light_curve(
         for t0, energy, speed, height in flares:
             ratio = 1.0 if density_at_max is None else atmosphere.density(height) / density_at_max
             tau = float(luminous_efficiency(speed, dust_grain_mass_kg, ratio, efficiency))
-            after = times >= t0
-            dust[after] += tau * energy / dust_flare_s * np.exp(-(times[after] - t0) / dust_flare_s)
+            if exposure_s > 0.0:  # energy radiated in [t - exposure, t], over the exposure
+                start = np.maximum(times - exposure_s - t0, 0.0)
+                stop = np.maximum(times - t0, 0.0)
+                dust += tau * energy * (np.exp(-start / dust_flare_s) - np.exp(-stop / dust_flare_s)) / exposure_s
+            else:
+                after = times >= t0
+                dust[after] += tau * energy / dust_flare_s * np.exp(-(times[after] - t0) / dust_flare_s)
+        if exposure_s > 0.0:
+            window = max(1, round(exposure_s / time_step_s))
+            total = np.concatenate([[0.0], np.cumsum(bodies)])
+            first = np.maximum(np.arange(1, len(times) + 1) - window, 0)
+            bodies = (total[1:] - total[first]) / window
         return bodies, dust
 
     bodies, dust = curve(None)

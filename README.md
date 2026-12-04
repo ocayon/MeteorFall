@@ -18,6 +18,7 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Material defaults by meteorite class, with sources ([materials](docs/materials.md))
 - [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
 - [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
+- [x] Entry mass and releases of mass fitted to an observed light curve ([fit](docs/novo_mesto.md#releases-fitted-to-the-light-curve))
 
 Planned work is tracked in the [issues](https://github.com/ocayon/MeteorFall/issues); [status](docs/status.md) explains what each gap costs.
 
@@ -79,7 +80,7 @@ orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
 
-Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)), `scripts/novo_mesto_light_curve.py` (the light-curve test) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
+Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)), `scripts/novo_mesto_light_curve.py` (the light-curve test), `scripts/novo_mesto_light_curve_fit.py` (releases fitted to the light curve) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
 
 ## License
 
