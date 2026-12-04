@@ -19,7 +19,8 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
 - [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
 - [x] Entry mass and releases of mass fitted to an observed light curve ([fit](docs/novo_mesto.md#releases-fitted-to-the-light-curve))
-- [ ] Trajectory and light curve from fireball videos (#30). Step 1 done: the fireball found and tracked automatically, tested on the open Ådalen videos ([video](docs/video.md))
+- [x] Camera trajectories for screened fireballs: GMN and UKMON searched automatically, other networks listed with their access route ([screening](docs/screening.md#camera-trajectories-gmn-and-ukmon))
+- [x] Fireball found and tracked in videos, tested on the open Ådalen videos ([video](docs/video.md)); calibration and triangulation are left to the networks and WMPL (#30)
 
 Planned work is tracked in the [issues](https://github.com/ocayon/MeteorFall/issues); [status](docs/status.md) explains what each gap costs.
 

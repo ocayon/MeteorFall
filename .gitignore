@@ -16,6 +16,7 @@ venv/
 data/wind/
 data/kernels/
 data/video/
+data/gmn/
 *.bsp
 *.bpc
 *.grib2

@@ -58,6 +58,7 @@
 
 15. **[screening.md](screening.md)** - Screening the CNEOS fireballs for possible meteorite falls
     - The screen, the CNEOS mass against five falls, GLM light curves and NEXRAD scans as independent checks
+    - Camera trajectories: GMN and UKMON searched for each candidate, checked on five falls; where to ask the other networks
 16. **[video.md](video.md)** - Fireball videos: finding and tracking the fireball
     - Background, two-scale detection, novelty, tracking along the line; raw light curves
     - Test on the open Ådalen videos: where it works (Larvik) and where a person is needed (Tampere)

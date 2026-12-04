@@ -13,6 +13,19 @@ both can be searched automatically:
   raw (Level II) volume scans are open on AWS (``unidata-nexrad-level2``). :func:`nexrad_sites_near` finds the
   radars within range of a fall, :func:`nexrad_scans` the scans during the dark flight. Looking for the meteorites
   in the scans is left to a person.
+
+A third source gives a trajectory rather than a check:
+
+* **Global Meteor Network.** GMN solves its multi-station meteors with WMPL and publishes one summary file a day
+  (from December 2018; ``globalmeteornetwork.org/data/traj_summary_data/daily/``, CC BY 4.0). :func:`gmn_rows_near`
+  reads the files around a date, :func:`match_gmn` finds a fireball among their rows, and
+  ``scripts/import_wmpl.py --gmn-id`` turns a match into a case. The summaries seem to hold few meteorite droppers
+  (docs/cases.md), so a match is a bonus, not the rule.
+* **UK Meteor Network.** UKMON's API lists the multi-station events of a day and, for each, the WMPL solution with a
+  page that holds the full WMPL report (``api.ukmeteors.co.uk``, CC BY 4.0). :func:`match_ukmon` finds a fireball
+  among them, and the report goes straight into ``scripts/import_wmpl.py``. These solutions are automatic: for
+  Winchcombe (2021) the UKMON report has the slope right (42.6 deg against 41.9 deg) but the speed 5 km/s too high
+  (18.7 against 13.5-13.9 km/s, McMullan et al. 2024), so a match is checked before it is used.
 """
 
 from dataclasses import dataclass, field
@@ -21,13 +34,20 @@ import ast
 import json
 import math
 import re
+from pathlib import Path
 import urllib.parse
 import urllib.request
+
+from .wmpl import GmnRow, read_gmn_rows
 
 GLM_EVENTS = "https://neo-bolide.ndc.nasa.gov/service/event/public"
 GLM_SITE = "https://neo-bolide.ndc.nasa.gov"
 NEXRAD_SITES = "https://www.ncei.noaa.gov/access/homr/file/nexrad-stations.txt"
 NEXRAD_BUCKET = "https://unidata-nexrad-level2.s3.amazonaws.com"
+GMN_DAILY = "https://globalmeteornetwork.org/data/traj_summary_data/daily/"
+GMN_CACHE = Path(__file__).resolve().parents[2] / "data" / "gmn"
+UKMON_API = "https://api.ukmeteors.co.uk/matches"
+UKMON_ARCHIVE = "https://archive.ukmeteors.co.uk"
 EARTH_RADIUS_M = 6371.0e3
 USER_AGENT = "meteorfall"
 
@@ -37,6 +57,13 @@ GLM_MATCH_S = 60.0
 GLM_MATCH_M = 300.0e3
 """Largest distance between their positions [m] (CNEOS gives the peak to 0.1 deg; GLM projects its detections
 onto a reference ellipsoid above the ground, which moves them by tens of km for a fireball far off nadir)."""
+
+GMN_MATCH_S = 60.0
+"""Largest time difference between a CNEOS peak and the beginning of a GMN trajectory of the same fireball [s]."""
+
+GMN_MATCH_M = 200.0e3
+"""Largest distance between the CNEOS peak point and the begin or end point of the GMN trajectory [m] (a steep
+dropper's GMN begin point is tens of km from its peak, a shallow one's over a hundred)."""
 
 RADAR_RANGE_M = 300.0e3
 """Radars within this distance of a fall are listed (the range searched by the AMS's automated pipeline)."""
@@ -211,3 +238,128 @@ def nexrad_scans(icao: str, start_utc: datetime, end_utc: datetime, timeout_s: f
         urls += [f"{NEXRAD_BUCKET}/{key}" for time, key in parse_scan_keys(xml) if start_utc <= time <= end_utc]
         day += timedelta(days=1)
     return sorted(urls)
+
+
+def parse_gmn_listing(html: str) -> dict[str, str]:
+    """Daily GMN summary files of the folder listing, by date (YYYYMMDD -> file name)."""
+    return {m.group(1): m.group(0) for m in re.finditer(r"traj_summary_(\d{8})_solrange_[\d.]+-[\d.]+\.txt", html)}
+
+
+def gmn_rows_near(time_utc: datetime, cache: Path = GMN_CACHE, timeout_s: float = 120.0) -> list[GmnRow] | None:
+    """The rows of the GMN daily summaries of the day before, the day of and the day after a time.
+
+    A daily file spans one degree of solar longitude, which does not start at midnight, so the neighbouring files
+    are read too. Files are cached in ``cache``. Returns None before GMN's first file (December 2018).
+    """
+    days = [(time_utc + timedelta(days=d)).strftime("%Y%m%d") for d in (-1, 0, 1)]
+    if days[2] < "20181209":
+        return None
+    cache = Path(cache)
+    wanted = {day: cache / f"traj_summary_{day}.txt" for day in days}
+    if not all(path.exists() for path in wanted.values()):
+        files = parse_gmn_listing(_get(GMN_DAILY, timeout_s).decode("utf-8", errors="replace"))
+        cache.mkdir(parents=True, exist_ok=True)
+        for day, path in wanted.items():
+            if not path.exists() and day in files:
+                path.write_bytes(_get(GMN_DAILY + files[day], timeout_s))
+    rows = []
+    for path in wanted.values():
+        if path.exists():
+            rows += read_gmn_rows(path.read_text(encoding="utf-8", errors="replace"), str(path))
+    return rows
+
+
+def match_gmn(time_utc: datetime, lat_deg: float, lon_deg: float, rows: list[GmnRow]) -> list[tuple[GmnRow, float, float]]:
+    """GMN trajectories within :data:`GMN_MATCH_S` and :data:`GMN_MATCH_M` of a fireball, nearest in time first.
+
+    Returns each match with its time difference (GMN beginning minus the fireball's time) [s] and the distance of
+    the nearer of its begin and end points [m].
+    """
+    found = {}
+    for row in rows:
+        dt = (row.begin_utc - time_utc).total_seconds()
+        if abs(dt) > GMN_MATCH_S:
+            continue
+        distance = min(distance_m(lat_deg, lon_deg, lat, lon) for lat, lon, _ in (row.begin, row.end))
+        if distance <= GMN_MATCH_M:
+            found[row.trajectory_id] = (row, dt, distance)  # the neighbouring daily files may repeat a row
+    return sorted(found.values(), key=lambda m: abs(m[1]))
+
+
+@dataclass(frozen=True)
+class UkmonEvent:
+    """A multi-station event of the UK Meteor Network.
+
+    Attributes:
+        orbname (str): UKMON's name of the event, e.g. ``20210228_215416.116_UK``.
+        time_utc (datetime): Time in the name (start of the event).
+        begin (tuple[float, float, float]): First point: latitude, longitude [deg], height [km].
+        end (tuple[float, float, float]): Last point.
+        stations (tuple[str, ...]): Stations used.
+        page_url (str): The event's page.
+        report_url (str): Its WMPL report.
+    """
+
+    orbname: str
+    time_utc: datetime
+    begin: tuple[float, float, float]
+    end: tuple[float, float, float]
+    stations: tuple[str, ...]
+    page_url: str
+    report_url: str
+
+
+def _ukmon_time(orbname: str) -> datetime:
+    """The time in a UKMON event name, "20210228_215416.116_UK" (the fraction may be missing)."""
+    match = re.match(r"(\d{8}_\d{6})(\.\d+)?", orbname)
+    if not match:
+        raise ValueError(f"not a UKMON event name: {orbname!r}")
+    return datetime.strptime(match.group(1), "%Y%m%d_%H%M%S") + timedelta(seconds=float(match.group(2) or 0.0))
+
+
+def ukmon_event(detail: dict) -> UkmonEvent:
+    """An event from UKMON's ``reqtyp=detail`` answer.
+
+    The page address may name the archive's old host, so its path is put on :data:`UKMON_ARCHIVE`; the report is
+    ``<date>_<time>_report.txt`` in the same folder.
+    """
+    orbname = detail["orbname"]
+    path = urllib.parse.urlparse(detail["urlstr"]).path
+    folder = UKMON_ARCHIVE + path.rsplit("/", 1)[0]
+    return UkmonEvent(
+        orbname=orbname,
+        time_utc=_ukmon_time(orbname),
+        begin=(float(detail["_lat1"]), float(detail["_lng1"]), float(detail["_H1"])),
+        end=(float(detail["_lat2"]), float(detail["_lng2"]), float(detail["_H2"])),
+        stations=tuple(s for s in str(detail.get("stations", "")).split(";") if s),
+        page_url=f"{folder}/index.html",
+        report_url=f"{folder}/{orbname[:15]}_report.txt",
+    )
+
+
+def match_ukmon(time_utc: datetime, lat_deg: float, lon_deg: float,
+                timeout_s: float = 60.0) -> list[tuple[UkmonEvent, float, float]]:
+    """UKMON events within :data:`GMN_MATCH_S` and :data:`GMN_MATCH_M` of a fireball, nearest in time first.
+
+    Returns each match with its time difference (UKMON minus the fireball's time) [s] and the distance of the nearer
+    of its begin and end points [m].
+    """
+    days = {(time_utc + timedelta(seconds=s)).strftime("%Y%m%d") for s in (-GMN_MATCH_S, GMN_MATCH_S)}
+    names = []
+    for day in sorted(days):
+        text = _get(f"{UKMON_API}?reqtyp=matches&reqval={day}", timeout_s).decode("utf-8", errors="replace")
+        names += [json.loads(line)["orbname"] for line in text.splitlines() if line.strip()]
+    found = []
+    for name in names:
+        try:
+            dt = (_ukmon_time(name) - time_utc).total_seconds()
+        except ValueError:
+            continue
+        if abs(dt) > GMN_MATCH_S:
+            continue
+        detail = json.loads(_get(f"{UKMON_API}?reqtyp=detail&reqval={urllib.parse.quote(name)}", timeout_s))
+        event = ukmon_event(detail)
+        distance = min(distance_m(lat_deg, lon_deg, lat, lon) for lat, lon, _ in (event.begin, event.end))
+        if distance <= GMN_MATCH_M:
+            found.append((event, dt, distance))
+    return sorted(found, key=lambda m: abs(m[1]))

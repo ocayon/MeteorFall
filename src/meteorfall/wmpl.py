@@ -312,3 +312,63 @@ def gmn_summary_excerpt(path: Path, trajectory_id: str) -> str:
     """The header and the row of one trajectory of a GMN summary, to keep in the fall's folder as its source."""
     header, row = _gmn_find(Path(path), trajectory_id)
     return "\n".join([*header, row]) + "\n"
+
+
+@dataclass(frozen=True)
+class GmnRow:
+    """The main entries of one row of a GMN trajectory summary, for finding a fireball among the rows.
+
+    Attributes:
+        trajectory_id (str): Unique trajectory identifier (for ``import_wmpl.py --gmn-id``).
+        begin_utc (datetime): Time of the first point.
+        begin (tuple[float, float, float]): First point: latitude, longitude [deg], height [km].
+        end (tuple[float, float, float]): Last point.
+        speed_km_s (float): Initial speed [km/s].
+        peak_magnitude (float): Peak absolute magnitude.
+        stations (tuple[str, ...]): Participating stations.
+        source (str): File the row was read from ("" if not known).
+    """
+
+    trajectory_id: str
+    begin_utc: datetime
+    begin: tuple[float, float, float]
+    end: tuple[float, float, float]
+    speed_km_s: float
+    peak_magnitude: float
+    stations: tuple[str, ...]
+    source: str = ""
+
+
+def read_gmn_rows(text: str, source: str = "") -> list[GmnRow]:
+    """All rows of a GMN trajectory summary (daily, monthly or yearly), with their main entries; ``source`` names
+    the file."""
+    lines = text.splitlines()
+    columns = _gmn_columns([line for line in lines if line.startswith("#")])
+
+    def index(name: str, unit: str | None = None) -> int:
+        for k, (n, u) in enumerate(columns):
+            if n == name and (unit is None or u == unit):
+                return k
+        raise ValueError(f"GMN summary: no column {name!r}")
+
+    k_time, k_speed, k_peak = index("Beginning", "UTC Time"), index("Vinit"), index("Peak")
+    k_begin = [index(name) for name in ("LatBeg", "LonBeg", "HtBeg")]
+    k_end = [index(name) for name in ("LatEnd", "LonEnd", "HtEnd")]
+    rows = []
+    for line in lines:
+        if line.startswith("#") or not line.strip():
+            continue
+        v = [c.strip() for c in line.split(";")]
+        if len(v) < len(columns):
+            continue
+        rows.append(GmnRow(
+            trajectory_id=v[0],
+            begin_utc=datetime.fromisoformat(v[k_time]),
+            begin=tuple(_gmn_float(v[k]) for k in k_begin),
+            end=tuple(_gmn_float(v[k]) for k in k_end),
+            speed_km_s=_gmn_float(v[k_speed]),
+            peak_magnitude=_gmn_float(v[k_peak]),
+            stations=tuple(s for s in v[-1].split(",") if s),
+            source=source,
+        ))  # fmt: skip
+    return rows
