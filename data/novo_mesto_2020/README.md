@@ -12,7 +12,7 @@ The data are released under the Creative Commons Attribution 4.0 International l
 | `wrf_wind_profile.txt` | `dark_flight/wrf_wind_profile.txt` | WRF wind profile at the luminous end point, in radiosonde text format. |
 | `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | WMPL dark-flight endpoints of spheres and cones of 1 g to 50 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
 
-The trajectory end points, speed and the dark-flight release point (`dark_flight/darkflight_config.ini`) are entered in `meteorfall.cases` (`novo_mesto_2020`, `novo_mesto_2020_dark_flight_release`), with their source in the docstrings.
+The trajectory end points, speed and the dark-flight release points (`dark_flight/darkflight_config.ini`, `dark_flight/fragment_resolved_endpoints.csv`) are entered in `case.json`, each with its source. The record's heights are above the EGM96 geoid, as WMPL's; `case.json` adds the geoid height N (+46.4 to +46.8 m) to put them above the WGS84 ellipsoid, as the model and the terrain are.
 
 `wmpl_report_20200228_093032.txt` is an unmodified copy of `trajectory/20200228_093032_report.txt` of the record: the WMPL trajectory solution. It is the test input of the WMPL reader (`src/meteorfall/wmpl.py`, `scripts/import_wmpl.py`).
 

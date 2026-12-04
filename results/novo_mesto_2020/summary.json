@@ -4,19 +4,19 @@
   "mode": "dark flight from release",
   "configuration": "43 stones per run from 4 published release points, ERA5 wind, terrain, 1000 runs",
   "orbit": {
-    "a_au": 1.4622095919638294,
-    "e": 0.6103767973352507,
-    "i_deg": 8.72021255407149,
-    "raan_deg": 338.9793525582535,
-    "argp_deg": 83.06759371056,
-    "q_au": 0.5697107841880634,
-    "aphelion_au": 2.3547083997395952,
-    "tisserand_jupiter": 4.388380058660201,
+    "a_au": 1.4622091769945977,
+    "e": 0.6103779529876023,
+    "i_deg": 8.719968490438886,
+    "raan_deg": 338.97935243731837,
+    "argp_deg": 83.06738522688053,
+    "q_au": 0.5697089327009485,
+    "aphelion_au": 2.354709421288247,
+    "tisserand_jupiter": 4.3883805597962,
     "neo_group": "Apollo",
-    "geocentric_speed_km_s": 19.014283594183556,
+    "geocentric_speed_km_s": 19.01430556467035,
     "geocentric_radiant_ra_dec_deg": [
-      331.1123651365538,
-      2.3561610687454584
+      331.11247489719636,
+      2.355765920075985
     ]
   },
   "source_region": {
@@ -26,87 +26,91 @@
     "belt_zones_of_present_a": {
       "inside nu6": 1.0
     },
-    "tisserand_median": 4.388322307137818,
-    "tisserand_std": 0.006498248828779148,
+    "tisserand_median": 4.38832279604064,
+    "tisserand_std": 0.006498285598725453,
     "fraction_tisserand_below_3": 0.0
   },
   "orbit_clones": {
     "a": {
-      "median": 1.4622536643872763,
-      "std": 0.0028682841916463004
+      "median": 1.4622532479713506,
+      "std": 0.0028682980726329878
     },
     "e": {
-      "median": 0.6103813049193677,
-      "std": 0.0005567970199090823
+      "median": 0.6103824596074052,
+      "std": 0.0005567947703733412
     },
     "i": {
-      "median": 8.719919267840721,
-      "std": 0.02443132233203437
+      "median": 8.719675143697422,
+      "std": 0.024431109925113572
     },
     "raan": {
-      "median": 338.9793524129274,
-      "std": 1.210190296978908e-05
+      "median": 338.97935229195417,
+      "std": 1.210266516241063e-05
     },
     "argp": {
-      "median": 83.06811094066575,
-      "std": 0.10855205375449764
+      "median": 83.0679028472903,
+      "std": 0.10855156527111211
     },
     "q": {
-      "median": 0.5697158872009616,
-      "std": 0.0006183018135555134
+      "median": 0.5697140390450455,
+      "std": 0.0006183099971326518
     },
     "Q": {
-      "median": 2.35473403530228,
-      "std": 0.005322617468120973
+      "median": 2.3547350690552564,
+      "std": 0.005322633495718968
     },
     "T_J": {
-      "median": 4.388322307137818,
-      "std": 0.006542526332641315
+      "median": 4.38832279604064,
+      "std": 0.006542566217776571
     }
   },
   "strewn_field": {
     "runs": 1000,
     "ground_fragments_per_run": 43.0,
-    "ground_mass_per_run_kg": 43.11178066507388,
-    "largest_fragment_kg": 8.31227647474569,
+    "ground_mass_per_run_kg": 43.11168330416939,
+    "largest_fragment_kg": 8.312268102659306,
     "mass_range_kg": [
       0.001,
       0.469
     ],
-    "median_along_km": -5.679262443090677,
-    "mean_cross_km": -2.091021385218907,
-    "cross_spread_km": 0.6929447571389262,
-    "along_km_per_decade": 3.620410498097339,
-    "representative_run": 691,
+    "median_along_km": -5.669588995732136,
+    "mean_cross_km": -2.097918002550278,
+    "cross_spread_km": 0.6954119887577973,
+    "along_km_per_decade": 3.6254451642778793,
+    "representative_run": 233,
     "sensitivity": {
-      "release0_azimuth_offset_deg": 0.017632122231002027,
-      "release0_elevation_offset_deg": -0.014398307559067838,
-      "release0_height_offset_m": 0.006398939269086844,
-      "release0_lat_offset_deg": 0.17326537534741845,
-      "release0_lon_offset_deg": -0.06850434848757288,
-      "release0_speed_offset_m_s": 0.03727179011880368,
-      "release1_azimuth_offset_deg": -0.001305361244569708,
-      "release1_elevation_offset_deg": -0.01731126574268941,
-      "release1_height_offset_m": 0.05579282821722759,
-      "release1_lat_offset_deg": -0.014549511023754317,
-      "release1_lon_offset_deg": 0.0350723004871339,
-      "release2_azimuth_offset_deg": -0.007416465941911355,
-      "release2_elevation_offset_deg": -0.044850222525528845,
-      "release2_height_offset_m": 0.04832970501240286,
-      "release2_lat_offset_deg": -0.053928503741314956,
-      "release2_lon_offset_deg": 0.02776899270673963,
-      "release3_azimuth_offset_deg": 0.02159947323888897,
-      "release3_elevation_offset_deg": 0.02000163699446846,
-      "release3_height_offset_m": 0.02778987159587376,
-      "release3_lat_offset_deg": 0.003651849268636175,
-      "release3_lon_offset_deg": -0.04194971353926745,
-      "run-to-run spread of the median along-track position [km]": 0.864241777302572
+      "release0_azimuth_offset_deg": 0.01762933287849762,
+      "release0_elevation_offset_deg": -0.014414506387493756,
+      "release0_height_offset_m": 0.005324302573167924,
+      "release0_lat_offset_deg": 0.173107771730912,
+      "release0_lon_offset_deg": -0.0683120375050523,
+      "release0_speed_offset_m_s": 0.03737013575707363,
+      "release1_azimuth_offset_deg": -0.0012731814106114652,
+      "release1_elevation_offset_deg": -0.017228061178075713,
+      "release1_height_offset_m": 0.05579082057298298,
+      "release1_lat_offset_deg": -0.014403441313328439,
+      "release1_lon_offset_deg": 0.03504219272291949,
+      "release2_azimuth_offset_deg": -0.007506450626734522,
+      "release2_elevation_offset_deg": -0.04476716592215251,
+      "release2_height_offset_m": 0.04847053346862419,
+      "release2_lat_offset_deg": -0.05397782566236091,
+      "release2_lon_offset_deg": 0.027812488876798207,
+      "release3_azimuth_offset_deg": 0.021634205880673794,
+      "release3_elevation_offset_deg": 0.020049021909034976,
+      "release3_height_offset_m": 0.027767637223361414,
+      "release3_lat_offset_deg": 0.0037226490730396535,
+      "release3_lon_offset_deg": -0.04191606062295786,
+      "run-to-run spread of the median along-track position [km]": 0.8654506587864284
     }
   },
   "finds": {
     "n_compared": 3,
     "covered_fraction": 1.0,
-    "mean_hit_fraction": 0.19366666666666668,
-    "median_log10_mass_ratio": 0.4804068484866765
+    "mean_hit_fraction": 0.18933333333333335,
+    "median_log10_mass_ratio": 0.4804097784703675,
+    "found_median_mass_kg": 0.203,
+    "model_median_mass_kg": 0.1333250542444478,
+    "along_offset_of_found_masses_km": 2.08876081039305,
+    "cross_offset_of_found_masses_km": 0.2004485426373661
   }
 }

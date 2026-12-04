@@ -39,7 +39,7 @@ def test_novo_mesto_case_has_no_meteoroid_but_a_release():
     assert case.meteoroid_variants == []
     with pytest.raises(ValueError, match="no meteoroid"):
         case.meteoroid()
-    assert case.dark_flight_release.height_m == 15800.0
+    assert case.dark_flight_release.height_m == 15846.83  # 15.8 km above the geoid, plus N
     assert len(case.winds("sounding")) == len(case.winds("era5")) == 1
     assert case.terrain is not None
 

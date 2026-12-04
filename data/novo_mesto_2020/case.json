@@ -18,16 +18,17 @@
     "start": {
       "lat_deg": 45.440491,
       "lon_deg": 15.323708,
-      "height_m": 72569.27
+      "height_m": 72615.71
     },
     "end": {
       "lat_deg": 45.855177,
       "lon_deg": 15.06385,
-      "height_m": 17075.37
+      "height_m": 17122.19
     },
+    "height_note": "Heights above the WGS84 ellipsoid: the report's heights are above the EGM96 geoid (its Notes), so the geoid height N is added: +46.44 m at the start, +46.82 m at the end (GeographicLib).",
     "entry_speed_m_s": 22117.0,
-    "ground_height_m": 260.0,
-    "ground_height_note": "Flat ground of the published dark flight; the terrain grid replaces it."
+    "ground_height_m": 306.82,
+    "ground_height_note": "Flat ground of the published dark flight, 260 m, taken as above the geoid like WMPL's heights, plus N = +46.82 m; the terrain grid replaces it."
   },
   "trajectory_uncertainty": {
     "source": "Table 3 of the data record (1 sigma; the azimuth and elevation are of the radiant, apparent, ground-fixed)",
@@ -72,11 +73,12 @@
       "epoch_utc": "2020-02-28T09:30:36.638919",
       "lat_deg": 45.86436,
       "lon_deg": 15.05776,
-      "height_m": 15800.0,
+      "height_m": 15846.83,
       "speed_m_s": 3000.0,
       "radiant_azimuth_deg": 155.80988,
       "radiant_elevation_deg": 47.388176,
-      "ground_height_m": 260.0,
+      "ground_height_m": 306.83,
+      "height_note": "Release and ground heights above the WGS84 ellipsoid: the data record's are above the EGM96 geoid, as WMPL's (inferred: the release comes from the same solution), so N = +46.83 m is added (GeographicLib).",
       "uncertainty": {
         "source": "dark_flight/darkflight_config.ini of the data record: dlat, dlon, dh, dv, daz, dze",
         "lat_deg": 0.002,
@@ -103,11 +105,12 @@
       "epoch_utc": "2020-02-28T09:30:36.638919",
       "lat_deg": 45.818954,
       "lon_deg": 15.087245,
-      "height_m": 21872.0,
+      "height_m": 21918.78,
       "speed_m_s": 3000.0,
       "radiant_azimuth_deg": 155.821174,
       "radiant_elevation_deg": 47.425003,
-      "ground_height_m": 260.0,
+      "ground_height_m": 306.78,
+      "height_note": "Release and ground heights above the WGS84 ellipsoid: the data record's are above the EGM96 geoid, as WMPL's (inferred: the release comes from the same solution), so N = +46.78 m is added (GeographicLib).",
       "uncertainty": {
         "source": "source_state_perturbations of the same file",
         "lat_deg": 0.0005,
@@ -132,11 +135,12 @@
       "epoch_utc": "2020-02-28T09:30:36.638919",
       "lat_deg": 45.82352,
       "lon_deg": 15.084489,
-      "height_m": 21267.0,
+      "height_m": 21313.78,
       "speed_m_s": 3000.0,
       "radiant_azimuth_deg": 155.821174,
       "radiant_elevation_deg": 47.425003,
-      "ground_height_m": 260.0,
+      "ground_height_m": 306.78,
+      "height_note": "Release and ground heights above the WGS84 ellipsoid: the data record's are above the EGM96 geoid, as WMPL's (inferred: the release comes from the same solution), so N = +46.78 m is added (GeographicLib).",
       "uncertainty": {
         "source": "source_state_perturbations of the same file",
         "lat_deg": 0.0005,
@@ -161,11 +165,12 @@
       "epoch_utc": "2020-02-28T09:30:36.638919",
       "lat_deg": 45.832676,
       "lon_deg": 15.07844,
-      "height_m": 20054.0,
+      "height_m": 20100.79,
       "speed_m_s": 3000.0,
       "radiant_azimuth_deg": 155.821174,
       "radiant_elevation_deg": 47.425003,
-      "ground_height_m": 260.0,
+      "ground_height_m": 306.79,
+      "height_note": "Release and ground heights above the WGS84 ellipsoid: the data record's are above the EGM96 geoid, as WMPL's (inferred: the release comes from the same solution), so N = +46.79 m is added (GeographicLib).",
       "uncertainty": {
         "source": "source_state_perturbations of the same file",
         "lat_deg": 0.0005,

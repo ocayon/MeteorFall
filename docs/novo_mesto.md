@@ -18,24 +18,24 @@ The test has two questions:
 
 ## Set-up
 
-- **Release:** the common release point of the published dark flight (`dark_flight/darkflight_config.ini`): 45.86436° N, 15.05776° E, 15.8 km, 3.0 km/s, radiant azimuth 155.81° and elevation 47.39°, 4.37 s after 09:30:32.27 UTC. This is where the main terminal fragment slows to 3 km/s. Ground at 260 m, density 3400 kg/m³ (`mf.novo_mesto_2020_dark_flight_release()`).
+- **Release:** the common release point of the published dark flight (`dark_flight/darkflight_config.ini`): 45.86436° N, 15.05776° E, 15.8 km, 3.0 km/s, radiant azimuth 155.81° and elevation 47.39°, 4.37 s after 09:30:32.27 UTC. This is where the main terminal fragment slows to 3 km/s. Ground at 260 m, density 3400 kg/m³ (`mf.novo_mesto_2020_dark_flight_release()`). WMPL's heights are above the EGM96 geoid (mean sea level); MeteorFall works above the WGS84 ellipsoid, so the case adds the geoid height N = +46.8 m to the trajectory, the release points and the flat ground (15 847 m and 307 m above the ellipsoid).
 - **Wind:** the published WRF profile, read with `mf.profile_from_sounding`; ERA5 for comparison.
 - **Atmosphere:** NRLMSISE-00 at the release.
 - **Drag:** a sphere, $K = \Gamma A \rho_m^{-2/3}$ with Ceplecha's $\Gamma(4)$ = 0.58, $A$ = 1.209 and $\rho_m$ = 3400 kg/m³, giving $K$ = 0.00310. The drag follows $\Gamma(M)$ below Mach 4 (R17). Other shapes are expressed as a factor on this $K$.
 
 ## Results
 
-**1. Spheres: MeteorFall against WMPL, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 130–280 m. WMPL's own spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
+**1. Spheres: MeteorFall against WMPL, same release and wind.** The endpoints of 1 g to 50 kg spheres differ by 110–270 m. WMPL's own spread from source-state uncertainty (2.5–97.5 % of 200 clones) is about 1.1 km. The two codes agree on the dark flight.
 
-**2. WMPL's cone** corresponds to a drag factor of 2.35–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 110 m).
+**2. WMPL's cone** corresponds to a drag factor of 2.40–2.45 relative to a sphere (1 g to 1 kg; the remaining distance is below 105 m).
 
 **3. The found stones.** The table gives the distance of each stone's sphere landing point from its find, and the drag factor (relative to a sphere) that lands it closest to the find:
 
 | Stone | Sphere, WRF: distance to find | Best factor, WRF | Distance at best factor | Best factor, ERA5 | Distance |
 |---|---|---|---|---|---|
 | 48 g | 3.9 km | 2.05 | 1.3 km | 2.30 | 0.65 km |
-| 203 g | 4.6 km | 2.65 | 0.33 km | 2.90 | 0.21 km |
-| 469 g | 0.89 km | 0.90 | 0.75 km | 0.95 | 0.49 km |
+| 203 g | 4.6 km | 2.65 | 0.32 km | 2.90 | 0.22 km |
+| 469 g | 0.87 km | 0.90 | 0.75 km | 0.95 | 0.49 km |
 
 The authors found the same pattern with WMPL (their Table 5): the two small stones match cones, the large one a sphere.
 
@@ -43,9 +43,9 @@ The authors found the same pattern with WMPL (their Table 5): the two small ston
 
 | Release (height) | 48 g: distance to find | 203 g | 469 g |
 |---|---|---|---|
-| Common release (15.8 km), WRF | 3.9 km | 4.6 km | 0.89 km |
-| Fragment 12 (21.9 km), WRF / ERA5 | 1.28 / 0.86 km | 0.99 / 1.42 km | 3.73 / 3.30 km |
-| Fragment 14 (21.3 km), WRF / ERA5 | 1.11 / 0.87 km | 1.27 / 1.74 km | 3.48 / 3.02 km |
+| Common release (15.8 km), WRF | 3.9 km | 4.6 km | 0.87 km |
+| Fragment 12 (21.9 km), WRF / ERA5 | 1.24 / 0.86 km | 1.00 / 1.46 km | 3.71 / 3.26 km |
+| Fragment 14 (21.3 km), WRF / ERA5 | 1.09 / 0.88 km | 1.28 / 1.77 km | 3.45 / 2.99 km |
 
 The two small stones fit fragments that separated at about 21–22 km. The 469 g stone fits the main mass at 15.8 km.
 
@@ -68,16 +68,16 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 ## Light Curve
 
-`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`. Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation.
+`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`. Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
 
 ![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
 
 | Luminous efficiency | Peak | Mean deviation from the observed curve, 20–50 km |
 |---|---|---|
 | Borovička et al. (2020): 5 % for large bodies, 2.5 % for small ones at 15 km/s | −20.41 mag at 35.1 km | 0.51 mag |
-| Ceplecha & ReVelle (2005), intrinsic | −18.39 mag at 35.1 km | 2.77 mag |
+| Ceplecha & ReVelle (2005), intrinsic | −18.39 mag at 35.1 km | 2.76 mag |
 | Observed (video, scaled to Sesvete) | −20.57 mag at 34.5 km | |
-| MetSim, same solution | −20.48 mag at 34.9 km | |
+| MetSim, same solution | −20.48 mag at 35.0 km | |
 
 - **The efficiency of Borovička et al. (2020) reproduces the main flare and everything below 40 km.** It is the efficiency of the fragmentation models of meteorite-dropping fireballs, and MeteorFall uses it by default. The intrinsic efficiency of Ceplecha & ReVelle (2005) is about five times lower: 2–3 magnitudes too faint.
 - **Above 40 km the model's flares are too sharp.** The early MetSim events are eroding fragments that shed their grains over seconds; MeteorFall releases the dust at once. The observed curve rises smoothly there. Progressive erosion would fix it.

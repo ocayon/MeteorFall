@@ -5,7 +5,7 @@ L5 chondrite fall of 2020-02-28, 09:30 UTC, south-eastern Slovenia, in daylight.
 | | |
 |---|---|
 | Date and time (UTC) | 2020-02-28 09:30:32 |
-| End of the luminous trajectory | 45.8552 deg N, 15.0639 deg E, 17.08 km (Slovenia) |
+| End of the luminous trajectory | 45.8552 deg N, 15.0639 deg E, 17.12 km (Slovenia) |
 | Meteorite | L5 ordinary chondrite |
 | Recovered | 3 stones, 0.720 kg |
 | This analysis | dark flight from release; 43 stones per run from 4 published release points, ERA5 wind, terrain, 1000 runs |
@@ -14,7 +14,7 @@ L5 chondrite fall of 2020-02-28, 09:30 UTC, south-eastern Slovenia, in daylight.
 
 - **Orbit:** Apollo (crosses the Earth's orbit from outside), a = 1.462 AU, e = 0.610, i = 8.72 deg; Tisserand parameter T_J = 4.388 +- 0.006 (0 % of the clones below 3).
 - **Origin:** the present semi-major axis lies in the region inside the belt's inner edge (nu6, a < 2.1 AU) (100 % of the clones); a hint, not a source (section 6).
-- **Strewn field:** 43 stones released per run, sampled over the published mass ranges; stones of 1 g-469 g centred -5.68 km along and -2.09 km across the track from the end point.
+- **Strewn field:** 43 stones released per run, sampled over the published mass ranges; stones of 1 g-469 g centred -5.67 km along and -2.10 km across the track from the end point.
 - **Finds:** 3 finds of 1 g or more; 100 % have model stones within 250 m in some run (19 % of runs on average); where they were found, the model's stones are 0.33 times the found mass (median).
 - **Material:** L5 ordinary chondrite.
 
@@ -24,8 +24,8 @@ The observed luminous trajectory and the radiant, reduced to the geocentric radi
 
 | Quantity | Value | 1 sigma |
 |---|---|---|
-| Start (lat, lon, height) | 45.4405 deg N, 15.3237 deg E, 72.57 km |  |
-| End (lat, lon, height) | 45.8552 deg N, 15.0639 deg E, 17.08 km |  |
+| Start (lat, lon, height) | 45.4405 deg N, 15.3237 deg E, 72.62 km |  |
+| End (lat, lon, height) | 45.8552 deg N, 15.0639 deg E, 17.12 km |  |
 | Entry speed (Earth-fixed) | 22.12 km/s | 0.014 km/s |
 | Radiant elevation, azimuth (at the end point) | 47.36 deg, 156.18 deg | 0.029 deg, 0.074 deg |
 | Apparent radiant (RA, Dec) | 331.08 deg, 5.43 deg |  |
@@ -61,10 +61,10 @@ Configuration: 43 stones per run from 4 published release points, ERA5 wind, ter
 | Stones on the ground per run | 43.0 | 3 found |
 | Mass on the ground per run | 43.11 kg (stones sampled over a mass range: not a mass budget) | 0.720 kg found |
 | Largest stone (median over runs) | 8.31 kg | 469 g |
-| Median along-track position | -5.68 km | -5.43 km |
-| Mean cross-track position | -2.09 km | -2.00 km |
-| Cross-track spread | 0.69 km | 0.62 km |
-| Along-track shift per decade of mass | 3.62 km | 6.84 km |
+| Median along-track position | -5.67 km | -5.43 km |
+| Mean cross-track position | -2.10 km | -2.00 km |
+| Cross-track spread | 0.70 km | 0.62 km |
+| Along-track shift per decade of mass | 3.63 km | 6.84 km |
 
 What moves the field (correlation of each run's drawn input with its median along-track position):
 
@@ -89,7 +89,7 @@ What moves the field (correlation of each run's drawn input with its median alon
 - release3_height_offset_m: +0.03
 - release3_lat_offset_deg: +0.00
 - release3_lon_offset_deg: -0.04
-- run-to-run spread of the median along-track position [km]: 0.86
+- run-to-run spread of the median along-track position [km]: 0.87
 
 ## 4. Recovered Meteorites
 
@@ -98,8 +98,15 @@ The finds are not a complete sample: searches cover some places and not others, 
 | Found on | Mass | Along [km] | Cross [km] | Runs with a stone within 250 m | Model mass there (median) | log10(found / model) |
 |---|---|---|---|---|---|---|
 | 2020-03-14 | 48 g | -6.52 | -2.85 | 0 % | 15.9 g | +0.48 |
-| 2020-03-04 | 203 g | -5.43 | -1.74 | 52 % | 43.1 g | +0.67 |
-| 2020-03-10 | 469 g | +0.87 | -1.41 | 6 % | 1.48 kg | -0.50 |
+| 2020-03-04 | 203 g | -5.43 | -1.74 | 50 % | 43.3 g | +0.67 |
+| 2020-03-10 | 469 g | +0.87 | -1.41 | 6 % | 1.42 kg | -0.48 |
+
+**Masses and positions, separated.** The model mass at a find mixes two things: the field is sorted by mass, so a field that is shifted puts heavier or lighter stones where the finds are.
+
+|  | Model | Finds |
+|---|---|---|
+| Median mass of the stones of 1 g or more | 133 g | 203 g |
+| Where the model puts stones of each found mass, minus where it was found (median) | +2.09 km along, +0.20 km across | - |
 
 ## 5. Orbit
 
@@ -115,7 +122,7 @@ Heliocentric elements (J2000 ecliptic) before the encounter, from the Ceplecha (
 | e | 0.6104 | 0.6104 +- 0.0006 | 0.60948 +- 0.00071 |
 | i [deg] | 8.720 | 8.720 +- 0.024 | 8.776 +- 0.021 |
 | Omega [deg] | 338.979 | 338.979 +- 0.000 | 338.993 +- 2.3e-05 |
-| omega [deg] | 83.068 | 83.068 +- 0.109 | 82.76 +- 0.11 |
+| omega [deg] | 83.067 | 83.068 +- 0.109 | 82.76 +- 0.11 |
 | q [AU] | 0.5697 | 0.5697 +- 0.0006 | 0.56817 +- 0.00047 |
 | Q [AU] | 2.355 | 2.355 +- 0.005 | 2.3417 +- 0.0067 |
 | T_J | 4.388 | 4.388 +- 0.007 | - |
@@ -193,4 +200,4 @@ Attributions: ERA5 contains modified Copernicus Climate Change Service informati
 
 ---
 
-Generated by MeteorFall 0.1.0 (commit 91556c6) on 2026-12-04 08:12 UTC: `python scripts/analyse.py novo_mesto_2020` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.
+Generated by MeteorFall 0.1.0 (commit fddb01a) on 2026-12-04 12:53 UTC: `python scripts/analyse.py novo_mesto_2020` (1000 runs, 10000 orbit clones, seed 2020). Full results: `results.npz` (every stone of every run) and `summary.json` (key numbers) in this folder.

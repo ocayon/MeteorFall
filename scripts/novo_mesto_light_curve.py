@@ -12,6 +12,9 @@ fragments ("EF") become dust; its fragments ("F") are shed as fragments. The lig
 This tests the luminous efficiency and the conversion of mass loss into light, not the fragmentation: the
 events are the authors'. The figure goes to ``docs/figures/novo_mesto_light_curve.png``.
 
+The heights of the data record (events, observed and MetSim curves) are above the EGM96 geoid, like WMPL's;
+the case and the model are above the WGS84 ellipsoid, so the geoid height N of the site is added to them.
+
     python scripts/novo_mesto_light_curve.py
 """
 
@@ -32,6 +35,8 @@ from meteorfall.fragmentation import FragmentationEvent
 from meteorfall.lightcurve import model_light_curve
 
 DATA = mf.load_case("novo_mesto_2020").data_dir
+GEOID_M = mf.load_case("novo_mesto_2020").terrain.geoid_height_m
+"""EGM96 geoid height N at the end point [m]: data-record heights (above the geoid) + N = heights above the ellipsoid."""
 FIGURE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "novo_mesto_light_curve.png"
 
 
@@ -44,14 +49,14 @@ def observed_light_curve() -> tuple[np.ndarray, np.ndarray]:
     """Height [km] and absolute magnitude of every station point."""
     rows = [row for row in read_table(DATA / "light_curve_station_scaled.csv") if len(row) >= 3 and row[0].strip()]
     values = np.array([[float(r[1]), float(r[2])] for r in rows])
-    return values[:, 0], values[:, 1]
+    return values[:, 0] + GEOID_M / 1e3, values[:, 1]
 
 
 def metsim_light_curve() -> tuple[np.ndarray, np.ndarray]:
     rows = read_table(DATA / "metsim_light_curve.csv")[1:]
     values = np.array([[float(r[1]), float(r[2])] for r in rows])
     keep = (values[:, 0] < 80.0) & (values[:, 1] < 0.0)
-    return values[keep, 0], values[keep, 1]
+    return values[keep, 0] + GEOID_M / 1e3, values[keep, 1]
 
 
 def metsim_meteoroid() -> mf.MeteoroidProperties:
@@ -60,11 +65,12 @@ def metsim_meteoroid() -> mf.MeteoroidProperties:
     events = []
     for row in rows:
         fraction = float(row["released_fraction"])
+        height = float(row["height_m"]) + GEOID_M
         if row["mode"] == "EF":  # eroding fragment: its grains ablate quickly, i.e. dust
-            event = FragmentationEvent(math.inf, (fraction, fraction), (0.0, 0.0), 0, height_m=float(row["height_m"]))
+            event = FragmentationEvent(math.inf, (fraction, fraction), (0.0, 0.0), 0, height_m=height)
         else:  # "F": discrete fragments
             event = FragmentationEvent(math.inf, (0.0, 0.0), (fraction, fraction), int(row["number"]), mass_index=2.0,
-                                       height_m=float(row["height_m"]))  # fmt: skip
+                                       height_m=height)  # fmt: skip
         events.append(event)
     mass = float(rows[0]["parent_mass_before_kg"])
     density = 3400.0
