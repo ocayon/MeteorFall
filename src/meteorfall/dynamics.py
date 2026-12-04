@@ -144,6 +144,20 @@ class FragmentDynamics:
             -k * self.properties.ablation_coefficient * abs(m) ** (2.0 / 3.0) * rho * air_speed**3,
         ]
 
+    def drag_acceleration(self, y) -> list[float]:
+        """Acceleration by the air alone [m/s^2] (the drag term of :meth:`rhs`): its work is what the meteor
+        radiates, not gravity's (issue #10)."""
+        x, yy, z, vx, vy, vz, m = y
+        height = geodetic_height(x, yy, z)
+        rho = self.atmosphere.density(height)
+        wx, wy, wz = self.wind.velocity_at(height)
+        ux, uy, uz = vx - wx, vy - wy, vz - wz
+        air_speed = math.sqrt(ux * ux + uy * uy + uz * uz)
+        cube_root_mass = math.copysign(abs(m) ** (1.0 / 3.0), m)
+        mach = air_speed / math.sqrt(GAMMA_AIR * R_AIR * self.atmosphere.temperature_at(height))
+        drag = rho * self.properties.shape_density_coefficient * drag_factor(mach) * air_speed / cube_root_mass
+        return [-drag * ux, -drag * uy, -drag * uz]
+
     def dynamic_pressure(self, y) -> float:
         """Stagnation pressure rho_a |v_r|^2 [Pa] used as breakup criterion."""
         height = geodetic_height(y[0], y[1], y[2])
@@ -183,12 +197,14 @@ class FragmentDynamics:
         def breakup(t, y):
             return strength_pa - self.dynamic_pressure(y)
 
+        breakup.direction = -1  # only as the pressure rises through the strength (#11)
         events = [ground, ablated, breakup]
         if math.isfinite(trigger_height_m):
 
             def height_trigger(t, y):
                 return geodetic_height(y[0], y[1], y[2]) - trigger_height_m
 
+            height_trigger.direction = -1
             events.append(height_trigger)
         for event in events:
             event.terminal = True

@@ -361,6 +361,9 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
     g_new = np.zeros(_N_EVENTS)
     for e in range(_N_EVENTS):
         g[e] = _event(e, y, params, log_rho, wind, terrain)
+    if g[BREAKUP] <= 0.0 or g[3] <= 0.0:  # born past its strength or below its trigger height: breaks at once (#11)
+        return (BREAKUP, t0, y.copy(), 0, t_luminous, y_luminous, track_t[:0].copy(), track_h[:0].copy(),
+                track_y[:0].copy(), track_q[:0].copy())  # fmt: skip
 
     n_steps = 0
     while t < t_bound:
@@ -445,7 +448,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
             g_new[e] = _event(e, y, params, log_rho, wind, terrain)
             up = g[e] <= 0.0 and g_new[e] >= 0.0
             down = g[e] >= 0.0 and g_new[e] <= 0.0
-            if up or down:
+            if down or (up and e < BREAKUP):  # breakups only as the pressure rises or the height falls (#11)
                 if not dense_ready:
                     _dense_coefficients(K, Q)
                     dense_ready = True
@@ -652,6 +655,19 @@ class CompiledFragmentModel:
             luminous_end_state=y_luminous if crossed else None,
             track=Track(*track) if record_track and len(track[0]) else None,
         )
+
+    def drag_accelerations(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
+        """Acceleration by the air alone, shape (3, k) [m/s^2]: the rates without gravity, Coriolis and centrifugal
+        terms. Its work is what the meteor radiates (Ceplecha & ReVelle 2005); gravity's is not (issue #10)."""
+        states = np.ascontiguousarray(states, dtype=np.float64)
+        x, y, z, vx, vy, vz = states[:6]
+        gravity = GM_EARTH / np.sqrt(x * x + y * y + z * z) ** 3
+        other = np.array([
+            -gravity * x + 2.0 * OMEGA_EARTH * vy + OMEGA_EARTH**2 * x,
+            -gravity * y - 2.0 * OMEGA_EARTH * vx + OMEGA_EARTH**2 * y,
+            -gravity * z,
+        ])  # as in _rhs
+        return self.rates(states, drag_factor)[3:6] - other
 
     def rates(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
         """Time derivatives of states, shape (7, k), for a fragment with a factor on K."""

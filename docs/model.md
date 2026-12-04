@@ -123,6 +123,8 @@ $$
 \rho_a v^2 \ge S_\text{frag}
 $$
 
+Only a rising pressure triggers it (a falling height for a breakup at an observed height). A fragment that starts with its pressure already at or above its strength, or below its trigger height, breaks at once. It does not fly on until the pressure falls back below its strength.
+
 **Strength scaling** (Weibull). Smaller pieces have smaller cracks, so they are stronger:
 
 $$
