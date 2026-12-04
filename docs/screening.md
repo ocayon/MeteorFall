@@ -1,6 +1,6 @@
 # Screening Fireballs for Possible Meteorite Falls
 
-Issue #21: find new fireballs that may have dropped meteorites, and give each a first strewn field. The screen reads the CNEOS fireball database (NASA/JPL) and flags the fireballs that peaked low and slowly over land. It looks each one up in two independent sources: the GOES satellites' bolide detections (GLM), and, for the candidates, the US weather radars. For the candidates it writes a case with wide priors, ready for `scripts/analyse.py`, together with the GLM light curves and the radar scans of the dark flight.
+Issue #21: find new fireballs that may have dropped meteorites, and give each a first strewn field. The screen reads the CNEOS fireball database (NASA/JPL) and flags the fireballs that peaked low and slowly over land. It looks each one up in two independent sources: the GOES satellites' bolide detections (GLM), and, for the candidates, the US weather radars. For the candidates it writes a case with wide priors, ready for `scripts/analyse.py`, together with the GLM light curves and the radar scans of the dark flight. That case is a trigger, not a search area: on two known falls it puts the stones 4–6 km to the side of the finds ([below](#the-automatic-case-against-the-finds)). A search area needs a triangulated trajectory from cameras or videos.
 
 ```bash
 python scripts/screen_fireballs.py --month 2026-11            # table -> results/screening/2026-11.md
@@ -95,11 +95,34 @@ Each source is searched automatically by `meteorfall.crosscheck`.
 - **Independent observations:** the GLM light curves (`glm/`) and the radar scans (`radar.json`), if there are any.
 - **Wind:** ERA5 at the time of the peak, fetched by `analyse.py`, together with the terrain.
 
-**Check on Novo Mesto.** From its CNEOS record alone, a 4-run `analyse.py --quick` put model stones of each find's mass 4–6 km from that find. The camera-based case gives about 1 km ([novo_mesto.md](novo_mesto.md)). The finds are used only for this check, not in the case. So a CNEOS case gives a first search area some kilometres wide, and a camera trajectory narrows it. The offset comes from the CNEOS position: with the mass varied over 0.1–10 times instead of 0.05–2 times, the distances are the same. The mass on the ground is not: 537 kg per run (largest stone 3.4 kg) with the old range, 180 kg (2.1 kg) with the new one. Only four runs, so take these as indicative.
+If cameras caught the same fireball, import their trajectory into the same folder ([cases.md](cases.md)): it replaces the CNEOS one.
+
+## The Automatic Case Against the Finds
+
+Issue #27. Košice and Novo Mesto are the two known falls with a CNEOS record with a velocity and a find list in this repository (Hamburg and Saint-Pierre-le-Viger are not in CNEOS; the Žďár nad Sázavou record has no velocity). `scripts/cneos_check.py` runs the automatic case of each (200 runs) and compares it with the finds and with our model on the published trajectory (`results/<fall>`, 1000 runs). The finds are used only for the comparison. The automatic cases use the same ERA5 hour and terrain as the published ones.
+
+![Košice and Novo Mesto: the stones of the automatic CNEOS case and of the published trajectory against the finds, and the stones per run above each mass](figures/cneos_check.png)
+
+| Fall | Model | Finds with a stone within 250 m | Runs per find | Same mass: along [km] | Same mass: across [km] | Mass on the ground per run [kg] (16–84 %) | Largest stone [kg] |
+|---|---|---|---|---|---|---|---|
+| Košice 2010 | our model, published trajectory | 97 % | 39 % | −0.2 | −0.4 | 10 (9–11) | 6.4 |
+| Košice 2010 | automatic CNEOS case | 0 % | 0 % | +1.4 | −4.3 | 537 (193–1580) | 11.3 |
+| Košice 2010 | finds (76) | | | | | 4.3 | 2.17 |
+| Novo Mesto 2020 | our model, published trajectory | 100 % | 19 % | +2.1 | +0.2 | 42 (31–57) | 8.3 |
+| Novo Mesto 2020 | automatic CNEOS case | 0 % | 0 % | −4.1 | +5.0 | 114 (39–330) | 2.0 |
+| Novo Mesto 2020 | finds (3) | | | | | 0.7 | 0.47 |
+
+"Same mass": where the model puts stones of each found mass, minus where it was found, along and across the published track (median over the finds).
+
+- **No automatic run puts a stone within 250 m of any find**, at either fall. Stones of the found masses land 4–6 km away, mostly to the side (4.3 and 5.0 km across the track). The published trajectory gets within 0.5 km at Košice and 2 km at Novo Mesto.
+- **The shape of the field is right, its place is not.** The automatic field is elongated along the track like the published one, but shifted. The shift is the CNEOS peak point, which is about 5 km off ([above](#cneos-against-the-camera-trajectories)). The assumed 3° radiant error spreads the field along the track, not across it, so the runs do not cover the offset.
+- **The mass on the ground is too high and very uncertain:** 50 times our published-trajectory model at Košice, 3 times at Novo Mesto, with a factor 3 either way between runs. The entry mass of 0.05–2 times the CNEOS mass still spans 0.8–32 t at Košice (3.5 t in the fall paper), and the generic strength lets more of it survive than the published meteoroid.
+
+**So the automatic case says that a fall probably happened and in which region, not where to search.** A search area, about a kilometre wide, needs the end of the luminous flight and its direction from a triangulated trajectory: a camera network, or casual videos calibrated on the stars or landmarks (as for Novo Mesto). In the US, weather radar shows where stones fell, independently of any trajectory. None of these comes as an automatic feed for droppers, so the realistic chain is: the screen flags a likely fall within days or weeks, a person gathers the videos or a network solution, and `scripts/analyse.py` turns that trajectory into the search area.
 
 ## Limits
 
-- **No errors:** CNEOS gives none. The case's errors are assumed from two events, its mass range from five.
+- **No errors:** CNEOS gives none. The case's errors are assumed from two events, its mass range from five. On both known falls the assumed errors do not cover the 4–6 km offset of the field.
 - **Height datum:** not stated by CNEOS. The heights are used as above the ellipsoid; the geoid is within about 100 m of it, small next to the 5 km offset.
 - **Only the peak:** there is no end height and no light curve. So the PE criterion and a photometric mass (issue #21) cannot be computed, and the fragmentation comes from the wide priors, not from the event.
 - **Over land:** the land check is coarse (about 5 km pixels, a 0.5° box). It does not say whether anyone could search there.
