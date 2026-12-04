@@ -112,3 +112,18 @@ def test_gmn_case_reproduces_the_gmn_orbit():
     assert elements.semi_major_axis_km / 1.495978707e8 == pytest.approx(2.31196, abs=2 * 0.0133)
     assert elements.eccentricity == pytest.approx(0.846364, abs=0.003)
     assert math.degrees(elements.inclination_rad) == pytest.approx(2.743186, abs=2 * 0.0849)
+
+
+def test_gmn_rows_for_matching():
+    from datetime import datetime
+
+    from meteorfall.wmpl import read_gmn_rows
+
+    rows = read_gmn_rows(GMN_EXCERPT.read_text(encoding="utf-8"), "excerpt.txt")
+    assert len(rows) == 1
+    row = rows[0]
+    assert row.trajectory_id == "20261114002748_QGcmG" and row.source == "excerpt.txt"
+    assert row.begin_utc == datetime(2026, 11, 14, 0, 27, 48, 616256)
+    assert row.begin == (47.272091, 4.454995, 108.3696) and row.end == (47.445158, 4.486874, 63.3448)
+    assert row.speed_km_s == 30.80626 and row.peak_magnitude == -5.25
+    assert row.stations == ("BE000S", "BE000U", "FR000Z", "FR0019", "UK008C")

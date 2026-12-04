@@ -1,6 +1,6 @@
 # Fireball Videos: Finding and Tracking the Fireball
 
-Issue #30 turns videos of a fireball into the inputs MeteorFall needs: the trajectory and a light curve with the flare times. Video from network cameras and casual cameras (security, dashboard, phone) is often the only record of a meteorite fall. This page covers step 1, which runs without a person: finding the fireball in each frame, following it, and measuring its raw brightness. Calibration (step 2) and triangulation (step 3) come next.
+Issue #30 set out to turn videos of a fireball into the inputs MeteorFall needs: the trajectory and a light curve with the flare times. Video from network cameras and casual cameras (security, dashboard, phone) is often the only record of a meteorite fall. This page covers the step that runs without a person: finding the fireball in each frame, following it, and measuring its raw brightness. The rest of the way to a trajectory is left to the networks and to WMPL ([below](#from-video-to-trajectory)).
 
 ```bash
 pip install -e ".[video]"     # OpenCV, to read the videos
@@ -51,7 +51,7 @@ The aperture flux peaks at 7.2 s, but this curve follows only the sharp head. Th
 
 ![Tampere: frames minus the background](figures/video_tampere_strip.png)
 
-The fireball is visible low among the trees for four frames (42–46, 13.65–14.95 s; 3 fps). Then the camera's gain brightens the whole cloudy sky. The fireball is found in frames 44 and 45, where it is by far the most novel candidate (novelty 218 and 273, against under 100 for any other). But it moves only 2 px before going behind a tree, and a two-frame track is too short. The tree edges flicker during the quiet frames, so 88% of that area is masked. The tracker follows a lit cloud edge instead, even with `--window 42:60`. A person marking the fireball in two or three frames would do better, and that is part of step 2.
+The fireball is visible low among the trees for four frames (42–46, 13.65–14.95 s; 3 fps). Then the camera's gain brightens the whole cloudy sky. The fireball is found in frames 44 and 45, where it is by far the most novel candidate (novelty 218 and 273, against under 100 for any other). But it moves only 2 px before going behind a tree, and a two-frame track is too short. The tree edges flicker during the quiet frames, so 88% of that area is masked. The tracker follows a lit cloud edge instead, even with `--window 42:60`. A person marking the fireball in two or three frames would do better.
 
 ## Limits
 
@@ -61,9 +61,14 @@ The fireball is visible low among the trees for four frames (42–46, 13.65–14
 - **Short or hidden tracks:** fewer than about six detections, or a fireball near trees and buildings, need a person.
 - **Moving cameras** (dashboard, handheld) are not handled: the background would have to be registered frame by frame first.
 
-## Next Steps (Issue #30)
+## From Video to Trajectory
 
-2. **Calibration:** from pixels to azimuth and elevation. Larvik's video carries its network's grid and star positions (e.g. Capella at az 83.08°, alt 52.65°), a check for a fit to the stars. Tampere has a star image of the same view (`sky-image_from-Tampere.jpg`), and Kyyjärvi and Nyrölä have all-sky images with the fireball as one point each.
-3. **Triangulation:** the planes through each site and the fireball, the line, and the speed against time, compared with the reference trajectory.
-4. **Into MeteorFall:** a case or a WMPL input for `analyse.py`.
-5. **Landmarks** for daylight footage.
+Issue #30 stopped after this step. Calibrating the cameras and triangulating were dropped: network cameras are calibrated by their networks, which solve the trajectories themselves ([where to get them](screening.md#where-to-ask-for-a-trajectory)), and casual footage needs landmarks measured at each site. A start on star calibration is kept on the branch `video-calibration`.
+
+For a fall seen only on cameras that no network calibrated, the route uses existing tools:
+
+1. **Directions:** the azimuth and altitude of the fireball in each frame, from a star calibration (SkyFit2 in the Global Meteor Network's RMS software) or from landmarks (a map, or a photo taken from the same spot by day). Tracking (above) gives the pixels and times.
+2. **Triangulation:** WMPL's trajectory solver (`wmpl.Trajectory`, MIT licence, Vida et al. 2020) takes the directions and sites of two or more cameras and writes a `*_report.txt`.
+3. **Into MeteorFall:** `python scripts/import_wmpl.py <report> <fall>`, then `scripts/analyse.py`.
+
+WMPL needs NumPy below 2.0, so it goes in its own environment, not in MeteorFall's.

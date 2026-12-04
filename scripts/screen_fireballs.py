@@ -7,6 +7,9 @@ impact energy, and the orbit with its NEO group and Tisserand parameter. The tab
 
 Independent observations of the same fireballs (``meteorfall.crosscheck``): the GOES satellites' GLM detections
 (NASA bolide site) for every located fireball, and the US NEXRAD weather radars within 300 km of each candidate.
+For each candidate, the camera trajectories that match it: the Global Meteor Network's (daily summaries, cached
+in ``data/gmn/``) and the UK Meteor Network's (WMPL reports, from its API). ``import_wmpl.py`` turns either into
+the case's trajectory; with ``--cases`` a UKMON report is downloaded into the case's folder.
 
 With ``--cases``, each candidate gets ``data/cneos_<date>_<time>/case.json``: the CNEOS trajectory through the
 point of peak brightness, assumed errors, and a meteoroid with wide priors (generic stony, the cascade, the mass
@@ -33,9 +36,10 @@ import urllib.request
 import meteorfall as mf
 from meteorfall.cases import DATA_DIR
 from meteorfall.crosscheck import (
-    RADAR_RANGE_M, GlmBolide, NexradSite, fetch_glm_bolides, fetch_nexrad_sites, match_glm, nexrad_scans,
-    nexrad_sites_near,
+    GMN_MATCH_M, GMN_MATCH_S, RADAR_RANGE_M, GlmBolide, NexradSite, fetch_glm_bolides, fetch_nexrad_sites,
+    UkmonEvent, gmn_rows_near, match_gmn, match_glm, match_ukmon, nexrad_scans, nexrad_sites_near,
 )
+from meteorfall.wmpl import GmnRow
 from meteorfall.orbit import orbit_from_entry
 from meteorfall.screening import (
     CNEOS_SOURCE, LOW_PEAK_HEIGHT_M, SLOW_SPEED_M_S, CneosFireball, Screening, case_config, fetch_cneos, screen
@@ -80,23 +84,53 @@ class Checks:
 
     glm: list[GlmBolide] = field(default_factory=list)
     radars: list[tuple[NexradSite, float]] = field(default_factory=list)
+    gmn: list[tuple[GmnRow, float, float]] | None = None
+    """GMN matches with their time difference [s] and distance [m]; None if not searched (or before GMN)."""
+    ukmon: list[tuple[UkmonEvent, float, float]] | None = None
+    """UKMON matches, likewise; None if not searched."""
 
 
-def find_checks(screening: Screening, bolides: list[GlmBolide] | None, sites: list[NexradSite] | None) -> Checks:
-    """GLM detections of a located fireball, and for a candidate the NEXRAD radars within range."""
+def find_checks(screening: Screening, bolides: list[GlmBolide] | None, sites: list[NexradSite] | None,
+                gmn: bool = False, ukmon: bool = False) -> Checks:
+    """GLM detections of a located fireball; for a candidate the NEXRAD radars within range and, with ``gmn`` and
+    ``ukmon``, the matching camera trajectories."""
     fireball = screening.fireball
     if not fireball.located:
         return Checks()
     glm = match_glm(fireball.time_utc, fireball.lat_deg, fireball.lon_deg, bolides) if bolides is not None else []
     radars = nexrad_sites_near(fireball.lat_deg, fireball.lon_deg, sites) if sites and screening.candidate else []
-    return Checks(glm, radars)
+    matches = None
+    if gmn and screening.candidate:
+        rows = gmn_rows_near(fireball.time_utc)
+        if rows is not None:
+            matches = match_gmn(fireball.time_utc, fireball.lat_deg, fireball.lon_deg, rows)
+    uk = match_ukmon(fireball.time_utc, fireball.lat_deg, fireball.lon_deg) if ukmon and screening.candidate else None
+    return Checks(glm, radars, matches, uk)
+
+
+def gmn_cell(checks: Checks) -> str:
+    if checks.gmn is None:
+        return "-"
+    if not checks.gmn:
+        return "none"
+    return ", ".join(f"{row.trajectory_id} ({row.peak_magnitude:+.1f} mag, {len(row.stations)} stations)"
+                     for row, _, _ in checks.gmn)
+
+
+def ukmon_cell(checks: Checks) -> str:
+    if checks.ukmon is None:
+        return "-"
+    if not checks.ukmon:
+        return "none"
+    return ", ".join(f"[{event.orbname}]({event.page_url}) ({event.begin[2]:.0f}-{event.end[2]:.0f} km)"
+                     for event, _, _ in checks.ukmon)
 
 
 def table(screenings: list[Screening], checks: list[Checks], ephemeris) -> list[str]:
     lines = [
         "| Time (UTC) | Lat | Lon | Peak height [km] | Speed [km/s] | Radiant az / el [deg] | Impact energy [kt] "
-        "| CNEOS mass [t] | Land | a [AU] | e | i [deg] | Group | T_J | GLM | NEXRAD ≤ 300 km | Flags |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| CNEOS mass [t] | Land | a [AU] | e | i [deg] | Group | T_J | GLM | NEXRAD ≤ 300 km | GMN | UKMON | Flags |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s, c in zip(screenings, checks, strict=True):
         f = s.fireball
@@ -114,6 +148,8 @@ def table(screenings: list[Screening], checks: list[Checks], ephemeris) -> list[
             orbit_columns(f, ephemeris),
             c.glm[0].detected_by if c.glm else "-",
             ", ".join(f"{site.icao} ({d / 1e3:.0f} km)" for site, d in c.radars) or "-",
+            gmn_cell(c),
+            ukmon_cell(c),
             f"**{s.reasons}**" if s.candidate else s.reasons,
         ]
         lines.append("| " + " | ".join(cells) + " |")
@@ -161,6 +197,19 @@ def write_checks(fireball: CneosFireball, checks: Checks) -> list[str]:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "radar.json").write_text(json.dumps(radar, indent=2) + "\n", encoding="utf-8", newline="\n")
         notes.append(f"{sum(len(r['scans']) for r in radar['radars'])} radar scans in `radar.json`")
+    for row, _, _ in (checks.gmn or [])[:1]:
+        notes.append(f"a GMN trajectory: `python scripts/import_wmpl.py {Path(row.source).relative_to(DATA_DIR.parent).as_posix()} {folder.name} "
+                     f"--gmn-id {row.trajectory_id}` replaces the CNEOS line")
+    for event, _, _ in (checks.ukmon or [])[:1]:
+        target = folder / f"ukmon_{event.report_url.rsplit('/', 1)[-1]}"
+        if not target.exists():
+            folder.mkdir(parents=True, exist_ok=True)
+            request = urllib.request.Request(event.report_url, headers={"User-Agent": "meteorfall"})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                target.write_bytes(response.read())
+        notes.append(f"a UKMON trajectory (automatic, compare it with the CNEOS line before use): "
+                     f"`python scripts/import_wmpl.py {target.relative_to(DATA_DIR.parent).as_posix()} {folder.name}` "
+                     "replaces the CNEOS line")
     return notes
 
 
@@ -213,6 +262,8 @@ def main() -> None:
     parser.add_argument("--figure", action="store_true", help="draw docs/figures/fireball_screen.png")
     parser.add_argument("--no-glm", action="store_true", help="skip the GLM bolides (a 30 MB download)")
     parser.add_argument("--no-radar", action="store_true", help="skip the NEXRAD radars")
+    parser.add_argument("--no-gmn", action="store_true", help="skip the GMN trajectories (daily files, up to 4 MB each)")
+    parser.add_argument("--no-ukmon", action="store_true", help="skip the UKMON trajectories")
     args = parser.parse_args()
     if args.month:
         year, month = (int(v) for v in args.month.split("-"))
@@ -229,7 +280,7 @@ def main() -> None:
     candidates = [s for s in screenings if s.candidate]
     bolides = None if args.no_glm else fetch_glm_bolides()
     sites = None if args.no_radar or not candidates else fetch_nexrad_sites()
-    checks = [find_checks(s, bolides, sites) for s in screenings]
+    checks = [find_checks(s, bolides, sites, gmn=not args.no_gmn, ukmon=not args.no_ukmon) for s in screenings]
     lines = [
         f"# Fireball screen {period}",
         "",
@@ -244,6 +295,11 @@ def main() -> None:
         "and the Pacific)" + (": not checked." if bolides is None else "."),
         f"- **NEXRAD:** US weather radars within {RADAR_RANGE_M / 1e3:.0f} km of a candidate"
         + (": not checked." if sites is None and candidates else "."),
+        f"- **GMN:** Global Meteor Network trajectories of a candidate, beginning within {GMN_MATCH_S:.0f} s of the peak and "
+        f"within {GMN_MATCH_M / 1e3:.0f} km of the peak point (daily summaries, from December 2018; '-' before or not "
+        "checked)" + (": not checked." if args.no_gmn else ". Few droppers are in them (docs/screening.md)."),
+        "- **UKMON:** UK Meteor Network events of a candidate, within the same time and distance (its API; automatic WMPL "
+        "solutions, to be checked)" + (": not checked." if args.no_ukmon else "."),
         "",
         *table(screenings, checks, ephemeris),
     ]
