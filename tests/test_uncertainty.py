@@ -35,12 +35,40 @@ def test_trajectory_offsets_are_drawn_and_recorded(observation, small_body, atmo
         assert start_speed == pytest.approx(observation.entry_speed_m_s + result.inputs["speed_offset_m_s"])
 
 
-def test_wind_scenarios_and_event_factor(observation, atmosphere, wind):
-    uncertainty = mf.FallUncertainty(winds=(mf.WindProfile.calm(), wind), event_pressure_factor=(0.9, 1.1))
+def test_wind_scenarios(observation, atmosphere, wind):
+    uncertainty = mf.FallUncertainty(winds=(mf.WindProfile.calm(), wind))
     results = run(observation, mf.hamburg_2018_calibrated(), atmosphere, wind, uncertainty, n_runs=4)
+    assert {result.inputs["wind_index"] for result in results} <= {0, 1}
+
+
+def test_event_pressure_factor_moves_pressure_events_only(observation, atmosphere, wind):
+    """The factor scales finite event pressures; height-anchored events (pressure inf) do not use it, so it is not
+    drawn for them and does not show up as an input without influence (#13)."""
+    uncertainty = mf.FallUncertainty(event_pressure_factor=(0.5, 2.0))
+    rng = np.random.default_rng(1)
+    by_height = mf.hamburg_2018_calibrated()
+    assert all(np.isinf(e.dynamic_pressure_pa) for e in by_height.events)
+    _, drawn, _, inputs = uncertainty.draw(observation, by_height, wind, rng)
+    assert "event_pressure_factor" not in inputs and drawn.events == by_height.events
+
+    by_pressure = replace(by_height, events=tuple(replace(e, dynamic_pressure_pa=1.0e6 * (k + 1), height_m=None)
+                                                  for k, e in enumerate(by_height.events)))
+    _, drawn, _, inputs = uncertainty.draw(observation, by_pressure, wind, rng)
+    factor = inputs["event_pressure_factor"]
+    assert 0.5 <= factor <= 2.0 and factor != 1.0
+    assert [e.dynamic_pressure_pa for e in drawn.events] == pytest.approx(
+        [e.dynamic_pressure_pa * factor for e in by_pressure.events])
+
+    # In a run (no wind), the main body breaks where its dynamic pressure (rho v^2) reaches the drawn pressure.
+    from meteorfall.geodesy import geodetic_height
+
+    body = replace(by_pressure, events=by_pressure.events[:1])  # one event at 1 MPa
+    results = run(observation, body, atmosphere, mf.WindProfile.calm(), uncertainty, n_runs=2)
+    assert results[0].inputs["event_pressure_factor"] != results[1].inputs["event_pressure_factor"]
     for result in results:
-        assert result.inputs["wind_index"] in (0, 1)
-        assert 0.9 <= result.inputs["event_pressure_factor"] <= 1.1
+        state = result.records[0].end_state
+        q = atmosphere.density(geodetic_height(*state[:3])) * float(np.dot(state[3:6], state[3:6]))
+        assert q == pytest.approx(1.0e6 * result.inputs["event_pressure_factor"], rel=1e-3)
 
 
 def test_fragment_drag_factor_changes_only_the_fragments(observation, atmosphere, wind):

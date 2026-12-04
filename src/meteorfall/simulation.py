@@ -425,7 +425,9 @@ class FallUncertainty:
             ensemble members); each run uses one, drawn uniformly. Empty: the
             nominal wind.
         event_pressure_factor (tuple[float, float] | None): Range of a factor
-            applied to all event pressures of a run.
+            applied to all event pressures of a run. Events anchored only at a
+            height (pressure ``inf``) are not changed by it, so it is drawn only
+            when an event has a finite pressure (issue #13).
         event_height_offset_m (tuple[float, float] | None): Range of an offset
             added to the heights of all height-triggered events of a run [m].
         fragment_drag_factor (tuple[float, float] | None): Range of a factor on
@@ -470,7 +472,7 @@ class FallUncertainty:
             index = int(rng.integers(len(self.winds)))
             wind = self.winds[index]
             inputs["wind_index"] = index
-        if self.event_pressure_factor is not None and properties.events:
+        if self.event_pressure_factor is not None and any(math.isfinite(e.dynamic_pressure_pa) for e in properties.events):
             factor = float(rng.uniform(*self.event_pressure_factor))
             events = tuple(replace(e, dynamic_pressure_pa=e.dynamic_pressure_pa * factor) for e in properties.events)
             properties = replace(properties, events=events)
