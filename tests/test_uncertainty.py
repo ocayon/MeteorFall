@@ -78,7 +78,8 @@ def test_event_height_offset_moves_the_observed_events(observation, atmosphere, 
         offset = result.inputs["event_height_offset_m"]
         assert -300.0 <= offset <= 300.0
         heights = [b.height_m for b in breakup_table(result, atmosphere) if b.main_body]
-        assert heights == pytest.approx([48.0e3 + offset, 26.5e3 + offset, 22.6e3 + offset], abs=10.0)
+        observed = [e.height_m for e in mf.hamburg_2018_calibrated().events]
+        assert heights == pytest.approx([h + offset for h in observed], abs=10.0)
 
 
 def test_mass_and_strength_factors_are_drawn_log_uniformly_and_last(observation, small_body, atmosphere, wind):
