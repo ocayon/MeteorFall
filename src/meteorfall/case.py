@@ -219,7 +219,9 @@ class Case:
         if variants:
             entries.append(variants[next(iter(variants))])
         entries += [e.get("stones", {}) for e in self._release_entries()]
-        keys = ["bulk_density_kg_m3", "ablation_coefficient"] + (["strength_pa"] if variants else [])
+        # the single strength is used only by the thesis cascade; with events, the events set every breakup
+        uses_strength = bool(variants) and not entries[0].get("events")
+        keys = ["bulk_density_kg_m3", "ablation_coefficient"] + (["strength_pa"] if uses_strength else [])
         used = []
         for key in keys:
             if any(key not in e for e in entries):
