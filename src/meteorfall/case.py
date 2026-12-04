@@ -33,10 +33,12 @@ import json
 import math
 from pathlib import Path
 from typing import TYPE_CHECKING
+import warnings
 
 import numpy as np
 
 from .cases import DATA_DIR, DarkFlightRelease, FallObservation, MeteoroidProperties, TrajectoryUncertainty, load_recoveries
+from .dynamics import sphere_shape_density_coefficient
 from .fragmentation import FragmentationEvent
 
 if TYPE_CHECKING:
@@ -105,7 +107,7 @@ DEFAULT_WIND_ERROR = {
 
 def _sphere_k(density: float) -> float:
     """K of a sphere: Ceplecha's Gamma(4) = 0.58 times the sphere's shape factor 1.209, times density^(-2/3)."""
-    return 0.58 * 1.209 * density ** (-2.0 / 3.0)
+    return sphere_shape_density_coefficient(density)
 
 
 @dataclass(frozen=True)
@@ -309,14 +311,42 @@ class Case:
 
         entry = release.get("stones", {})
         density = self._value(entry, "bulk_density_kg_m3")
+        k = float(entry.get("shape_density_coefficient", _sphere_k(density)))
+        drag_range = (1.0, 1.0)
+        drag = self._fragment_drag()
+        if drag is not None:
+            (low, high), in_sphere_units = drag
+            to_k = _sphere_k(density) / k if in_sphere_units else 1.0  # the stones' factor is on their own K
+            drag_range = (low * to_k, high * to_k)
         return StoneModel(
-            shape_density_coefficient=float(entry.get("shape_density_coefficient", _sphere_k(density))),
+            shape_density_coefficient=k,
             ablation_coefficient=self._value(entry, "ablation_coefficient"),
             bulk_density_kg_m3=density,
             mass_range_kg=tuple(entry.get("mass_range_kg", (0.001, 1.0))),
             stones_per_run=int(entry.get("stones_per_run", 40)),
-            drag_factor_range=_range(self.config.get("monte_carlo", {}).get("fragment_drag_factor")) or (1.0, 1.0),
+            drag_factor_range=drag_range,
         )
+
+    def _fragment_drag(self) -> tuple[tuple[float, float], bool] | None:
+        """The fragment drag range of ``monte_carlo`` and whether it is in sphere units (None if not given).
+
+        ``fragment_drag_factor_sphere`` is relative to a sphere's K at the density of the meteoroid or the stones
+        (issue #43). The older ``fragment_drag_factor`` is relative to the K of the meteoroid variant (or of the
+        stones), so it gives different shapes for falls with different K; it is still read, with a warning.
+        """
+        entry = self.config.get("monte_carlo", {})
+        sphere, relative = _range(entry.get("fragment_drag_factor_sphere")), _range(entry.get("fragment_drag_factor"))
+        if sphere is not None and relative is not None:
+            raise ValueError(f"case {self.name!r}: give fragment_drag_factor_sphere or fragment_drag_factor, not both")
+        if relative is not None:
+            warnings.warn(
+                f"case {self.name!r}: monte_carlo.fragment_drag_factor is relative to the case's K; "
+                "use fragment_drag_factor_sphere (relative to a sphere, the same for every fall; issue #43)",
+                UserWarning,
+                stacklevel=3,
+            )
+            return relative, False
+        return (sphere, True) if sphere is not None else None
 
     @cached_property
     def recoveries(self) -> list["RecoveredMeteorite"]:
@@ -416,12 +446,14 @@ class Case:
         from .simulation import FallUncertainty
 
         entry = self.config.get("monte_carlo", {})
+        drag = self._fragment_drag()
         return FallUncertainty(
             trajectory=self.trajectory_uncertainty,
             winds=tuple(winds),
             event_pressure_factor=_range(entry.get("event_pressure_factor")),
             event_height_offset_m=_range(entry.get("event_height_offset_m")),
-            fragment_drag_factor=_range(entry.get("fragment_drag_factor")),
+            fragment_drag_factor=drag[0] if drag is not None and not drag[1] else None,
+            fragment_drag_factor_sphere=drag[0] if drag is not None and drag[1] else None,
             mass_factor=_range(entry.get("mass_factor")),
             strength_factor=_range(entry.get("strength_factor")),
             wind_error=self.wind_error if wind_error else None,
@@ -447,7 +479,7 @@ OPTIONAL_INPUTS = {
     "recoveries": "the finds: comparison of the strewn field with them",
     "reference_orbit": "a published orbit: comparison of the orbit",
     "material": "meteorite class, density, exposure age: the material section of the report",
-    "monte_carlo": "ranges drawn for each run (event heights or pressures, fragment shapes)",
+    "monte_carlo": "ranges drawn for each run (event heights or pressures, fragment shapes relative to a sphere)",
     "wind": "times of the wind scenarios (default: the fall time); a radiosonde-format sounding",
 }
 """Inputs that add to the analysis, and what each one adds."""

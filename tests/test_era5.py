@@ -146,7 +146,12 @@ def test_omega_is_converted_with_era5_pressure_and_temperature():
     profile = era5.profile_from_era5(subset, LAT, LON, altitude_m=np.arange(0.0, 40000.0 + 1.0, 500.0))
     for z, w in zip(column.height_m[:-1], expected[:-1], strict=True):  # levels on the 500 m grid
         assert profile_enu(profile, round(z))[2] == pytest.approx(w, rel=1e-9)
-    assert profile.velocity_at(35000.0) == (0.0, 0.0, 0.0)  # above the top level (31 km here)
+    # above the top level (31 km here) the wind falls linearly to zero over the taper (5 km), and is zero above
+    taper = mf.wind.DEFAULT_TAPER_M
+    top = column.height_m[-1]
+    at_top = np.array(profile.velocity_at(top))
+    assert np.array(profile.velocity_at(top + 0.5 * taper)) == pytest.approx(0.5 * at_top, rel=1e-6)
+    assert profile.velocity_at(top + taper + 500.0) == (0.0, 0.0, 0.0)
 
 
 def test_site_outside_the_box_is_an_error():
@@ -360,3 +365,27 @@ def test_surface_subset_save_and_load(tmp_path):
     column = loaded.column(LAT, LON, EPOCH)
     assert column.ground_height_m == pytest.approx(1500.0, abs=1e-3)
     assert column.east_100m == pytest.approx(2.0)
+
+
+def test_default_grid_reaches_the_top_level_and_keeps_the_nodes_below():
+    """Issue #40: the default grid ends at the 1 hPa level (31 km in the synthetic box), not at 30 km."""
+    subset = synthetic_subset()
+    top = subset.column(LAT, LON).height_m[-1]
+    profile = era5.profile_from_era5(subset, LAT, LON)
+    assert profile.altitude_m[-1] == pytest.approx(500.0 * np.floor(top / 500.0))
+    assert profile.altitude_m[-1] > 30000.0
+    assert np.diff(profile.altitude_m) == pytest.approx(500.0)
+    old = era5.profile_from_era5(subset, LAT, LON, altitude_m=np.arange(0.0, 30000.0 + 1.0, 500.0))
+    np.testing.assert_array_equal(profile.velocity_ecef[: old.altitude_m.size], old.velocity_ecef)  # same nodes
+    # no step at the top of the grid: the wind falls off over the taper
+    grid_top = profile.altitude_m[-1]
+    below, above = np.array(profile.velocity_at(grid_top - 1.0)), np.array(profile.velocity_at(grid_top + 1.0))
+    assert np.linalg.norm(below) > 10.0
+    assert np.linalg.norm(above - below) < 1e-2 * np.linalg.norm(below)
+    assert profile.velocity_at(grid_top + profile.taper_m) == (0.0, 0.0, 0.0)
+
+
+def test_default_altitude_grid():
+    assert era5.default_altitude_grid(48123.0)[-1] == 48000.0
+    assert era5.default_altitude_grid(48000.0)[-1] == 48000.0
+    assert era5.default_altitude_grid(48123.0)[60] == 30000.0

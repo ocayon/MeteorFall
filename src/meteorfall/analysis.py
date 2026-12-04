@@ -638,7 +638,7 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
                 for p in case.release_points]  # fmt: skip
         flight = ("No fragmentation model: stones are released where the published analysis says they left the luminous "
                   "flight, each point perturbed within its errors, with masses drawn log-uniform in the range and a "
-                  "drag factor each (times a sphere's):\n\n"
+                  "drag factor each (times the stones' own K, a sphere's unless the case gives another):\n\n"
                   + _table(["Release", "Position", "Height", "Speed", "Stones per run", "Masses", "Drag factor"], rows))  # fmt: skip
     else:
         flight = "Not computed: the case has no meteoroid model and no release point."

@@ -167,3 +167,10 @@ def test_analysis_rebuilds_the_wind_of_a_run():
     rebuilt = _dynamics(analysis, run_result).wind
     enu = ecef_to_enu_vector(np.array(rebuilt.velocity_at(5000.0)), observation.end_lat_deg, observation.end_lon_deg)
     assert enu == pytest.approx([12.0, -1.0, 0.0], abs=1e-9)
+
+
+@pytest.mark.parametrize("taper_m", [0.0, 3000.0])
+def test_perturbed_wind_keeps_the_taper_of_the_profile(sheared, taper_m):
+    profile = replace(sheared, taper_m=taper_m)
+    values = {"wind_speed_factor": 1.1, "wind_direction_offset_deg": 5.0}
+    assert mf.perturbed_wind(profile, values, LAT, LON).taper_m == taper_m

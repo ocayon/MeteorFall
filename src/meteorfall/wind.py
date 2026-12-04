@@ -6,7 +6,8 @@ is mapped to pressure with the US Standard Atmosphere 1976, the GFS fields
 are interpolated linearly in (longitude, latitude, pressure) and in time
 between the two analyses that bracket the event, the GFS pressure velocity
 omega [Pa/s] is converted to an upward speed w = -omega / (rho g), and the
-ENU wind is rotated to ECEF. Above the top of the profile the wind is zero.
+ENU wind is rotated to ECEF. Above the top of the profile the wind is zero,
+as in the thesis (``taper_m`` = 0); other profiles taper it to zero (issue #40).
 """
 
 from dataclasses import dataclass
@@ -120,19 +121,32 @@ class GfsWindSubset:
         return tuple(components)
 
 
+DEFAULT_TAPER_M = 5000.0
+"""Height over which the wind falls linearly to zero above the top of a profile [m] (an assumption, issue #40)."""
+
+
 @dataclass(frozen=True)
 class WindProfile:
     """Wind velocity in ECEF axes on a uniform altitude grid.
 
+    Above the top of the grid the wind does not stop in one step: it falls
+    linearly from its top value to zero over ``taper_m`` and is zero above
+    that (issue #40). Below the first altitude it is zero.
+
     Attributes:
         altitude_m (np.ndarray): Uniform altitude grid [m], ascending.
         velocity_ecef (np.ndarray): Wind velocity, shape (n, 3) [m/s].
+        taper_m (float): Height above the top over which the wind falls to zero [m];
+            0 sets it to zero at the top (the thesis GFS profile).
     """
 
     altitude_m: np.ndarray
     velocity_ecef: np.ndarray
+    taper_m: float = DEFAULT_TAPER_M
 
     def __post_init__(self) -> None:
+        if self.taper_m < 0.0:
+            raise ValueError(f"taper_m must not be negative, got {self.taper_m}")
         object.__setattr__(self, "_z0", float(self.altitude_m[0]))
         object.__setattr__(self, "_dz", float(self.altitude_m[1] - self.altitude_m[0]))
         object.__setattr__(self, "_top", float(self.altitude_m[-1]))
@@ -145,7 +159,13 @@ class WindProfile:
 
     @classmethod
     def uniform(
-        cls, east_m_s: float, north_m_s: float, lat_deg: float, lon_deg: float, top_m: float = 30000.0
+        cls,
+        east_m_s: float,
+        north_m_s: float,
+        lat_deg: float,
+        lon_deg: float,
+        top_m: float = 30000.0,
+        taper_m: float = DEFAULT_TAPER_M,
     ) -> "WindProfile":
         """A horizontal wind, constant from the ground up to ``top_m``.
 
@@ -154,13 +174,14 @@ class WindProfile:
             north_m_s (float): Northward wind [m/s].
             lat_deg (float): Latitude where the local axes are defined [deg].
             lon_deg (float): Longitude where the local axes are defined [deg].
-            top_m (float): Height above which the wind is zero [m].
+            top_m (float): Height above which the wind falls to zero [m].
+            taper_m (float): Height over which it falls to zero [m].
 
         Returns:
             WindProfile: Uniform wind in ECEF axes.
         """
         velocity = enu_to_ecef_vector(east_m_s, north_m_s, 0.0, lat_deg, lon_deg)
-        return cls(altitude_m=np.array([0.0, top_m]), velocity_ecef=np.vstack([velocity, velocity]))
+        return cls(altitude_m=np.array([0.0, top_m]), velocity_ecef=np.vstack([velocity, velocity]), taper_m=taper_m)
 
     def raised(self, dz_m: float) -> "WindProfile":
         """The same winds with their heights raised by ``dz_m``.
@@ -170,19 +191,27 @@ class WindProfile:
         that the profile still reaches ground that lies below its old first level after the shift.
         """
         altitude = np.concatenate([[self.altitude_m[0] - self._dz], self.altitude_m]) + dz_m
-        return WindProfile(altitude_m=altitude, velocity_ecef=np.vstack([self.velocity_ecef[:1], self.velocity_ecef]))
+        velocity = np.vstack([self.velocity_ecef[:1], self.velocity_ecef])
+        return WindProfile(altitude_m=altitude, velocity_ecef=velocity, taper_m=self.taper_m)
 
     def velocity_at(self, height_m: float) -> tuple[float, float, float]:
         """Wind velocity [m/s] in ECEF axes at geodetic height ``height_m``.
 
-        Zero below the first and at or above the last grid altitude.
+        Zero below the first grid altitude. Above the last one the top wind falls
+        linearly to zero over ``taper_m``, and is zero above that.
         """
-        if height_m < self._z0 or height_m >= self._top:
+        vx, vy, vz = self._columns
+        if height_m < self._z0:
             return 0.0, 0.0, 0.0
+        if height_m >= self._top:
+            above = height_m - self._top
+            if above >= self.taper_m:
+                return 0.0, 0.0, 0.0
+            scale = 1.0 - above / self.taper_m
+            return vx[-1] * scale, vy[-1] * scale, vz[-1] * scale
         position = (height_m - self._z0) / self._dz
         i = int(position)
         w = position - i
-        vx, vy, vz = self._columns
         return (
             vx[i] + w * (vx[i + 1] - vx[i]),
             vy[i] + w * (vy[i + 1] - vy[i]),
@@ -282,7 +311,8 @@ def profile_from_gfs(
         up = -omega / (us76_density(float(z)) * G0)
         east, north, up = (0.0 if np.isnan(c) else c for c in (east, north, up))
         velocity[k] = enu_to_ecef_vector(east, north, up, lat_deg, lon_deg % 360.0)
-    return WindProfile(altitude_m=np.asarray(altitude_m, dtype=float), velocity_ecef=velocity)
+    # zero above the top, as in the thesis (no taper), so that the thesis is reproduced
+    return WindProfile(altitude_m=np.asarray(altitude_m, dtype=float), velocity_ecef=velocity, taper_m=0.0)
 
 
 # Wind error -------------------------------------------------------------------------------
@@ -361,4 +391,4 @@ def perturbed_wind(wind: WindProfile, values: dict, lat_deg: float, lon_deg: flo
         factor * (north * math.cos(turn) - east * math.sin(turn)) + float(values.get("wind_north_offset_m_s", 0.0)),
     )
     velocity = np.column_stack([east, north, up]) @ axes
-    return WindProfile(altitude_m=wind.altitude_m, velocity_ecef=velocity)
+    return WindProfile(altitude_m=wind.altitude_m, velocity_ecef=velocity, taper_m=wind.taper_m)

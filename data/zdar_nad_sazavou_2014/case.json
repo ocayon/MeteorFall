@@ -206,14 +206,14 @@
     }
   },
   "monte_carlo": {
-    "source": "Event heights: +-300 m (fragment 3 broke repeatedly between 37.3 and 36.8 km; the flares of fragments 1 and 2 span 40.2-40.0 km). Fragment shapes: 0.67-1.33 times the fitted K of the main body, the project's standard range for a full flight (Hamburg); with Gamma*A = 0.7 this is Gamma*A 0.47-0.93, around a sphere's 0.70. Not fitted to these finds.",
+    "source": "Event heights: +-300 m (fragment 3 broke repeatedly between 37.3 and 36.8 km; the flares of fragments 1 and 2 span 40.2-40.0 km). Fragment shapes: 1.0-2.0 times a sphere's K at the case density (Gamma*A 0.70-1.40), the project's standard range (issue #43); for the published K (Gamma*A = 0.7) this is K x 1.0-2.0. Not fitted to these finds.",
     "event_height_offset_m": [
       -300.0,
       300.0
     ],
-    "fragment_drag_factor": [
-      0.67,
-      1.33
+    "fragment_drag_factor_sphere": [
+      1.0,
+      2.0
     ]
   },
   "wind": {

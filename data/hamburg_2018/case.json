@@ -137,14 +137,14 @@
     }
   },
   "monte_carlo": {
-    "source": "Event heights read from the light curve to a few hundred metres (assumption); fragment shapes from a sphere (K x 0.67) to flatter stones (upper end assumed)",
+    "source": "Event heights read from the light curve to a few hundred metres (assumption); fragment shapes 1.0-2.0 times a sphere's K at the case density (the project's standard range, issue #43; upper end assumed); with the fitted K = 1.48 x sphere this is K x 0.67-1.35, close to the former K x 0.67-1.33",
     "event_height_offset_m": [
       -300.0,
       300.0
     ],
-    "fragment_drag_factor": [
-      0.67,
-      1.33
+    "fragment_drag_factor_sphere": [
+      1.0,
+      2.0
     ]
   },
   "wind": {

@@ -20,7 +20,7 @@ from scipy.integrate import solve_ivp
 
 from .atmosphere import AtmosphereTable
 from .cases import FallObservation, MeteoroidProperties, TrajectoryUncertainty
-from .dynamics import FragmentDynamics, IntegrationSettings
+from .dynamics import FragmentDynamics, IntegrationSettings, sphere_shape_density_coefficient
 from .fragmentation import BreakupConditions, Fragment, apply_event, split_in_two
 from .geodesy import ecef_to_lla, geodetic_height
 from .integrator import STEP_TOO_SMALL, CompiledFragmentModel, Track
@@ -437,8 +437,16 @@ class FallUncertainty:
         event_height_offset_m (tuple[float, float] | None): Range of an offset
             added to the heights of all height-triggered events of a run [m].
         fragment_drag_factor (tuple[float, float] | None): Range of a factor on
-            K drawn for each fragment born at a breakup (its shape); the main
-            body keeps the calibrated K.
+            the K of the meteoroid drawn for each fragment born at a breakup
+            (its shape); the main body keeps the calibrated K. Prefer
+            ``fragment_drag_factor_sphere``, which gives the same shapes for
+            every fall.
+        fragment_drag_factor_sphere (tuple[float, float] | None): The same
+            range in units of a sphere's K at the meteoroid's density
+            (:func:`~meteorfall.dynamics.sphere_shape_density_coefficient`,
+            issue #43): 1.0 is a sphere whatever the K of the main body. It is
+            turned into a factor on K by :meth:`fragment_drag_range`. Give at
+            most one of the two.
         mass_factor (tuple[float, float] | None): Range of a factor on the
             entry mass, drawn log-uniformly: an unknown mass (e.g. a photometric
             mass uncertain by the luminous efficiency).
@@ -459,6 +467,22 @@ class FallUncertainty:
     mass_factor: tuple[float, float] | None = None
     strength_factor: tuple[float, float] | None = None
     wind_error: WindError | None = None
+    fragment_drag_factor_sphere: tuple[float, float] | None = None
+
+    def __post_init__(self) -> None:
+        if self.fragment_drag_factor is not None and self.fragment_drag_factor_sphere is not None:
+            raise ValueError("give fragment_drag_factor or fragment_drag_factor_sphere, not both")
+
+    def fragment_drag_range(self, properties: MeteoroidProperties) -> tuple[float, float] | None:
+        """Range of the factor on the K of ``properties`` drawn for each fragment (None: no draw).
+
+        A range in sphere units is scaled by K_sphere(rho) / K, with rho the bulk density of ``properties``.
+        """
+        if self.fragment_drag_factor_sphere is None:
+            return self.fragment_drag_factor
+        to_k = sphere_shape_density_coefficient(properties.bulk_density_kg_m3) / properties.shape_density_coefficient
+        low, high = self.fragment_drag_factor_sphere
+        return low * to_k, high * to_k
 
     def draw(
         self,
@@ -539,7 +563,7 @@ def _run_one(seed: np.random.SeedSequence) -> FallResult:
     if uncertainty is not None:
         rng = np.random.default_rng(seed.spawn(1)[0])
         observation, properties, wind, inputs = uncertainty.draw(observation, properties, wind, rng)
-        drag_factor_range = uncertainty.fragment_drag_factor
+        drag_factor_range = uncertainty.fragment_drag_range(properties)
     result = simulate_fall(
         observation,
         properties,

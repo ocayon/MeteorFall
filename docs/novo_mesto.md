@@ -58,7 +58,7 @@ The two small stones fit fragments that separated at about 21–22 km. The 469 g
 **Fragment shapes still spread the drag,** but how much is not settled by these three stones. The project keeps 1.0–2.0 times a sphere's drag for fragments, a physical range not fitted to any fall.
 
 **The Hamburg offset is not the drag of the fragments.**
-- Hamburg's fitted $K$ = 0.0046 is 1.48 times a sphere's. Its fragments are drawn between 1.0 and 2.0 times a sphere ($K$ × 0.67–1.33).
+- Hamburg's fitted $K$ = 0.0046 is 1.48 times a sphere's. Its fragments are drawn between 1.0 and 2.0 times a sphere ($K$ × 0.67–1.35; since issue #43 the range is given in sphere units for every fall, [materials.md](materials.md)).
 - To land on the finds, Hamburg's stones would need less drag than a sphere. Even pure sphere drag left them 2.3 km short (review.md).
 - At Novo Mesto, spheres from the right release points land near the finds. Nothing here asks for less drag than a sphere.
 

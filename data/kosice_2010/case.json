@@ -210,14 +210,14 @@
     }
   },
   "monte_carlo": {
-    "source": "Event heights: +-500 m, from the height error of the terminal point (+-0.6 km, Table 4); the events are timed on the radiometric light curve to 5 ms. Fragment shapes: 0.67-1.33 times the fitted K of the main body, the project's standard range for a full flight (Hamburg); with Gamma*A = 0.8 this is Gamma*A 0.54-1.06 around a sphere's 0.70. Not fitted to these finds.",
+    "source": "Event heights: +-500 m, from the height error of the terminal point (+-0.6 km, Table 4); the events are timed on the radiometric light curve to 5 ms. Fragment shapes: 1.0-2.0 times a sphere's K at the case density (Gamma*A 0.70-1.40), the project's standard range (issue #43); for the published K (Gamma*A = 0.8) this is K x 0.88-1.75. Not fitted to these finds.",
     "event_height_offset_m": [
       -500.0,
       500.0
     ],
-    "fragment_drag_factor": [
-      0.67,
-      1.33
+    "fragment_drag_factor_sphere": [
+      1.0,
+      2.0
     ]
   },
   "wind": {

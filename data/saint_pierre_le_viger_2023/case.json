@@ -145,8 +145,8 @@
     }
   ],
   "monte_carlo": {
-    "source": "Fragment shapes: 1.0-2.0 times a sphere's drag, the project's standard range (as for Novo Mesto); the published dark flights bracket it with spheres, bricks and cones. Not fitted to these finds.",
-    "fragment_drag_factor": [
+    "source": "Fragment shapes: 1.0-2.0 times a sphere's K at the stones' density, the project's standard range for every fall (issue #43); the published dark flights bracket it with spheres, bricks and cones. Not fitted to these finds.",
+    "fragment_drag_factor_sphere": [
       1.0,
       2.0
     ]

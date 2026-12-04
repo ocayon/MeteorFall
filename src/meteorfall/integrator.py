@@ -55,8 +55,8 @@ _EP2 = (_A_WGS * _A_WGS - _B_WGS * _B_WGS) / (_B_WGS * _B_WGS)
 
 # Indices into the parameter vector
 (_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH, _TRIGGER,
- _TERRAIN_ON, _TLAT0, _TDLAT, _TLON0, _TDLON, _LUMINOUS) = range(17)  # fmt: skip
-_N_PARAMS = 17
+ _TERRAIN_ON, _TLAT0, _TDLAT, _TLON0, _TDLON, _LUMINOUS, _TAPER) = range(18)  # fmt: skip
+_N_PARAMS = 18
 _N_EVENTS = 4  # terminal: ground, minimum mass, breakup (pressure), breakup (height trigger)
 
 
@@ -168,9 +168,16 @@ def _drag_factor(mach):
 
 @numba.njit(cache=True)
 def _wind(h, params, wind):
-    """Wind in ECEF axes at height h (as ``WindProfile.velocity_at``)."""
-    if h < params[_Z0] or h >= params[_ZTOP]:
+    """Wind in ECEF axes at height h (as ``WindProfile.velocity_at``, with its taper above the top)."""
+    if h < params[_Z0]:
         return 0.0, 0.0, 0.0
+    if h >= params[_ZTOP]:
+        above = h - params[_ZTOP]
+        if above >= params[_TAPER]:
+            return 0.0, 0.0, 0.0
+        scale = 1.0 - above / params[_TAPER]
+        n = wind.shape[0] - 1
+        return wind[n, 0] * scale, wind[n, 1] * scale, wind[n, 2] * scale
     position = (h - params[_Z0]) / params[_DZ]
     i = int(position)
     w = position - i
@@ -584,6 +591,7 @@ class CompiledFragmentModel:
         params[_Z0] = altitude[0]
         params[_DZ] = altitude[1] - altitude[0]
         params[_ZTOP] = altitude[-1]
+        params[_TAPER] = wind.taper_m
         params[_K] = properties.shape_density_coefficient
         params[_SIGMA] = properties.ablation_coefficient
         params[_GROUND] = ground_height_m
