@@ -100,7 +100,7 @@ Neuschwanstein is the outlier: its first breakup came at 3.6 MPa, above the main
 
 Two different quantities share the name, and their values differ by a factor of 3–40:
 
-- **Intrinsic** $\sigma$: the mass loss of a single, unbroken body by surface evaporation and melting. Fragmentation models need this value, because they model the extra mass loss by fragmentation explicitly. Ceplecha & ReVelle (2005) found 0.005 s²/km² (= 0.005 kg/MJ = 5×10⁻⁹ s²/m²). Borovička's group uses this one value for all fragments and dust of all stony meteoroids, from cometary shower meteoroids to ordinary chondrites (Borovička et al. 2020, 2026). Winchcombe (CM2), Flensburg (C1-ung) and 2024 BX1 (aubrite) were modelled with it.
+- **Intrinsic** $\sigma$: the mass loss of a single, unbroken body by surface evaporation and melting. Fragmentation models need this value, because they model the extra mass loss by fragmentation explicitly. Ceplecha & ReVelle (2005) found typical intrinsic values of 0.004–0.008 s²/km², independent of the fireball type; the canonical value is 0.005 s²/km² (= 0.005 kg/MJ = 5×10⁻⁹ s²/m²). Borovička's group uses this one value for all fragments and dust of all stony meteoroids, from cometary shower meteoroids to ordinary chondrites (Borovička et al. 2020, 2026). Winchcombe (CM2), Flensburg (C1-ung) and 2024 BX1 (aubrite) were modelled with it.
 - **Apparent** $\sigma$: the value a single-body fit returns when it ignores fragmentation. It includes all fragmentation losses, so it is larger. Ceplecha et al. (1998, Table XVII and Sec. 5.2.1) give it per fireball type:
 
 | Fireball type | Assumed material (Ceplecha et al. 1998) | Assumed meteoroid density [kg/m³] | Apparent $\sigma$ [s²/km²] | [s²/m²] | Ceplecha (1988) |
@@ -175,6 +175,7 @@ The single strength of the thesis model stands for the main breakup, which relea
 - Borovička, J., Spurný, P., & Brown, P. (2015). Small near-Earth asteroids as a source of meteorites. In *Asteroids IV*, Univ. of Arizona Press. doi:10.2458/azu_uapress_9780816532131-ch014 (arXiv:1502.03307).
 - Britt, D. T., & Consolmagno, G. J. (2003). Stony meteorite porosities and densities: A review of the data through 2001. *MAPS* 38, 1161–1180. doi:10.1111/j.1945-5100.2003.tb00305.x.
 - Ceplecha, Z. (1987). Geometric, dynamic, orbital and photometric data on meteoroids from photographic fireball networks. *Bull. Astron. Inst. Czechosl.* 38, 222.
+- Ceplecha, Z., & ReVelle, D. O. (2005). Fragmentation model of meteoroid motion, mass loss, and radiation in the atmosphere. *MAPS* 40, 35–54. doi:10.1111/j.1945-5100.2005.tb00363.x.
 - Ceplecha, Z., Borovička, J., Elford, W. G., ReVelle, D. O., Hawkes, R. L., Porubčan, V., & Šimek, M. (1998). Meteor phenomena and bodies. *Space Sci. Rev.* 84, 327–471. doi:10.1023/A:1005069928850.
 - Ceplecha, Z. (1988). Earth's influx of different populations of sporadic meteoroids from photographic and television data. *Bull. Astron. Inst. Czechosl.* 39, 221.
 - Consolmagno, G. J., Britt, D. T., & Macke, R. J. (2008). The significance of meteorite density and porosity. *Chemie der Erde* 68, 1–29. doi:10.1016/j.chemer.2008.01.003.
@@ -190,7 +191,7 @@ The single strength of the thesis model stands for the main breakup, which relea
 - Spurný, P., Borovička, J., Shrbený, L., Hankey, M., & Neubert, R. (2024). Atmospheric entry and fragmentation of small asteroid 2024 BX1. *A&A* 686, A67. doi:10.1051/0004-6361/202449735 (arXiv:2403.00634).
 - Towner, M. C., Jansen-Sturgeon, T., Cupák, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. *PSJ* 3, 44. doi:10.3847/PSJ/ac3df5 (arXiv:2108.04397).
 
-Cited second-hand only (not opened): Ceplecha & ReVelle (2005), *MAPS* 40, 35 (the intrinsic ablation coefficient, through Borovička et al. 2020, 2026); Borovička & Charvát (2009), *A&A* 507, 1015; Zhdan et al. (2007).
+Cited second-hand only (not opened): Borovička & Charvát (2009), *A&A* 507, 1015; Zhdan et al. (2007).
 
 ## Revisions
 
