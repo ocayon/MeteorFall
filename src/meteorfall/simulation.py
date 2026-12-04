@@ -191,6 +191,12 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     """
     settings = dynamics.settings
     dynamics = dynamics.with_drag_factor(fragment.drag_factor)
+    if (dynamics.dynamic_pressure(fragment.state) >= fragment.strength_pa
+            or geodetic_height(*fragment.state[:3]) <= fragment.trigger_height_m):
+        # born past its strength or below its trigger height: breaks at once (#11), as the compiled solver
+        state = np.array(fragment.state, dtype=float)
+        return FragmentRecord(fragment.fragment_id, fragment.time_s, state, fragment.time_s, state, Outcome.BREAKUP, 0,
+                              fragment.drag_factor)  # fmt: skip
     terminal = dynamics.events(fragment.strength_pa, fragment.trigger_height_m)
     solution = solve_ivp(
         dynamics.rhs,

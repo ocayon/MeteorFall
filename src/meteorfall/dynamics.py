@@ -197,12 +197,14 @@ class FragmentDynamics:
         def breakup(t, y):
             return strength_pa - self.dynamic_pressure(y)
 
+        breakup.direction = -1  # only as the pressure rises through the strength (#11)
         events = [ground, ablated, breakup]
         if math.isfinite(trigger_height_m):
 
             def height_trigger(t, y):
                 return geodetic_height(y[0], y[1], y[2]) - trigger_height_m
 
+            height_trigger.direction = -1
             events.append(height_trigger)
         for event in events:
             event.terminal = True

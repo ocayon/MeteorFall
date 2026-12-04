@@ -361,6 +361,9 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
     g_new = np.zeros(_N_EVENTS)
     for e in range(_N_EVENTS):
         g[e] = _event(e, y, params, log_rho, wind, terrain)
+    if g[BREAKUP] <= 0.0 or g[3] <= 0.0:  # born past its strength or below its trigger height: breaks at once (#11)
+        return (BREAKUP, t0, y.copy(), 0, t_luminous, y_luminous, track_t[:0].copy(), track_h[:0].copy(),
+                track_y[:0].copy(), track_q[:0].copy())  # fmt: skip
 
     n_steps = 0
     while t < t_bound:
@@ -445,7 +448,7 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
             g_new[e] = _event(e, y, params, log_rho, wind, terrain)
             up = g[e] <= 0.0 and g_new[e] >= 0.0
             down = g[e] >= 0.0 and g_new[e] <= 0.0
-            if up or down:
+            if down or (up and e < BREAKUP):  # breakups only as the pressure rises or the height falls (#11)
                 if not dense_ready:
                     _dense_coefficients(K, Q)
                     dense_ready = True
