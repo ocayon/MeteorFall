@@ -6,7 +6,7 @@ for the main mass and others for fragments seen separating earlier. Each
 Monte Carlo run releases stones from every point, with:
 
 * the release point and velocity perturbed within their one-sigma errors;
-* one wind scenario of the fall;
+* one wind scenario of the fall, shifted by one draw of its error (issue #4);
 * masses log-uniform over a range, and a drag factor per stone (its shape).
 
 Each stone is then flown to the ground (or the terrain) without breaking.
@@ -26,7 +26,7 @@ from .cases import DarkFlightRelease, MeteoroidProperties
 from .dynamics import IntegrationSettings
 from .randomness import NumpyRandomSource
 from .simulation import FallResult, simulate_fall
-from .wind import WindProfile
+from .wind import WindError, WindProfile, perturbed_wind
 
 if TYPE_CHECKING:
     from .terrain import TerrainGrid
@@ -97,8 +97,13 @@ class ReleasePoint:
 _WORKER: dict = {}
 
 
-def _init_worker(points, atmosphere, winds, terrain) -> None:
-    _WORKER.update(points=points, atmosphere=atmosphere, winds=winds, terrain=terrain)
+def _init_worker(points, atmosphere, winds, terrain, wind_error) -> None:
+    _WORKER.update(points=points, atmosphere=atmosphere, winds=winds, terrain=terrain, wind_error=wind_error)
+
+
+def wind_site(points: Sequence[ReleasePoint]) -> tuple[float, float]:
+    """Latitude and longitude [deg] whose east and north axes carry the wind error: the first release point."""
+    return points[0].release.lat_deg, points[0].release.lon_deg
 
 
 def _perturbed(release: DarkFlightRelease, sigma: ReleaseUncertainty, rng: np.random.Generator):
@@ -124,6 +129,12 @@ def _run_one(seed: np.random.SeedSequence) -> FallResult:
     wind_index = int(rng.integers(len(winds)))
     result = FallResult()
     result.inputs = {"wind_index": wind_index}
+    wind = winds[wind_index]
+    wind_error: WindError | None = _WORKER["wind_error"]
+    if wind_error is not None:  # own stream: the release points and stones keep their draws with or without it
+        values = wind_error.draw(np.random.default_rng(seed.spawn(1)[0]))
+        wind = perturbed_wind(wind, values, *wind_site(points))
+        result.inputs.update(values)
     for p, point in enumerate(points):
         release, offsets = _perturbed(point.release, point.uncertainty, rng)
         prefix = "release" if len(points) == 1 else f"release{p}"
@@ -138,7 +149,7 @@ def _run_one(seed: np.random.SeedSequence) -> FallResult:
             factor = float(rng.uniform(*stones.drag_factor_range))
             stone = MeteoroidProperties(mass, stones.shape_density_coefficient * factor, stones.ablation_coefficient,
                                         stones.bulk_density_kg_m3, math.inf, 0.25)  # fmt: skip
-            fall = simulate_fall(observation, stone, _WORKER["atmosphere"], winds[wind_index], NumpyRandomSource(0),
+            fall = simulate_fall(observation, stone, _WORKER["atmosphere"], wind, NumpyRandomSource(0),
                                  STONE_SETTINGS, terrain=_WORKER["terrain"])  # fmt: skip
             result.records.extend(replace(r, fragment_id=f"p{p}s{k + 1}", drag_factor=factor) for r in fall.records)
     return result
@@ -152,6 +163,7 @@ def release_monte_carlo(
     seed: int = 0,
     terrain: "TerrainGrid | None" = None,
     n_workers: int | None = None,
+    wind_error: WindError | None = None,
 ) -> list[FallResult]:
     """Release stones from dark-flight release points, in parallel runs.
 
@@ -163,13 +175,16 @@ def release_monte_carlo(
         seed (int): Root seed.
         terrain (TerrainGrid | None): Ground heights; None for a flat ground.
         n_workers (int | None): Worker processes (default: CPU count - 1).
+        wind_error (WindError | None): Error of the wind, drawn once per run and
+            applied to the whole profile, in the east and north axes of the first
+            release point (:func:`wind_site`). None: the wind is taken as it is.
 
     Returns:
         list[FallResult]: One result per run; each holds one record per stone.
     """
     seeds = np.random.SeedSequence(seed).spawn(n_runs)
     n_workers = n_workers or max(1, (os.cpu_count() or 2) - 1)
-    init_args = (tuple(points), atmosphere, tuple(winds), terrain)
+    init_args = (tuple(points), atmosphere, tuple(winds), terrain, wind_error)
     if n_workers == 1:
         _init_worker(*init_args)
         return [_run_one(s) for s in seeds]

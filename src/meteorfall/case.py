@@ -11,7 +11,9 @@ names. Adding a fall means adding a folder; no code changes. The
 * ``meteoroid`` (optional): named variants of the meteoroid properties, each
   with optional fragmentation ``events`` (anchored at heights, or at dynamic
   pressures);
-* ``monte_carlo`` (optional): ranges of the inputs drawn for each run;
+* ``monte_carlo`` (optional): ranges of the inputs drawn for each run,
+  including ``wind_error`` (default :data:`DEFAULT_WIND_ERROR`; ``null`` turns
+  it off);
 * ``dark_flight_release`` (optional): a published release point for
   dark-flight-only tests;
 * ``wind``: the times of the wind scenarios, and optionally a radiosonde-format
@@ -43,7 +45,7 @@ if TYPE_CHECKING:
     from .simulation import FallUncertainty
     from .release import ReleasePoint, ReleaseUncertainty, StoneModel
     from .terrain import TerrainGrid
-    from .wind import WindProfile
+    from .wind import WindError, WindProfile
 
 RESULTS_DIR = DATA_DIR.parent / "results"
 """Results of each fall go to ``results/<name>/`` (not under version control)."""
@@ -87,6 +89,18 @@ def _event(entry: dict) -> FragmentationEvent:
 
 GENERIC_DEFAULTS = {"bulk_density_kg_m3": 3400.0, "ablation_coefficient": 4.0e-9, "strength_pa": 1.0e6}
 """Used when neither case.json nor the class catalogue gives a value (stony meteoroid)."""
+
+
+DEFAULT_WIND_ERROR = {
+    "speed_factor": [0.85, 1.15],
+    "offset_m_s": [-2.0, 2.0],
+    "source": (
+        "Assumed (docs/wind.md#wind-error), one draw per run for the whole profile: wind speed x 0.85-1.15 as "
+        "Moscati et al. (2026) on GFS, plus an east and a north offset of -2 to +2 m/s each, the size DFN_darkflight "
+        "draws per layer. Not fitted to the finds."
+    ),
+}
+"""Wind error drawn for each run when ``monte_carlo.wind_error`` is not in case.json (issue #4)."""
 
 
 def _sphere_k(density: float) -> float:
@@ -376,8 +390,29 @@ class Case:
             profiles.append(profile_from_era5(level, site.end_lat_deg, site.end_lon_deg, epoch_utc=t, surface=surface))
         return tuple(profiles)
 
-    def fall_uncertainty(self, winds: tuple["WindProfile", ...]) -> "FallUncertainty":
-        """Inputs drawn for each Monte Carlo run: trajectory, wind scenario, event heights, fragment shapes."""
+    @property
+    def wind_error(self) -> "WindError | None":
+        """Error of the wind drawn for each run: ``monte_carlo.wind_error``, else :data:`DEFAULT_WIND_ERROR`; None
+        when case.json sets it to null."""
+        from .wind import WindError
+
+        entry = self.config.get("monte_carlo", {}).get("wind_error", DEFAULT_WIND_ERROR)
+        if entry is None:
+            return None
+        return WindError(
+            speed_factor=_range(entry.get("speed_factor")),
+            direction_offset_deg=_range(entry.get("direction_offset_deg")),
+            offset_m_s=_range(entry.get("offset_m_s")),
+            source=entry.get("source", ""),
+        )
+
+    def fall_uncertainty(self, winds: tuple["WindProfile", ...], wind_error: bool = True) -> "FallUncertainty":
+        """Inputs drawn for each Monte Carlo run: trajectory, wind scenario and error, event heights, fragment shapes.
+
+        Args:
+            winds (tuple[WindProfile, ...]): Wind scenarios.
+            wind_error (bool): Draw the wind error (:attr:`wind_error`); False takes the winds as they are.
+        """
         from .simulation import FallUncertainty
 
         entry = self.config.get("monte_carlo", {})
@@ -389,6 +424,7 @@ class Case:
             fragment_drag_factor=_range(entry.get("fragment_drag_factor")),
             mass_factor=_range(entry.get("mass_factor")),
             strength_factor=_range(entry.get("strength_factor")),
+            wind_error=self.wind_error if wind_error else None,
         )
 
 

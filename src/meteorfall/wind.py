@@ -10,6 +10,7 @@ ENU wind is rotated to ECEF. Above the top of the profile the wind is zero.
 """
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
 
 import numpy as np
@@ -282,3 +283,82 @@ def profile_from_gfs(
         east, north, up = (0.0 if np.isnan(c) else c for c in (east, north, up))
         velocity[k] = enu_to_ecef_vector(east, north, up, lat_deg, lon_deg % 360.0)
     return WindProfile(altitude_m=np.asarray(altitude_m, dtype=float), velocity_ecef=velocity)
+
+
+# Wind error -------------------------------------------------------------------------------
+
+WIND_ERROR_KEYS = ("wind_speed_factor", "wind_direction_offset_deg", "wind_east_offset_m_s", "wind_north_offset_m_s")
+"""Names of the drawn wind-error values in a run's inputs (:attr:`FallResult.inputs`)."""
+
+
+@dataclass(frozen=True)
+class WindError:
+    """Error of a wind profile, drawn once per Monte Carlo run and applied at every height (issue #4).
+
+    A weather model's wind is wrong by a similar amount over a deep layer, not independently at each level; an
+    error drawn per level averages out over the fall. Each run therefore draws one value of each quantity, uniform
+    in its range, and shifts the whole profile with it (:func:`perturbed_wind`). A range of None is not drawn.
+
+    Attributes:
+        speed_factor (tuple[float, float] | None): Range of a factor on the horizontal wind.
+        direction_offset_deg (tuple[float, float] | None): Range of a turn of the horizontal wind [deg],
+            clockwise seen from above (positive: the wind veers).
+        offset_m_s (tuple[float, float] | None): Range of an offset added to the east and to the north wind
+            [m/s], each drawn separately.
+        source (str): Where the ranges come from.
+    """
+
+    speed_factor: tuple[float, float] | None = None
+    direction_offset_deg: tuple[float, float] | None = None
+    offset_m_s: tuple[float, float] | None = None
+    source: str = ""
+
+    def draw(self, rng: np.random.Generator) -> dict[str, float]:
+        """Draw the error of one run.
+
+        Args:
+            rng (np.random.Generator): Random generator of the run.
+
+        Returns:
+            dict[str, float]: The drawn values by name (keys of :data:`WIND_ERROR_KEYS`).
+        """
+        values = {}
+        if self.speed_factor is not None:
+            values["wind_speed_factor"] = float(rng.uniform(*self.speed_factor))
+        if self.direction_offset_deg is not None:
+            values["wind_direction_offset_deg"] = float(rng.uniform(*self.direction_offset_deg))
+        if self.offset_m_s is not None:
+            east, north = rng.uniform(*self.offset_m_s, size=2)
+            values.update(wind_east_offset_m_s=float(east), wind_north_offset_m_s=float(north))
+        return values
+
+
+def perturbed_wind(wind: WindProfile, values: dict, lat_deg: float, lon_deg: float) -> WindProfile:
+    """The profile with a drawn wind error applied at every height.
+
+    The horizontal wind is turned by ``wind_direction_offset_deg`` (clockwise seen from above), scaled by
+    ``wind_speed_factor``, and ``wind_east_offset_m_s`` and ``wind_north_offset_m_s`` are added. The vertical wind
+    and the altitude grid are kept. Missing keys leave that part unchanged; other keys are ignored, so the inputs of
+    a run can be passed as they are.
+
+    Args:
+        wind (WindProfile): Profile to perturb.
+        values (dict): Drawn values by name (:meth:`WindError.draw`, or a run's inputs).
+        lat_deg (float): Latitude of the site whose east and north axes are used [deg].
+        lon_deg (float): Longitude of the site [deg].
+
+    Returns:
+        WindProfile: The perturbed profile; ``wind`` itself if no wind error is in ``values``.
+    """
+    if not any(key in values for key in WIND_ERROR_KEYS):
+        return wind
+    factor = float(values.get("wind_speed_factor", 1.0))
+    turn = math.radians(float(values.get("wind_direction_offset_deg", 0.0)))
+    axes = np.array([enu_to_ecef_vector(*row, lat_deg, lon_deg) for row in np.eye(3)])  # rows: east, north, up in ECEF
+    east, north, up = (wind.velocity_ecef @ axes.T).T
+    east, north = (
+        factor * (east * math.cos(turn) + north * math.sin(turn)) + float(values.get("wind_east_offset_m_s", 0.0)),
+        factor * (north * math.cos(turn) - east * math.sin(turn)) + float(values.get("wind_north_offset_m_s", 0.0)),
+    )
+    velocity = np.column_stack([east, north, up]) @ axes
+    return WindProfile(altitude_m=wind.altitude_m, velocity_ecef=velocity)

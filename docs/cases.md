@@ -33,7 +33,7 @@ python scripts/analyse.py hamburg_2018    # downloads missing winds and terrain,
 | Optional | `recoveries` | Comparison of the strewn field with each find |
 | Optional | `reference_orbit` | Comparison of the orbit with the published one |
 | Optional | `material` (class, exposure age, density, notes) | The material section of the report; the class also sets the defaults of density, ablation and strength not given elsewhere ([materials.md](materials.md)) |
-| Optional | `monte_carlo` (`event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor`, `mass_factor`, `strength_factor`) | Inputs drawn for each run; `mass_factor` and `strength_factor` let a fall with an unknown mass or strength be run over a range of them |
+| Optional | `monte_carlo` (`event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor`, `mass_factor`, `strength_factor`, `wind_error`) | Inputs drawn for each run; `mass_factor` and `strength_factor` let a fall with an unknown mass or strength be run over a range of them; `wind_error` replaces the default error of the wind (or switches it off with `null`) |
 | Optional | `wind.times_utc`, `wind.sounding` | Wind scenarios (default: the fall time only); a radiosonde-format profile |
 | Fetched if missing (only with a strewn field) | ERA5 pressure levels and near-surface fields for the wind times; the terrain over the end point and 25 km of ground track before it, with the geoid height | The wind (default source) and the ground |
 
@@ -63,7 +63,7 @@ ERA5 subsets are matched to the wind times by their hours; a wind time not cover
 | `trajectory_uncertainty` | One-sigma `slope_deg`, `azimuth_deg` (of the radiant) and `speed_m_s` |
 | `reference_orbit` (optional) | Published elements as `[value, sigma]`: `a`, `e`, `i`, `raan`, `argp`, `q`, `Q`, `T_J` |
 | `meteoroid` (optional) | Named variants: `mass_kg`, `shape_density_coefficient`, `ablation_coefficient`, `bulk_density_kg_m3`, `strength_pa`, `strength_scaling_exponent`, and `events`. Each event has `height_m` and/or `dynamic_pressure_pa`, `dust_fraction` and `fragment_fraction` ranges, `n_fragments`, optionally `mass_index` and `terminal`. Without events the thesis cascade runs. |
-| `monte_carlo` (optional) | Ranges drawn for each run: `event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor` (uniform); `mass_factor` (on the entry mass) and `strength_factor` (on the strength of the thesis cascade), both log-uniform |
+| `monte_carlo` (optional) | Ranges drawn for each run: `event_height_offset_m`, `event_pressure_factor`, `fragment_drag_factor` (uniform); `mass_factor` (on the entry mass) and `strength_factor` (on the strength of the thesis cascade), both log-uniform; `wind_error`: one error of the whole wind profile per run, with ranges `speed_factor`, `direction_offset_deg`, `offset_m_s` (east and north, each) and a `source`; absent: the default (speed × 0.85–1.15, offsets ±2 m/s), `null`: none ([wind.md](wind.md#wind-error)) |
 | `dark_flight_release` (optional) | One published release point or a list of them (e.g. the main mass and fragments seen separating earlier), each with `label`, position, speed, radiant direction, `uncertainty` and `stones` (mass range, stones per run, density) |
 | `wind` | `times_utc` of the wind scenarios; optionally `sounding`, a radiosonde-format file |
 | `recoveries` | Name of the finds file |

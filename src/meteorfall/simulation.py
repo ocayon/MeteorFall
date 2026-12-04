@@ -25,7 +25,7 @@ from .fragmentation import BreakupConditions, Fragment, apply_event, split_in_tw
 from .geodesy import ecef_to_lla, geodetic_height
 from .integrator import STEP_TOO_SMALL, CompiledFragmentModel, Track
 from .randomness import NumpyRandomSource, RandomSource
-from .wind import WindProfile
+from .wind import WindError, WindProfile, perturbed_wind
 
 if TYPE_CHECKING:
     from .terrain import TerrainGrid
@@ -445,6 +445,10 @@ class FallUncertainty:
         strength_factor (tuple[float, float] | None): Range of a factor on the
             strength of the main body, drawn log-uniformly (the thesis cascade;
             with events, ``event_pressure_factor`` plays this role).
+        wind_error (WindError | None): Error of the wind, drawn once per run
+            and applied to the whole profile of the run's wind scenario, in the
+            east and north axes of the end of the luminous trajectory (issue #4).
+            None: the wind is taken as it is.
     """
 
     trajectory: TrajectoryUncertainty | None = None
@@ -454,6 +458,7 @@ class FallUncertainty:
     fragment_drag_factor: tuple[float, float] | None = None
     mass_factor: tuple[float, float] | None = None
     strength_factor: tuple[float, float] | None = None
+    wind_error: WindError | None = None
 
     def draw(
         self,
@@ -469,6 +474,7 @@ class FallUncertainty:
             values by name.
         """
         inputs: dict = {}
+        site = (observation.end_lat_deg, observation.end_lon_deg)
         if self.trajectory is not None:
             sigma = (self.trajectory.slope_deg, self.trajectory.azimuth_deg, self.trajectory.speed_m_s)
             slope, azimuth, speed = rng.standard_normal(3) * sigma
@@ -499,6 +505,10 @@ class FallUncertainty:
             factor = _log_uniform(rng, self.strength_factor)
             properties = replace(properties, strength_pa=properties.strength_pa * factor)
             inputs["strength_factor"] = factor
+        if self.wind_error is not None:  # last of all: the other inputs keep their draws with or without it
+            values = self.wind_error.draw(rng)
+            wind = perturbed_wind(wind, values, *site)
+            inputs.update(values)
         return observation, properties, wind, inputs
 
 
@@ -568,7 +578,7 @@ def run_monte_carlo(
         settings (IntegrationSettings): Numerical settings.
         n_workers (int | None): Worker processes (default: CPU count - 1).
         uncertainty (FallUncertainty | None): Inputs to draw for each run
-            (trajectory, wind scenario, event pressures, fragment shapes).
+            (trajectory, wind scenario and error, event pressures, fragment shapes).
             None: every run uses the nominal inputs.
         terrain (TerrainGrid | None): Ground heights under the fall; None for a
             flat ground at ``observation.ground_height_m``.

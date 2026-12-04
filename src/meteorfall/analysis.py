@@ -34,6 +34,7 @@ from .kepler import KeplerianElements
 from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_from_entry, orbit_monte_carlo
 from .simulation import FallResult, MassBudget, run_monte_carlo
 from .source_region import JUPITER_RESONANCES_AU, SourceRegionSummary, neo_group, tisserand_jupiter
+from .wind import perturbed_wind
 from .strewn_field import (
     FindComparison,
     FindScore,
@@ -68,6 +69,8 @@ class AnalysisOptions:
         runs (int): Monte Carlo falls.
         clones (int): Orbit clones.
         wind (str): "era5" (default), "gfs" or "sounding".
+        wind_error (bool): Draw the error of the wind in each run (the case's
+            ``monte_carlo.wind_error``, issue #4); False takes the wind as it is.
         meteoroid (str | None): Meteoroid variant of the case (default: the first).
         flat (bool): Flat ground instead of the terrain.
         seed (int): Root random seed.
@@ -79,6 +82,7 @@ class AnalysisOptions:
     runs: int = 1000
     clones: int = 10000
     wind: str = "era5"
+    wind_error: bool = True
     meteoroid: str | None = None
     flat: bool = False
     seed: int = 2020
@@ -125,8 +129,15 @@ class Analysis:
 
 
 def _dynamics(analysis: "Analysis", run: FallResult) -> FragmentDynamics:
-    """Dynamics of one run (its wind, the terrain) for re-integrating its fragments."""
+    """Dynamics of one run (its wind with its error, the terrain) for re-integrating its fragments."""
+    from .release import wind_site
+
     wind = analysis.winds[run.inputs.get("wind_index", 0)]
+    if analysis.mode == "full flight":
+        site = (analysis.case.observation.end_lat_deg, analysis.case.observation.end_lon_deg)
+    else:
+        site = wind_site(analysis.case.release_points)
+    wind = perturbed_wind(wind, run.inputs, *site)  # as the Monte Carlo drew it; unchanged without a wind error
     if analysis.properties is not None:
         properties = analysis.properties
     else:
@@ -222,10 +233,10 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
     start = time.perf_counter()
     if mode == "full flight":
         results = run_monte_carlo(observation, properties, atmosphere, winds[0], n_runs=n_runs, seed=options.seed,
-                                  uncertainty=case.fall_uncertainty(winds), terrain=terrain)  # fmt: skip
+                                  uncertainty=case.fall_uncertainty(winds, options.wind_error), terrain=terrain)  # fmt: skip
     else:
-        results = release_monte_carlo(case.release_points, atmosphere, winds, n_runs, seed=options.seed,
-                                      terrain=terrain)  # fmt: skip
+        results = release_monte_carlo(case.release_points, atmosphere, winds, n_runs, seed=options.seed, terrain=terrain,
+                                      wind_error=case.wind_error if options.wind_error else None)  # fmt: skip
     seconds["monte_carlo"] = time.perf_counter() - start
     analysis.results = results
     analysis.representative = representative_run(results, frame, mass_range)
@@ -492,6 +503,10 @@ INPUT_LABELS = {
     "azimuth_offset_deg": "radiant azimuth",
     "speed_offset_m_s": "entry speed",
     "wind_index": "wind time",
+    "wind_speed_factor": "wind speed factor",
+    "wind_direction_offset_deg": "wind direction",
+    "wind_east_offset_m_s": "east wind offset",
+    "wind_north_offset_m_s": "north wind offset",
     "event_height_offset_m": "heights of the fragmentation events",
     "event_pressure_factor": "pressures of the fragmentation events",
     "release_lat_offset_deg": "release latitude",
@@ -759,6 +774,8 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
     if analysis.winds:
         times = ", ".join(f"{t:%Y-%m-%d %H:%M} UTC" for t in case.wind_times_utc)
         rows.append([f"Wind ({analysis.options.wind.upper()})", f"{len(analysis.winds)} scenario(s): {times}"])
+        error = case.wind_error if analysis.options.wind_error else None
+        rows.append(["Wind error", (error.source or "-") if error is not None else "not drawn"])
     if analysis.terrain is not None:
         rows.append(["Terrain", analysis.terrain.source])
     if recoveries:
@@ -783,12 +800,12 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
         "- **Fragmentation:** the events observed in the light curve, at their heights (dust released, fragments shed "
         "with a power-law mass distribution), or the thesis cascade; without a model, stones from the published release "
         "points.\n"
-        "- **Monte Carlo:** each run draws the trajectory within its errors, a wind scenario, the event heights and the "
-        "shape (drag) of each fragment; stones land on the terrain.\n"
+        "- **Monte Carlo:** each run draws the trajectory within its errors, a wind scenario with one error for its whole "
+        "profile, the event heights and the shape (drag) of each fragment; stones land on the terrain.\n"
         "- **Orbit:** Ceplecha (1987) analytic reduction (rotation, gravity, zenith attraction), Earth from JPL DE440s.\n"
         "- **Limits:** where the fragments leave the luminous flight matters more than their shape or material (Novo "
-        "Mesto); fragments thrown sideways at a breakup are not modelled; the wind's own error is covered only through its "
-        "time; the analytic orbit is least accurate for slow, low-inclination meteoroids (its node); the finds are an "
+        "Mesto); fragments thrown sideways at a breakup are not modelled; the size of the wind's error is "
+        "assumed from the literature, not taken from an ensemble; the analytic orbit is least accurate for slow, low-inclination meteoroids (its node); the finds are an "
         "incomplete sample. See docs/review.md, docs/novo_mesto.md and docs/origin.md."
     )
     footer = (f"Generated by MeteorFall {__version__} (commit {_commit()}) on "
