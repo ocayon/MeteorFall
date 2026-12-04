@@ -6,10 +6,12 @@ At a breakup the parent splits into two fragments and a dust cloud:
   U(0, 1) of the rest, and the dust (not integrated further) the remainder;
 * strengths: S_child = S_parent (m_parent / m_child)^alpha (Weibull scaling);
 * velocities: the secondary gets a lateral velocity perpendicular to the
-  parent velocity, V_T = V_hat(r2/r1, Ma) sqrt(rho_a / rho_m) V, with V_hat
-  from Laurence, Parziale & Deiterding (2012) (see :mod:`.separation`), and
-  the primary's velocity follows from conservation of momentum, with the
-  dust keeping the parent velocity.
+  parent's velocity relative to the air, V_T = V_hat sqrt(rho_a / rho_m) V,
+  with V the parent's air speed and V_hat the larger of the value of
+  Laurence, Parziale & Deiterding (2012) at (r2/r1, Ma) and the
+  Passey-Melosh cloud-dispersion floor sqrt(C), C drawn per fragment (see
+  :mod:`.separation`); the primary's velocity follows from conservation of
+  momentum, with the dust keeping the parent velocity.
 """
 
 from dataclasses import dataclass
@@ -19,7 +21,7 @@ import numpy as np
 
 from .constants import GAMMA_AIR, R_AIR
 from .randomness import RandomSource
-from .separation import normalised_separation_velocity
+from .separation import dispersion_constant, separation_velocity_with_floor
 
 
 @dataclass(frozen=True)
@@ -53,10 +55,14 @@ class BreakupConditions:
     Attributes:
         air_density (float): Air density [kg/m^3].
         air_temperature (float): Air temperature [K].
+        wind_velocity (tuple[float, float, float]): Wind velocity in the frame of
+            the fragment states (ECEF) [m/s]; the separation speed and the Mach
+            number use the parent's velocity relative to the air.
     """
 
     air_density: float
     air_temperature: float
+    wind_velocity: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
 
 def lateral_direction(velocity: np.ndarray, random: RandomSource) -> np.ndarray:
@@ -81,6 +87,39 @@ def lateral_direction(velocity: np.ndarray, random: RandomSource) -> np.ndarray:
     return math.cos(azimuth) * first + math.sin(azimuth) * second
 
 
+def separation_kick(
+    velocity: np.ndarray,
+    radius_ratio: float,
+    conditions: BreakupConditions,
+    bulk_density: float,
+    random: RandomSource,
+) -> np.ndarray:
+    """Lateral velocity given to a fragment at a breakup [m/s].
+
+    V_T = V_hat sqrt(rho_a / rho_m) V, with V the parent's speed relative to
+    the air and V_hat = max(V_hat_LD(r2/r1, Ma), sqrt(C))
+    (:func:`~meteorfall.separation.separation_velocity_with_floor`). The
+    direction is perpendicular to the parent's air-relative velocity, at a
+    uniformly random azimuth. Random draws, in order: the azimuth, then C.
+
+    Args:
+        velocity (np.ndarray): Parent velocity (ECEF) [m/s].
+        radius_ratio (float): Radius of the fragment over that of the reference body.
+        conditions (BreakupConditions): Flow conditions at the breakup.
+        bulk_density (float): Meteoroid bulk density [kg/m^3].
+        random (RandomSource): Source of uniform random numbers (two draws).
+
+    Returns:
+        np.ndarray: Velocity to add to the parent velocity [m/s].
+    """
+    air_velocity = velocity - np.asarray(conditions.wind_velocity, dtype=float)
+    air_speed = float(np.linalg.norm(air_velocity))
+    mach = air_speed / math.sqrt(GAMMA_AIR * R_AIR * conditions.air_temperature)
+    direction = lateral_direction(air_velocity, random)
+    normalised_speed = separation_velocity_with_floor(radius_ratio, mach, dispersion_constant(random.uniform()))
+    return normalised_speed * math.sqrt(conditions.air_density / bulk_density) * air_speed * direction
+
+
 def split_in_two(
     parent: Fragment,
     conditions: BreakupConditions,
@@ -91,7 +130,8 @@ def split_in_two(
     """Split a fragment into a primary, a secondary and dust.
 
     Random draws, in order: primary mass fraction, secondary mass fraction,
-    and the azimuth of the lateral velocity.
+    the azimuth of the lateral velocity and the dispersion constant C
+    (:func:`separation_kick`).
 
     Args:
         parent (Fragment): The fragment at the breakup point.
@@ -106,19 +146,13 @@ def split_in_two(
     position = parent.state[:3]
     velocity = parent.state[3:6]
     mass = parent.state[6]
-    speed = float(np.linalg.norm(velocity))
 
     mass_primary = 0.5 * mass * random.uniform() + 0.5 * mass
     mass_secondary = (mass - mass_primary) * random.uniform()
     mass_dust = mass - mass_primary - mass_secondary
 
     radius_ratio = (mass_secondary / mass_primary) ** (1.0 / 3.0)
-    mach = speed / math.sqrt(GAMMA_AIR * R_AIR * conditions.air_temperature)
-    normalised_speed = normalised_separation_velocity(radius_ratio, mach)
-
-    direction = lateral_direction(velocity, random)
-    lateral_speed = normalised_speed * math.sqrt(conditions.air_density / bulk_density) * speed
-    velocity_secondary = velocity + lateral_speed * direction
+    velocity_secondary = velocity + separation_kick(velocity, radius_ratio, conditions, bulk_density, random)
 
     momentum_others = mass_secondary * velocity_secondary + mass_dust * velocity
     velocity_primary = (mass * velocity - momentum_others) / mass_primary
@@ -212,9 +246,9 @@ def apply_event(
 ) -> tuple[Fragment | None, list[Fragment]]:
     """Fragment the main body at an observed event.
 
-    Shed fragments get a lateral velocity from the separation law of
-    :func:`split_in_two` (radius ratio to the main body, or to the largest
-    fragment after a terminal event) and a strength scaled from the event's
+    Shed fragments get a lateral velocity from :func:`separation_kick`
+    (radius ratio to the main body, or to the largest fragment after a
+    terminal event; two draws per fragment) and a strength scaled from the event's
     dynamic pressure, S = S_event (m_main / m)^alpha. The dust keeps the
     parent velocity; the surviving main body closes the momentum balance and
     gets ``next_strength_pa``. After a terminal event the fragments keep their
@@ -238,8 +272,6 @@ def apply_event(
     position = parent.state[:3]
     velocity = parent.state[3:6]
     mass = parent.state[6]
-    speed = float(np.linalg.norm(velocity))
-    mach = speed / math.sqrt(GAMMA_AIR * R_AIR * conditions.air_temperature)
 
     dust = _draw(event.dust_fraction, random) * mass
     if event.terminal:
@@ -254,12 +286,7 @@ def apply_event(
     momentum_shed = np.zeros(3)
     for index, fragment_mass in enumerate(masses, start=1):
         radius_ratio = min(1.0, (fragment_mass / reference_mass) ** (1.0 / 3.0))
-        lateral_speed = (
-            normalised_separation_velocity(radius_ratio, mach)
-            * math.sqrt(conditions.air_density / bulk_density)
-            * speed
-        )
-        fragment_velocity = velocity + lateral_speed * lateral_direction(velocity, random)
+        fragment_velocity = velocity + separation_kick(velocity, radius_ratio, conditions, bulk_density, random)
         momentum_shed += fragment_mass * fragment_velocity
         strength = parent.strength_pa * (mass / fragment_mass) ** strength_scaling_exponent
         state = np.concatenate([position, fragment_velocity, [fragment_mass]])

@@ -17,7 +17,18 @@ against the radius ratio r2/r1 (first column), so that
 V_hat is the square root of the Passey & Melosh constant C in the
 equal-size form V_T = sqrt(C rho_a / rho_m) V: for identical spheres
 V_hat = 0.2, i.e. C = 0.04 (Laurence & Deiterding 2011, Sec. 4.2).
+
+The tables describe two touching spheres and give no speed below a radius
+ratio of 0.2-0.4, where the secondary is entrained in the primary's shock
+layer. A fragment of a breaking meteoroid is not one of two spheres but
+one of a cloud, which disperses sideways as a whole (Passey & Melosh 1980;
+Artemieva & Shuvalov 1996, 2001). MeteorFall therefore gives every
+fragment at least the equal-size Passey-Melosh speed, V_hat >= sqrt(C),
+with C drawn per fragment from DISPERSION_CONSTANT_RANGE (issue #3; an
+assumption, see docs/model.md).
 """
+
+import math
 
 import numpy as np
 
@@ -47,6 +58,10 @@ SEPARATION_TABLES: dict[float, np.ndarray] = {
 
 _MACH_NODES = np.array(sorted(SEPARATION_TABLES))
 
+DISPERSION_CONSTANT_RANGE: tuple[float, float] = (0.02, 0.1)
+"""Range of the Passey-Melosh constant C of the dispersion floor (thesis Sec. 4.9; Artemieva & Shuvalov).
+C is drawn uniformly in this range for each fragment."""
+
 
 def _table_value(mach: float, radius_ratio: float) -> float:
     """Linear interpolation in one table: 0 below its smallest ratio (entrained),
@@ -73,3 +88,27 @@ def normalised_separation_velocity(radius_ratio: float, mach: float) -> float:
     """
     values = [_table_value(float(node), radius_ratio) for node in _MACH_NODES]
     return float(np.interp(mach, _MACH_NODES, values))
+
+
+def dispersion_constant(uniform: float) -> float:
+    """Passey-Melosh constant C for a uniform number in [0, 1), uniform in DISPERSION_CONSTANT_RANGE."""
+    low, high = DISPERSION_CONSTANT_RANGE
+    return low + (high - low) * uniform
+
+
+def separation_velocity_with_floor(radius_ratio: float, mach: float, dispersion_c: float) -> float:
+    """Normalised separation velocity with the cloud-dispersion floor (issue #3).
+
+    The larger of the two-sphere value of Laurence, Parziale & Deiterding
+    (:func:`normalised_separation_velocity`) and the equal-size
+    Passey-Melosh value sqrt(C): V_T = max(V_hat_LD, sqrt(C)) sqrt(rho_a / rho_m) V.
+
+    Args:
+        radius_ratio (float): Radius of the secondary over that of the primary.
+        mach (float): Mach number of the parent fragment (air-relative).
+        dispersion_c (float): Passey-Melosh constant C of this fragment.
+
+    Returns:
+        float: V_hat.
+    """
+    return max(normalised_separation_velocity(radius_ratio, mach), math.sqrt(dispersion_c))

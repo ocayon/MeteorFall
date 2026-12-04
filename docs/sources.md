@@ -61,7 +61,7 @@ Other falls with public data, and how they could be added, are in [validation_da
 
 The full lists are in each page; the main ones:
 
-- **Flight and fragmentation:** Ceplecha (1987), *Bull. Astron. Inst. Czechosl.* 38, 222; Ceplecha & ReVelle (2005), *MAPS* 40, 35; Passey & Melosh (1980), *Icarus* 42 ([model.md](model.md#references)).
+- **Flight and fragmentation:** Ceplecha (1987), *Bull. Astron. Inst. Czechosl.* 38, 222; Ceplecha & ReVelle (2005), *MAPS* 40, 35; Passey & Melosh (1980), *Icarus* 42; Laurence & Deiterding (2011), *JFM* 676; Artemieva & Shuvalov (1996, 2001) for the dispersion of fragment clouds ([model.md](model.md#references)).
 - **Strengths and material:** Borovička, Spurný & Shrbený (2020), *AJ* 160, 42; Popova et al. (2011), *MAPS* 46, 1525; Ceplecha et al. (1998), *Space Sci. Rev.* 84, 327; Consolmagno, Britt & Macke (2008); Macke et al. (2010, 2011) ([materials.md](materials.md#references)).
 - **Light curve:** luminous efficiency of Borovička et al. (2020), Eqs. 3–4; Ceplecha & ReVelle (2005) as an alternative ([novo_mesto.md](novo_mesto.md#light-curve)).
 - **Dark flight:** Towner et al. (2022), *PSJ* 3, 44 ([materials.md](materials.md#references)).

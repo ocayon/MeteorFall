@@ -376,7 +376,9 @@ def simulate_fall(
             )
         if record.outcome is Outcome.BREAKUP:
             height = geodetic_height(*record.end_state[:3])
-            conditions = BreakupConditions(atmosphere.density(height), atmosphere.temperature_at(height))
+            conditions = BreakupConditions(
+                atmosphere.density(height), atmosphere.temperature_at(height), wind.velocity_at(height)
+            )
             parent = Fragment(fragment.fragment_id, record.end_time_s, record.end_state, fragment.strength_pa)
             event_index = next_event.pop(fragment.fragment_id, None)
             if event_index is None:
