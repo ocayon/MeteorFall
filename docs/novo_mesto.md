@@ -94,7 +94,7 @@ The light curve is the basis for fitting the fragmentation events of a fall to i
 
 ![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
 
-**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 3 % (2167 kg against 2100 kg), at 0.01 mag rms. This curve is noise-free and made by the same model, so the 3 % tests the method; it is not the uncertainty of a fitted mass (below).
+**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.06 in fraction, and the entry mass within 2 % (2075 kg against 2100 kg), at 0.01 mag rms. Three events come back as two releases 0.1–1 km apart that add up to the event's fraction (72, 40 and 29 km). This curve is noise-free and made by the same model, so the 2 % tests the method; it is not the uncertainty of a fitted mass (below).
 
 **On the observed curve** (rms 0.30 mag, from 70.6 to 17.8 km):
 
