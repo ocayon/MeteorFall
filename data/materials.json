@@ -1,5 +1,12 @@
 {
   "description": "Default physical parameters of meteoroids by meteorite class, for MeteorFall. See docs/materials.md. Units: SI (kg/m^3, Pa, s^2/m^2; 1 s^2/km^2 = 1 kg/MJ = 1e-6 s^2/m^2). Ranges are [low, high]; densities and porosities are [mean, sd] with sd the meteorite-to-meteorite (or stone-to-stone) spread. null = no verified value; a null element in a range = unbounded or unknown.",
+  "revisions": [
+    "2026-12-03: first version.",
+    "2026-12-04: apparent ablation coefficients from Ceplecha et al. (1998) Table XVII instead of Ceplecha (1988): H/L/LL 1.7e-8 -> 1.4e-8, CI/CM 4.1e-8 -> 4.2e-8 s^2/m^2.",
+    "2026-12-04: carbonaceous densities from the per-meteorite values of Macke et al. (2011) Table 1 with real sds instead of Macke (2010) Table 22 with SE x sqrt(N): CM now falls only 2200 +- 180 -> 2180 +- 180 (grain 2920 +- 140 -> 2870 +- 90, porosity 24.7 +- 6.9 -> 24.1 +- 6.9); CO falls 3160 +- 290 -> 2930 +- 300 (grain 3350 +- 100 -> 3640 +- 90, porosity 5.7 +- 10.3 -> 19.4 +- 9.5; the 2010 table's CO fall and find rows appear swapped); CV sd 310 -> 300, grain sd 140 -> 120, porosity sd 10.7 -> 10.1; CR grain 3440 +- 240 -> 3430 +- 250, porosity sd 8.2 -> 8.3; CK sd 290 -> 280, porosity sd 9.5 -> 8.8; CI unchanged.",
+    "2026-12-04: LL notes: Chelyabinsk (Popova et al. 2013) density 3300 kg/m^3 and fragmentation from 0.2 MPa; values unchanged. Iron notes: Ceplecha et al. (1998) iron population (7800 kg/m^3, apparent ~7e-8 s^2/m^2).",
+    "2026-12-04 (second check): achondrite densities from Macke, Britt & Consolmagno (2011) and enstatite chondrite densities from Macke et al. (2010) with real sds: EH 3460 +- 160 -> 3570 +- 50, EL 3560 +- 150 -> 3560 +- 160, aubrite 2900 +- 220 -> 2850 +- 220, howardite 2850 +- 140 -> 2870 +- 140, eucrite 2840 +- 160 -> 2840 +- 120, diogenite 3100 +- 130 -> 3130 +- 150, ureilite 3220 +- 90 -> 3210 +- 100 (grain and porosity in the entries). Strengths from Popova et al. (2011): EL null -> first 3.6, main 6.0-9.6 MPa; eucrite null -> 0.11 / 0.74-0.9 MPa (Bunburra Rockhole); ureilite first null -> 0.2-0.3, main 0.9 -> 0.9-1.3 MPa; C-ung first 0.025 -> 0.025-0.3, main 0.7-2.0 -> 0.7-2.2 MPa. Iron bulk 7500 +- 200 -> 7510 +- 190 (Ostrowski & Bryson 2019)."
+  ],
   "lookup": "Look the class up in 'aliases' (exact, then case-insensitive), then in 'classes'. If a field is null, fall back through 'family_fallback' (a modelling choice, not a measurement).",
   "classes": {
     "H": {
@@ -30,9 +37,9 @@
         5e-09,
         5e-09
       ],
-      "apparent_ablation_s2_m2": 1.7e-08,
-      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.017 s^2/km^2 for fireball type I ('ordinary chondrites') from Ceplecha (1988), BAC 39, 221, Table 1.",
-      "notes": "Well established. Table 22 standard error of the mean: 0.02 g/cm^3 (bulk). Finds have lower grain density (3.51) and porosity (3.0 %) from weathering; bulk density of finds 3.41 (Macke 2010). Britt & Consolmagno (2003) Table 4 (falls and finds): bulk 3400 +- 180, grain 3640 +- 120."
+      "apparent_ablation_s2_m2": 1.4e-08,
+      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.014 s^2/km^2, the average for fireball type I ('ordinary chondrites'; Pribram, Lost City and Innisfree are type I) from Ceplecha et al. (1998), Space Sci. Rev. 84, 327, Table XVII and Sec. 5.2.1 (Ceplecha 1988, BAC 39, 221, Table 1, gave 0.017 for type I and 0.041 for type II).",
+      "notes": "Well established. Table 22 standard error of the mean: 0.02 g/cm^3 (bulk). Finds have lower grain density (3.51) and porosity (3.0 %) from weathering; bulk density of finds 3.41 (Macke 2010). Britt & Consolmagno (2003) Table 4 (falls and finds): bulk 3400 +- 180, grain 3640 +- 120. Popova et al. (2011) Tables 3-4, H falls: first breakup 0.9 (Pribram), 0.7 (Lost City), 0.7 (Peekskill), < 0.9 (Moravka), 0.03 (Grimsby) MPa; maximum 2.8, ~1, 5, 3.6 MPa."
     },
     "L": {
       "family": "ordinary chondrite",
@@ -62,9 +69,9 @@
         5e-09,
         5e-09
       ],
-      "apparent_ablation_s2_m2": 1.7e-08,
-      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.017 s^2/km^2 for fireball type I ('ordinary chondrites') from Ceplecha (1988), BAC 39, 221, Table 1.",
-      "notes": "Well established. Britt & Consolmagno (2003) Table 4 (falls and finds): bulk 3350 +- 160, grain 3510 +- 110."
+      "apparent_ablation_s2_m2": 1.4e-08,
+      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.014 s^2/km^2, the average for fireball type I ('ordinary chondrites'; Pribram, Lost City and Innisfree are type I) from Ceplecha et al. (1998), Space Sci. Rev. 84, 327, Table XVII and Sec. 5.2.1 (Ceplecha 1988, BAC 39, 221, Table 1, gave 0.017 for type I and 0.041 for type II).",
+      "notes": "Well established. Britt & Consolmagno (2003) Table 4 (falls and finds): bulk 3350 +- 160, grain 3510 +- 110. Popova et al. (2011) Tables 3-4, L falls: first breakup 0.1 (Innisfree), 0.03 (Park Forest), 0.3 (Jesenice) MPa; maximum 3, 7, 5.1 (Villalbeto de la Pena), 3.9 MPa."
     },
     "LL": {
       "family": "ordinary chondrite",
@@ -94,9 +101,9 @@
         5e-09,
         5e-09
       ],
-      "apparent_ablation_s2_m2": 1.7e-08,
-      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.017 s^2/km^2 for fireball type I ('ordinary chondrites') from Ceplecha (1988), BAC 39, 221, Table 1.",
-      "notes": "Well established (33 falls). Britt & Consolmagno (2003) Table 4: bulk 3210 +- 220, grain 3480 +- 80."
+      "apparent_ablation_s2_m2": 1.4e-08,
+      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent 0.014 s^2/km^2, the average for fireball type I ('ordinary chondrites'; Pribram, Lost City and Innisfree are type I) from Ceplecha et al. (1998), Space Sci. Rev. 84, 327, Table XVII and Sec. 5.2.1 (Ceplecha 1988, BAC 39, 221, Table 1, gave 0.017 for type I and 0.041 for type II).",
+      "notes": "Well established (33 falls). Britt & Consolmagno (2003) Table 4: bulk 3210 +- 220, grain 3480 +- 80. Chelyabinsk (LL5, Popova et al. 2013, Science 342, 1069): meteorite-derived density 3300 kg/m^3 from X-ray computed tomography, within 1 sd of the class mean; its ~20 m body was modelled with fragmentation starting at 0.2 MPa and tolerating higher pressures as the fragments got smaller, main disruption at 27.0 km; recovered meteorites ~330 MPa compressive strength. Most of its mass was destroyed at 1-5 MPa, some fragments broke again at 10-18 MPa (Borovicka, Spurny & Brown 2015). One very large body, so the family strengths are kept."
     },
     "CI": {
       "family": "carbonaceous chondrite",
@@ -112,7 +119,7 @@
         34.9,
         null
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CI': one meteorite (Orgueil, 2 stones), no spread available. Consolmagno, Britt & Macke (2008) Table 4 give bulk 1600, grain 2460, porosity 35 % (also Orgueil). Liquid-immersion methods give ~2200 and must not be used (Consolmagno et al. 2008, Sec. 2.2).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1 (same value as Macke 2010 Table 22): one meteorite (Orgueil; one stone with both densities), no spread available. Consolmagno, Britt & Macke (2008) Table 4 give bulk 1600, grain 2460, porosity 35 % (also Orgueil). Liquid-immersion methods give ~2200 and must not be used (Consolmagno et al. 2008, Sec. 2.2).",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed CI fall with fragmentation modelling found. See C-ung (Flensburg, C1-ungrouped) and CM for the closest analogues.",
@@ -120,25 +127,25 @@
         5e-09,
         5e-09
       ],
-      "apparent_ablation_s2_m2": 4.1e-08,
-      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any CI fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: 0.041 s^2/km^2 for fireball type II ('carbonaceous chondrites') from Ceplecha (1988), BAC 39, 221, Table 1.",
+      "apparent_ablation_s2_m2": 4.2e-08,
+      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any CI fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: 0.042 s^2/km^2 for fireball type II, which Ceplecha et al. propose are carbonaceous bodies whose most compact members reach the ground as CI and CM chondrites; Ceplecha et al. (1998), Space Sci. Rev. 84, 327, Table XVII and Sec. 5.2.1 (Ceplecha 1988, BAC 39, 221, Table 1, gave 0.017 for type I and 0.041 for type II).",
       "notes": "Density rests on one meteorite. Very weak, volatile-rich material."
     },
     "CM": {
       "family": "carbonaceous chondrite",
       "bulk_density_kg_m3": [
-        2200,
+        2180,
         180
       ],
       "grain_density_kg_m3": [
-        2920,
-        140
+        2870,
+        90
       ],
       "porosity_percent": [
-        24.7,
+        24.1,
         6.9
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CM' (13 meteorites, falls and finds). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3). Winchcombe (CM2) stones: ~2090 kg/m^3 from micro-CT (King et al. 2022, quoted by McMullan et al. 2023/2024).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1: mean and sd between meteorites, computed here from the per-meteorite values (mass-weighted averages for meteorites with several stones) (falls only: bulk and porosity from 10 meteorites, grain from 11). All 13 CM including 2 finds: bulk 2200 +- 180, grain 2910 +- 140, porosity 24.6 +- 6.4 %. Changed 2026-12-04 from 2200 +- 180 / 2920 +- 140 / 24.7 +- 6.9 (Macke 2010 Table 22, falls and finds, sd from SE x sqrt(N)). Winchcombe (CM2) stones: ~2090 kg/m^3 from micro-CT (King et al. 2022, quoted by McMullan et al. 2023/2024).",
       "strength_first_pa": [
         17000.0,
         100000.0
@@ -152,25 +159,25 @@
         5e-09,
         5e-09
       ],
-      "apparent_ablation_s2_m2": 4.1e-08,
-      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent: 0.041 s^2/km^2 for fireball type II ('carbonaceous chondrites') from Ceplecha (1988), BAC 39, 221, Table 1; McMullan et al. used 0.04 kg/MJ for released fragments.",
+      "apparent_ablation_s2_m2": 4.2e-08,
+      "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005); apparent: 0.042 s^2/km^2 for fireball type II (proposed CI/CM material) from Ceplecha et al. (1998), Space Sci. Rev. 84, 327, Table XVII and Sec. 5.2.1 (Ceplecha 1988, BAC 39, 221, Table 1, gave 0.017 for type I and 0.041 for type II); McMullan et al. used 0.04 kg/MJ for released fragments.",
       "notes": "Winchcombe model: bulk 2100, grain 3000 kg/m^3, sigma 0.005 kg/MJ, Gamma 0.8 (A = 1.21), Gamma*A = 0.55 at the end (McMullan et al. Table 3). Surviving CM meteoroids need low entry speed: all larger CM/C falls reached > 1 MPa and lost >> 99 % of their mass."
     },
     "CO": {
       "family": "carbonaceous chondrite",
       "bulk_density_kg_m3": [
-        3160,
-        290
+        2930,
+        300
       ],
       "grain_density_kg_m3": [
-        3350,
-        100
+        3640,
+        90
       ],
       "porosity_percent": [
-        5.7,
-        10.3
+        19.4,
+        9.5
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CO fall' (6 falls, by meteorite). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1: mean and sd between meteorites, computed here from the per-meteorite values (mass-weighted averages for meteorites with several stones) (6 falls: Felix, Kainsaz, Lance, Moss, Ornans, Warrenton). All 14 CO including 8 finds: bulk 3060 +- 240, grain 3480 +- 190, porosity 11.6 +- 10.0 %; the finds are less porous (weathering). Changed 2026-12-04 from 3160 +- 290 / 3350 +- 100 / 5.7 +- 10.3: the 'CO fall' row of Macke (2010) Table 22 does not match the falls of Macke et al. (2011), while its 'CO find' row (2.93 / 3.64 / 19.4 %) equals them, so the fall and find rows of that table appear swapped.",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed CO fall with fragmentation modelling found.",
@@ -180,23 +187,23 @@
       ],
       "apparent_ablation_s2_m2": null,
       "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any CO fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: no published value for this class (Ceplecha's fireball types are defined from end heights, not meteorite classes).",
-      "notes": "Only 6 falls; CO finds are more porous in Table 22 (19.4 %). All CO (14 meteorites): bulk 3060, grain 3480, porosity 11.6 %. Fireball type is not known for this class."
+      "notes": "Only 6 falls, wide spread (Ornans 2420, Lance 3230). Fireball type is not known for this class."
     },
     "CV": {
       "family": "carbonaceous chondrite",
       "bulk_density_kg_m3": [
         3030,
-        310
+        300
       ],
       "grain_density_kg_m3": [
         3540,
-        140
+        120
       ],
       "porosity_percent": [
         14.6,
-        10.7
+        10.1
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CV (all)' (12 meteorites, falls and finds). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3). Subgroups (by meteorite): oxidised CVo bulk 2870, porosity 19.7 %; reduced CVr bulk 3370, porosity 3.6 %. Allende alone (52 stones): bulk 2860 +- 80, grain 3650 +- 60, porosity 21.5 +- 2.7 % (Macke 2010, Sec. 4.2.3.3).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1: mean and sd between meteorites, computed here from the per-meteorite values (mass-weighted averages for meteorites with several stones) (12 meteorites, 4 falls and 8 finds; grain and porosity from 11). Subgroups: oxidised CVo 2880 +- 250 (5 meteorites), reduced CVr 3370 +- 130 (3); 4 CV3 are not subgrouped. Falls only (4): bulk 2960 +- 300. Allende alone (52 stones): bulk 2860 +- 80, grain 3650 +- 60, porosity 21.5 +- 2.7 % (Macke 2010, Sec. 4.2.3.3). Changed 2026-12-04: sd 310 / 140 / 10.7 (SE x sqrt(N)) -> 300 / 120 / 10.1.",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed CV fall with fragmentation modelling found.",
@@ -215,14 +222,14 @@
         480
       ],
       "grain_density_kg_m3": [
-        3440,
-        240
+        3430,
+        250
       ],
       "porosity_percent": [
         9.4,
-        8.2
+        8.3
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CR' (7 meteorites, mostly finds). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1: mean and sd between meteorites, computed here from the per-meteorite values (mass-weighted averages for meteorites with several stones) (7 meteorites, 2 falls (Al Rais, Renazzo) and 5 finds). Falls only: Al Rais 2290, Renazzo 3050. Changed 2026-12-04: grain 3440 +- 240 -> 3430 +- 250, porosity sd 8.2 -> 8.3.",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed CR fall with fragmentation modelling found.",
@@ -238,7 +245,7 @@
       "family": "carbonaceous chondrite",
       "bulk_density_kg_m3": [
         3000,
-        290
+        280
       ],
       "grain_density_kg_m3": [
         3550,
@@ -246,9 +253,9 @@
       ],
       "porosity_percent": [
         14.0,
-        9.5
+        8.8
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'CK' (7 meteorites). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Consolmagno & Britt (2011), MAPS 46, 1842, Table 1: mean and sd between meteorites, computed here from the per-meteorite values (mass-weighted averages for meteorites with several stones) (7 meteorites, 1 fall (Karoonda) and 6 finds; grain and porosity from 6). Karoonda (fall, 12 stones): 2850 / 3600 / 20.8 %. Changed 2026-12-04: sd 290 -> 280, porosity sd 9.5 -> 8.8.",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed CK fall with fragmentation modelling found.",
@@ -265,16 +272,16 @@
       "bulk_density_kg_m3": null,
       "grain_density_kg_m3": null,
       "porosity_percent": null,
-      "density_source": "No class average: ungrouped meteorites are individuals. Known values: Flensburg (C1-ung) 1984 kg/m^3 (Bischoff et al. 2020, quoted by Borovicka et al. 2021); Tagish Lake (C2-ung) ~1600 kg/m^3 (Consolmagno, Britt & Macke 2008, Sec. 2.2). Use the meteorite's own value.",
+      "density_source": "No class average: ungrouped meteorites are individuals. Known values: Flensburg (C1-ung) 1984 kg/m^3 (Bischoff et al. 2020, quoted by Borovicka et al. 2021); Tagish Lake (C2-ung) 1640 kg/m^3, porosity 40 +- 1 % (Hildebrand et al. 2006, in Popova et al. 2011 Table 2). Use the meteorite's own value. The 6 ungrouped C of Macke et al. (2011) Table 1 (Adelaide, Coolidge, Dar al Gani 430, Loongana 001, Ningqiang, NWA 1152; C2-C4, mostly finds) average 3060 +- 280 kg/m^3, but they are anhydrous, unlike the volatile-rich Tagish Lake and Flensburg, so no class value is given.",
       "strength_first_pa": [
         25000.0,
-        25000.0
+        300000.0
       ],
       "strength_main_pa": [
         700000.0,
-        2000000.0
+        2200000.0
       ],
-      "strength_source": "Flensburg (C1-ung): possible minor fragmentation (~1 % of mass) at ~0.025 MPa, main disruption 0.7-2 MPa (Borovicka et al. 2021, MAPS 56, 425, light-curve discussion). Tagish Lake (C2-ung) reached 2.2 MPa (Borovicka, Spurny & Brown 2015, Table 2). One fall each: indicative only.",
+      "strength_source": "Flensburg (C1-ung): possible minor fragmentation (~1 % of mass) at ~0.025 MPa, main disruption 0.7-2 MPa (Borovicka et al. 2021, MAPS 56, 425, light-curve discussion). Tagish Lake (C2-ung): first breakup 0.3 MPa at 48 km, then 1.3 and 2.2 MPa (Popova et al. (2011), MAPS 46, 1525, Tables 3-4). Two falls: indicative only. Changed 2026-12-04 from first [0.025, 0.025] / main [0.7, 2.0] MPa (Flensburg only).",
       "intrinsic_ablation_s2_m2": [
         5e-09,
         5e-09
@@ -286,18 +293,18 @@
     "EH": {
       "family": "enstatite chondrite",
       "bulk_density_kg_m3": [
-        3460,
-        160
+        3570,
+        50
       ],
       "grain_density_kg_m3": [
-        3620,
-        110
+        3680,
+        60
       ],
       "porosity_percent": [
-        4.2,
-        2.9
+        2.9,
+        1.6
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'EH fall' (5 falls, by meteorite). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Consolmagno, Britt & Hutson (2010), MAPS 45, 1513, Table 2 (mass-weighted averages per meteorite): mean and sd between the falls, computed here (5 falls: Abee, Adhi Kot, Indarch, Saint-Sauveur, St. Mark's). All 9 EH including finds: bulk 3500 +- 130. Changed 2026-12-04 from 3460 +- 160 / 3620 +- 110 / 4.2 +- 2.9 (Macke 2010 thesis Table 22, which does not match the per-meteorite values of the paper; the thesis text itself gives 3.56 +- 0.12 for EH falls).",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No instrumentally observed EH fall with fragmentation modelling found.",
@@ -307,49 +314,55 @@
       ],
       "apparent_ablation_s2_m2": null,
       "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any EH fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: no published value for this class (Ceplecha's fireball types are defined from end heights, not meteorite classes).",
-      "notes": "Small sample (5 falls). Macke (2010) Sec. 5.2 text gives EH falls bulk 3.56 +- 0.12 g/cm^3 (1 sd of samples, range 3.25-3.73), higher than Table 22 (3.48 by stone, 3.46 by meteorite); the table is used here."
+      "notes": "Small sample (5 falls). Low porosity."
     },
     "EL": {
       "family": "enstatite chondrite",
       "bulk_density_kg_m3": [
         3560,
-        150
+        160
       ],
       "grain_density_kg_m3": [
-        3640,
-        150
+        3650,
+        180
       ],
       "porosity_percent": [
-        2.1,
-        2.2
+        2.6,
+        2.3
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'EL fall' (6 falls, by meteorite). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
-      "strength_first_pa": null,
-      "strength_main_pa": null,
-      "strength_source": "No fragmentation pressures found. Neuschwanstein (EL6) met a maximum dynamic pressure of 10.9 MPa and was among the bodies that 'did not fragment very heavily' (Borovicka, Spurny & Brown 2015, Table 2 and text): a lower bound on the strength of its surviving body, not a typical value.",
+      "density_source": "Macke, Consolmagno, Britt & Hutson (2010), MAPS 45, 1513, Table 2 (mass-weighted averages per meteorite): mean and sd between the falls, computed here (6 falls: Daniel's Kuil, Eagle, Hvittis, Jajh deh Kot Lalu, Khairpur, Pillistfer). Without Khairpur (an outlier with grain density 3960): bulk 3500 +- 90, grain 3590 +- 110. All 14 EL including finds: bulk 3370 +- 290 (finds are weathered). Changed 2026-12-04 from 3560 +- 150 / 3640 +- 150 / 2.1 +- 2.2 (Macke 2010 thesis Table 22, sd from SE x sqrt(N)).",
+      "strength_first_pa": [
+        3600000.0,
+        3600000.0
+      ],
+      "strength_main_pa": [
+        6000000.0,
+        9600000.0
+      ],
+      "strength_source": "Neuschwanstein (EL6): fragmentations at 3.6 MPa (34 km), 6.0 MPa (30 km) and 9.6 MPa (20.8 km) from flares (Popova et al. (2011), MAPS 46, 1525, Tables 3-4; Spurny et al. 2002, 2003). One fall: indicative only, but far stronger than the chondrite families. Changed 2026-12-04 from null (only the maximum pressure of 10.9 MPa in Borovicka, Spurny & Brown 2015 Table 2 was known).",
       "intrinsic_ablation_s2_m2": [
         5e-09,
         5e-09
       ],
       "apparent_ablation_s2_m2": null,
       "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any EL fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: no published value for this class (Ceplecha's fireball types are defined from end heights, not meteorite classes).",
-      "notes": "Small sample (6 falls). Low porosity. Macke (2010) Sec. 5.2 text: EL falls 3.58 +- 0.21 g/cm^3 (1 sd), 3.55 +- 0.16 without one anomalous Khairpur stone."
+      "notes": "Small sample (6 falls). Low porosity. Neuschwanstein meteorite density 3492 kg/m^3 (Kohout et al. 2004, in Popova et al. 2011 Table 2)."
     },
     "aubrite": {
       "family": "achondrite (enstatite)",
       "bulk_density_kg_m3": [
-        2900,
+        2850,
         220
       ],
       "grain_density_kg_m3": [
-        3210,
-        90
+        3190,
+        40
       ],
       "porosity_percent": [
-        8.7,
-        6.1
+        10.5,
+        6.4
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'Aub' (19 stones of 9 meteorites, by stone). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3). Spurny et al. (2024) assumed 3100 kg/m^3 for Ribbeck, citing Britt & Consolmagno (2003) Table 3 (3120 +- 150).",
+      "density_source": "Macke, Britt & Consolmagno (2011), MAPS 46, 311, Tables 2-3: per-meteorite values computed here as the mass-weighted average of the stones, then mean and sd between meteorites (falls and finds: the paper finds that weathering does not significantly alter these classes) (9 meteorites, 8 of them falls). Changed 2026-12-04 from 2900 +- 220 / 3210 +- 90 / 8.7 +- 6.1 (Macke 2010 thesis Table 22, by stone). Spurny et al. (2024) assumed 3100 kg/m^3 for Ribbeck, citing Britt & Consolmagno (2003) Table 3 (3120 +- 150).",
       "strength_first_pa": [
         30000.0,
         120000.0
@@ -370,18 +383,18 @@
     "howardite": {
       "family": "achondrite (HED)",
       "bulk_density_kg_m3": [
-        2850,
+        2870,
         140
       ],
       "grain_density_kg_m3": [
-        3260,
-        100
+        3270,
+        60
       ],
       "porosity_percent": [
-        12.5,
-        4.3
+        12.0,
+        4.9
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'How' (23 stones of 16 meteorites, by stone). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Britt & Consolmagno (2011), MAPS 46, 311, Tables 2-3: per-meteorite values computed here as the mass-weighted average of the stones, then mean and sd between meteorites (falls and finds: the paper finds that weathering does not significantly alter these classes) (14 meteorites, 7 falls; falls only: 2790 +- 100). Changed 2026-12-04 from 2850 +- 140 / 3260 +- 100 / 12.5 +- 4.3 (Macke 2010 thesis Table 22, by stone).",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No howardite fall with fragmentation pressures found.",
@@ -397,20 +410,26 @@
       "family": "achondrite (HED)",
       "bulk_density_kg_m3": [
         2840,
-        160
+        120
       ],
       "grain_density_kg_m3": [
         3190,
-        80
+        50
       ],
       "porosity_percent": [
-        10.9,
-        4.8
+        11.0,
+        4.7
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'Euc' (65 stones of 31 meteorites, by stone). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
-      "strength_first_pa": null,
-      "strength_main_pa": null,
-      "strength_source": "No eucrite fragmentation pressures found. Bunburra Rockhole (anomalous eucrite) met a maximum dynamic pressure of 0.9 MPa (Borovicka, Spurny & Brown 2015, Table 2); that is the pressure reached, not a fragmentation strength.",
+      "density_source": "Macke, Britt & Consolmagno (2011), MAPS 46, 311, Tables 2-3: per-meteorite values computed here as the mass-weighted average of the stones, then mean and sd between meteorites (falls and finds: the paper finds that weathering does not significantly alter these classes) (31 meteorites, bulk and porosity from 30; falls only, 17: 2840 +- 140). Changed 2026-12-04 from 2840 +- 160 / 3190 +- 80 / 10.9 +- 4.8 (Macke 2010 thesis Table 22, by stone).",
+      "strength_first_pa": [
+        110000.0,
+        110000.0
+      ],
+      "strength_main_pa": [
+        740000.0,
+        900000.0
+      ],
+      "strength_source": "Bunburra Rockhole: first fragmentation 0.11 MPa at 54.9 km, then five at 0.74-0.9 MPa (Popova et al. (2011), MAPS 46, 1525, Tables 3-4; Spurny et al. 2009, 2011; Bland et al. 2009). One fall of an anomalous basaltic achondrite ('achondrite-anomalous' in Popova et al. 2011, 'Euc-anom' in Borovicka et al. 2015): indicative only. Changed 2026-12-04 from null.",
       "intrinsic_ablation_s2_m2": [
         5e-09,
         5e-09
@@ -422,18 +441,18 @@
     "diogenite": {
       "family": "achondrite (HED)",
       "bulk_density_kg_m3": [
-        3100,
-        130
+        3130,
+        150
       ],
       "grain_density_kg_m3": [
-        3430,
+        3420,
         50
       ],
       "porosity_percent": [
-        9.2,
-        4.5
+        8.4,
+        4.7
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'Dio' (20 stones of 11 meteorites, by stone). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
+      "density_source": "Macke, Britt & Consolmagno (2011), MAPS 46, 311, Tables 2-3: per-meteorite values computed here as the mass-weighted average of the stones, then mean and sd between meteorites (falls and finds: the paper finds that weathering does not significantly alter these classes) (11 meteorites, bulk and porosity from 10; falls only: 3080 +- 130). Changed 2026-12-04 from 3100 +- 130 / 3430 +- 50 / 9.2 +- 4.5 (Macke 2010 thesis Table 22, by stone).",
       "strength_first_pa": null,
       "strength_main_pa": null,
       "strength_source": "No diogenite fall with fragmentation pressures found.",
@@ -448,44 +467,47 @@
     "ureilite": {
       "family": "achondrite (primitive)",
       "bulk_density_kg_m3": [
-        3220,
-        90
+        3210,
+        100
       ],
       "grain_density_kg_m3": [
-        3360,
-        90
+        3350,
+        60
       ],
       "porosity_percent": [
         4.0,
         4.0
       ],
-      "density_source": "Macke (2010), PhD thesis UCF, Table 22, row 'Ure' (20 stones of 11 meteorites, by stone). sd derived here as (standard error of the mean in Table 22) x sqrt(N meteorites or stones); Table 22 gives only the standard error, so the sd is approximate (the published errors are rounded to 0.01-0.02 g/cm^3).",
-      "strength_first_pa": null,
+      "density_source": "Macke, Britt & Consolmagno (2011), MAPS 46, 311, Tables 2-3: per-meteorite values computed here as the mass-weighted average of the stones, then mean and sd between meteorites (falls and finds: the paper finds that weathering does not significantly alter these classes) (10 meteorites, 1 fall). Changed 2026-12-04 from 3220 +- 90 / 3360 +- 90 / 4.0 +- 4.0 (Macke 2010 thesis Table 22, by stone).",
+      "strength_first_pa": [
+        200000.0,
+        300000.0
+      ],
       "strength_main_pa": [
         900000.0,
-        900000.0
+        1300000.0
       ],
-      "strength_source": "2008 TC3 / Almahata Sitta (polymict ureilite with other lithologies): major disruption at 37 km under 0.9 MPa; earlier flares at 45 and 53 km (Borovicka, Spurny & Brown 2015, section on 2008 TC3). One, heterogeneous body; the paper does not give the pressures of the earlier flares.",
+      "strength_source": "2008 TC3 / Almahata Sitta (polymict ureilite with other lithologies): first breakup 0.2-0.3 MPa at 46-42 km, then 0.9 MPa at 37 km and 1.3 MPa at 33 km (Popova et al. (2011), MAPS 46, 1525, Tables 3-4; Borovicka, Spurny & Brown 2015). One heterogeneous body. Changed 2026-12-04 from first null / main [0.9, 0.9] MPa.",
       "intrinsic_ablation_s2_m2": [
         5e-09,
         5e-09
       ],
       "apparent_ablation_s2_m2": null,
       "ablation_source": "intrinsic 0.005 s^2/km^2 (= kg/MJ): Borovicka et al. (2020) Sec. 3 canonical value; Borovicka et al. (2026, arXiv:2611.32268) Sec. 4.1: the single value was used for all fragments and dust 'from cometary shower meteoroids to ordinary chondrites', after Ceplecha & ReVelle (2005). Not fitted to any ureilite fall: the generic stone value is given because the same value has been used for all stony meteoroids, cometary to chondritic; apparent: no published value for this class (Ceplecha's fireball types are defined from end heights, not meteorite classes).",
-      "notes": "Borovicka & Charvat (2009, not opened here) estimated a bulk porosity of ~50 % for 2008 TC3 from the fragmentation heights (abstract via ADS search result): the meteoroid was far less dense than its meteorites."
+      "notes": "Almahata Sitta meteorites: 2300 +- 200 kg/m^3 and 15-20 % porosity in Popova et al. (2011) Table 2 (Jenniskens et al. 2009; Kohout et al. 2010, 2011), lower than the ureilite average. Borovicka & Charvat (2009, not opened) estimated a bulk porosity of ~50 % for 2008 TC3 itself."
     },
     "iron": {
       "family": "iron",
       "bulk_density_kg_m3": [
-        7500,
-        200
+        7510,
+        190
       ],
       "grain_density_kg_m3": [
         7780,
         70
       ],
       "porosity_percent": null,
-      "density_source": "Bulk: 'average bulk density of fresh iron meteorites is 7500 +- 200 kg m^-3' (Borovicka et al. 2026, arXiv:2611.32268, Sec. 1, citing Ostrowski & Bryson 2019); the same paper assumes 7500 in its models. Grain: mean and sd of the 7 iron falls in Macke (2010) Table 23 (Chisenga, Kayakent, Muzaffarpur, N'goureyma, N'Kandhla, Nyaung, Sikhote-Alin; 7670-7860), computed here. Macke (2010, Sec. 7.4) calls bead bulk densities of irons unreliable, so no porosity is given.",
+      "density_source": "Bulk: 'iron meteorite falls have the highest average at 7.51 +- 0.19 g/cm3 (Macke 2010)'; with finds 7.08 +- 0.17 (Ostrowski & Bryson 2019, PSS 165, 148, Sec. 2 and Table 1). 7.51 is the mean of the 10 iron-fall stones in Macke (2010) Table 23; their sd is 0.49 because Nyaung (6.24, 19 % porous) is included, 0.21 without it (computed here). Borovicka et al. (2026) quote this as 7500 +- 200 and use 7500. Changed 2026-12-04 from 7500 +- 200 (second-hand). Grain: mean and sd of the 7 iron falls in Macke (2010) Table 23 (Chisenga, Kayakent, Muzaffarpur, N'goureyma, N'Kandhla, Nyaung, Sikhote-Alin; 7670-7860), computed here. Macke (2010, Sec. 7.4) calls bead bulk densities of irons unreliable, so no porosity is given.",
       "strength_first_pa": null,
       "strength_main_pa": [
         20000000.0,
@@ -495,7 +517,7 @@
       "intrinsic_ablation_s2_m2": null,
       "apparent_ablation_s2_m2": 2.28e-08,
       "ablation_source": "Borovicka et al. (2026), arXiv:2611.32268, Secs. 4.3, 5 and 8.2: the constant intrinsic coefficient was abandoned for irons. Zadzim single-body fit 0.0228 kg/MJ (= s^2/km^2); varying-sigma model 0.011-0.080; steady value ~0.023 for bodies > 10 cm in dense layers; bodies < 5 cm reach ~1 kg/MJ (1e-6 s^2/m^2) near their end.",
-      "notes": "Luminous efficiency ~3 x that of stones (15 % at 15 km/s). Zadzim models used Gamma*A = 0.7. Dark flight: the 2.9 kg Zadzim iron landed ~200 m from the sphere prediction, ascribed to its irregular shape."
+      "notes": "Ceplecha et al. (1998) Table XVII list an iron population among Prairie Network fireballs (3 % of fireballs, after ReVelle & Ceplecha 1994) with density 7800 kg/m^3 and apparent sigma ~0.07 s^2/km^2 (7e-8 s^2/m^2); that average includes the small irons, whose sigma grows near the end (Borovicka et al. 2026). Luminous efficiency ~3 x that of stones (15 % at 15 km/s). Zadzim models used Gamma*A = 0.7. Dark flight: the 2.9 kg Zadzim iron landed ~200 m from the sphere prediction, ascribed to its irregular shape."
     },
     "pallasite": {
       "family": "stony-iron",
@@ -1267,20 +1289,23 @@
     "Borovicka, J., Spurny, P., & Brown, P. (2015). Small near-Earth asteroids as a source of meteorites. In Asteroids IV, Univ. of Arizona Press. doi:10.2458/azu_uapress_9780816532131-ch014. Open: arXiv:1502.03307",
     "Britt, D. T., & Consolmagno, G. J. (2003). Stony meteorite porosities and densities: A review of the data through 2001. MAPS 38, 1161-1180. doi:10.1111/j.1945-5100.2003.tb00305.x. Open: ADS scan 2003M&PS...38.1161B",
     "Ceplecha, Z. (1987). Geometric, dynamic, orbital and photometric data on meteoroids from photographic fireball networks. Bull. Astron. Inst. Czechosl. 38, 222-234. ADS 1987BAICz..38..222C",
+    "Ceplecha, Z., Borovicka, J., Elford, W. G., et al. (1998). Meteor phenomena and bodies. Space Sci. Rev. 84, 327-471. doi:10.1023/A:1005069928850",
     "Ceplecha, Z. (1988). Earth's influx of different populations of sporadic meteoroids from photographic and television data. Bull. Astron. Inst. Czechosl. 39, 221-236. ADS 1988BAICz..39..221C",
     "Consolmagno, G. J., Britt, D. T., & Macke, R. J. (2008). The significance of meteorite density and porosity. Chemie der Erde 68, 1-29. doi:10.1016/j.chemer.2008.01.003",
     "Flynn, G. J., Consolmagno, G. J., Brown, P., & Macke, R. J. (2018). Physical properties of the stone meteorites: Implications for the properties of their parent bodies. Chemie der Erde / Geochemistry 78(3). doi:10.1016/j.chemer.2017.04.002. Open: NTRS 20230000872 (accepted manuscript, without tables)",
+    "Macke, R. J., Consolmagno, G. J., & Britt, D. T. (2011). Density, porosity, and magnetic susceptibility of carbonaceous chondrites. MAPS 46, 1842-1862. doi:10.1111/j.1945-5100.2011.01298.x",
+    "Macke, R. J., Britt, D. T., & Consolmagno, G. J. (2011). Density, porosity, and magnetic susceptibility of achondritic meteorites. MAPS 46, 311-326. doi:10.1111/j.1945-5100.2010.01155.x",
+    "Macke, R. J., Consolmagno, G. J., Britt, D. T., & Hutson, M. L. (2010). Enstatite chondrite density, magnetic susceptibility, and porosity. MAPS 45, 1513-1526. doi:10.1111/j.1945-5100.2010.01129.x",
+    "Ostrowski, D., & Bryson, K. (2019). The physical properties of meteorites. PSS 165, 148. doi:10.1016/j.pss.2018.11.003 (accepted manuscript)",
     "Macke, R. J. (2010). Survey of meteorite physical properties: density, porosity and magnetic susceptibility. PhD thesis, University of Central Florida. https://stars.library.ucf.edu/etd/1638",
     "McMullan, S., Vida, D., Devillepoix, H. A. R., et al. (2024, online 2023). The Winchcombe fireball - that lucky survivor. MAPS 59, 927-947. doi:10.1111/maps.13977. Open: arXiv:2303.12126",
-    "Popova, O., Borovicka, J., Hartmann, W. K., et al. (2011). Very low strengths of interplanetary meteoroids and small asteroids. MAPS 46, 1525-1550. doi:10.1111/j.1945-5100.2011.01247.x (journal text not opened; its EPSC-DPS 2011 abstract 1262 was)",
+    "Popova, O. P., Jenniskens, P., Emel'yanenko, V., et al. (2013). Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization. Science 342, 1069-1073. doi:10.1126/science.1242642 (main text; the supplementary material with the CT density table S16 was not available)",
+    "Popova, O., Borovicka, J., Hartmann, W. K., et al. (2011). Very low strengths of interplanetary meteoroids and small asteroids. MAPS 46, 1525-1550. doi:10.1111/j.1945-5100.2011.01247.x",
     "Spurny, P., Borovicka, J., Shrbeny, L., Hankey, M., & Neubert, R. (2024). Atmospheric entry and fragmentation of small asteroid 2024 BX1: Bolide trajectory, orbit, dynamics, light curve, and spectrum. A&A 686, A67. doi:10.1051/0004-6361/202449735. Open: arXiv:2403.00634",
     "Towner, M. C., Jansen-Sturgeon, T., Cupak, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. PSJ 3, 44. doi:10.3847/PSJ/ac3df5. Open: arXiv:2108.04397"
   ],
   "not_opened": [
-    "Ceplecha et al. (1998), Space Sci. Rev. 84, 327, doi:10.1023/A:1005069928850: no open copy found; the apparent ablation coefficients of the fireball types are taken from Ceplecha (1988) Table 1 instead.",
-    "Ceplecha & ReVelle (2005), MAPS 40, 35: the intrinsic 0.005 s^2/km^2 is quoted through Borovicka et al. (2020, 2026).",
-    "Macke, Consolmagno & Britt (2011, carbonaceous; 2011, achondrites; 2010, enstatite) MAPS papers: not opened; the same data are in Macke (2010).",
-    "Ostrowski & Bryson (2019), PSS 165, 148: not opened; its iron density is quoted through Borovicka et al. (2026).",
-    "Popova et al. (2011) journal text: only the EPSC-DPS 2011 abstract was opened (first breakups 0.1 to ~1 MPa; severe breakups 5-10 MPa; ~10 MPa upper limit for stony bodies > 1 kg)."
+    "Ceplecha & ReVelle (2005), MAPS 40, 35: the intrinsic 0.005 s^2/km^2 is quoted through Borovicka et al. (2020, 2026) (the local copy was an empty file).",
+    "Borovicka & Charvat (2009), A&A 507, 1015: the ~50 % porosity of 2008 TC3 is from the abstract as indexed."
   ]
 }

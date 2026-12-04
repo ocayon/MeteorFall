@@ -12,7 +12,7 @@ The values have very different standing:
 | Strength, ordinary chondrites | Fairly well, per family | Fragmentation models of 7 instrumentally observed falls (Borovička et al. 2020) |
 | Strength, other classes | Poorly: one or two falls per class, many classes none | Individual fall papers |
 | Intrinsic ablation coefficient | One canonical value for all stones | Fits of fragmentation models (Ceplecha & ReVelle 2005; Borovička et al. 2020) |
-| Apparent ablation coefficient | Per fireball type, not per class | Single-body fits of network fireballs (Ceplecha 1988) |
+| Apparent ablation coefficient | Per fireball type, not per class | Single-body fits of network fireballs (Ceplecha et al. 1998) |
 | Shape and drag of fragments | A plausible range, not a value | Dark-flight case studies (Towner et al. 2022; McMullan et al. 2024) |
 
 ## What Each Parameter Does in the Model
@@ -33,9 +33,9 @@ $$
 
 ## Bulk Density
 
-The model needs the density of the body that entered the atmosphere. The closest measured quantity is the bulk density of recovered stones from **falls**. Finds have weathered: rust fills their pores, which lowers the measured porosity and grain density (Consolmagno et al. 2008, Sec. 2.1). The means below are from Macke's (2010) survey, which measured 642 stone falls with one method (glass beads for bulk volume, helium pycnometry for grain volume). They are averaged by meteorite where the thesis gives that row, otherwise by stone.
+The model needs the density of the body that entered the atmosphere. The closest measured quantity is the bulk density of recovered stones from **falls**. Finds have weathered: rust fills their pores, which lowers the measured porosity and grain density (Consolmagno et al. 2008, Sec. 2.1). The means below are from Macke's (2010) survey, which measured 642 stone falls with one method (glass beads for bulk volume, helium pycnometry for grain volume). They are averaged by meteorite where the thesis gives that row, otherwise by stone. For the carbonaceous chondrites, enstatite chondrites and achondrites they come from the journal papers on the same measurements, which list every meteorite: Macke et al. (2011, carbonaceous), Macke et al. (2010, enstatite) and Macke, Britt & Consolmagno (2011, achondrites).
 
-Macke (2010) gives the standard error of the mean, not the spread between meteorites. For ordinary chondrites the spread (sd) is taken from Consolmagno et al. (2008, Table 1, falls). For the other classes it is computed here as the standard error times $\sqrt{N}$. Because the published errors are rounded to 0.01–0.02 g/cm³, these spreads are only approximate.
+Macke (2010) gives the standard error of the mean, not the spread between meteorites. For ordinary chondrites the spread (sd) is taken from Consolmagno et al. (2008, Table 1, falls). For all other stony classes the means and spreads are computed here from the per-meteorite values in the journal papers: the mass-weighted average of each meteorite's stones, then the mean and sd over the meteorites. Falls are used for the chondrites; for the achondrites falls and finds are pooled, because Macke, Britt & Consolmagno (2011) found that weathering does not significantly alter them.
 
 | Class | Bulk density [kg/m³] | Grain density [kg/m³] | Porosity [%] | Sample |
 |---|---|---|---|---|
@@ -43,26 +43,26 @@ Macke (2010) gives the standard error of the mean, not the spread between meteor
 | L | 3290 ± 160 | 3570 ± 100 | 8.0 ± 4.7 | 122 falls |
 | LL | 3170 ± 220 | 3510 ± 130 | 9.8 ± 5.5 | 33 falls |
 | CI | 1570 | 2420 | 34.9 | 1 meteorite (Orgueil) |
-| CM | 2200 ± 180 | 2920 ± 140 | 24.7 ± 6.9 | 13 meteorites |
-| CO | 3160 ± 290 | 3350 ± 100 | 5.7 ± 10 | 6 falls |
-| CV | 3030 ± 310 | 3540 ± 140 | 14.6 ± 11 | 12 meteorites (CVo 2870, CVr 3370) |
-| CR | 3130 ± 480 | 3440 ± 240 | 9.4 ± 8.2 | 7 meteorites, mostly finds |
-| CK | 3000 ± 290 | 3550 ± 110 | 14.0 ± 9.5 | 7 meteorites |
-| C ungrouped | – | – | – | Individuals: Flensburg 1984, Tagish Lake ~1600 |
-| EH | 3460 ± 160 | 3620 ± 110 | 4.2 ± 2.9 | 5 falls |
-| EL | 3560 ± 150 | 3640 ± 150 | 2.1 ± 2.2 | 6 falls |
-| Aubrite | 2900 ± 220 | 3210 ± 90 | 8.7 ± 6.1 | 19 stones, 9 meteorites |
-| Howardite | 2850 ± 140 | 3260 ± 100 | 12.5 ± 4.3 | 23 stones, 16 meteorites |
-| Eucrite | 2840 ± 160 | 3190 ± 80 | 10.9 ± 4.8 | 65 stones, 31 meteorites |
-| Diogenite | 3100 ± 130 | 3430 ± 50 | 9.2 ± 4.5 | 20 stones, 11 meteorites |
-| Ureilite | 3220 ± 90 | 3360 ± 90 | 4.0 ± 4.0 | 20 stones, 11 meteorites |
-| Iron | 7500 ± 200 | 7780 ± 70 | – | Bulk: Borovička et al. (2026), citing Ostrowski & Bryson (2019); grain: 7 iron falls in Macke (2010) |
+| CM | 2180 ± 180 | 2870 ± 90 | 24.1 ± 6.9 | 10 falls (grain: 11) |
+| CO | 2930 ± 300 | 3640 ± 90 | 19.4 ± 9.5 | 6 falls |
+| CV | 3030 ± 300 | 3540 ± 120 | 14.6 ± 10 | 12 meteorites, 4 falls (CVo 2880 ± 250, CVr 3370 ± 130) |
+| CR | 3130 ± 480 | 3430 ± 250 | 9.4 ± 8.3 | 7 meteorites, 2 falls |
+| CK | 3000 ± 280 | 3550 ± 110 | 14.0 ± 8.8 | 7 meteorites, 1 fall (grain, porosity: 6) |
+| C ungrouped | – | – | – | Individuals: Flensburg 1984, Tagish Lake 1640 |
+| EH | 3570 ± 50 | 3680 ± 60 | 2.9 ± 1.6 | 5 falls |
+| EL | 3560 ± 160 | 3650 ± 180 | 2.6 ± 2.3 | 6 falls (3500 ± 90 without Khairpur) |
+| Aubrite | 2850 ± 220 | 3190 ± 40 | 10.5 ± 6.4 | 9 meteorites, 8 falls |
+| Howardite | 2870 ± 140 | 3270 ± 60 | 12.0 ± 4.9 | 14 meteorites, 7 falls |
+| Eucrite | 2840 ± 120 | 3190 ± 50 | 11.0 ± 4.7 | 31 meteorites, 17 falls |
+| Diogenite | 3130 ± 150 | 3420 ± 50 | 8.4 ± 4.7 | 11 meteorites, 7 falls |
+| Ureilite | 3210 ± 100 | 3350 ± 60 | 4.0 ± 4.0 | 10 meteorites, 1 fall |
+| Iron | 7510 ± 190 | 7780 ± 70 | – | Bulk: iron falls (Ostrowski & Bryson 2019, from Macke 2010; 7080 with finds); grain: 7 iron falls in Macke (2010) |
 | Pallasite | 4760 ± 100 | 4490 ± 530 | 0 ± 5 | 5 finds (Britt & Consolmagno 2003) |
 | Mesosiderite | 4250 ± 20 | 4400 ± 360 | 3 ± 8 | 3 finds (Britt & Consolmagno 2003) |
 
-**Reliability.** The ordinary chondrites (271 falls), HED and ureilites are well measured. Consolmagno et al. (2008) give means 2–4% higher for the ordinary chondrites (H 3420, L 3360, LL 3220), which is within one sd. The carbonaceous classes have few falls and a large spread, partly because the subgroups differ (oxidised CVs are 500 kg/m³ lighter than reduced ones). The CI value rests on one meteorite. Liquid-immersion methods overstate the density of CI and CM meteorites (about 2200 kg/m³ for Orgueil) and must not be used. Macke (2010) calls bead-method bulk densities of irons and stony-irons unreliable. For the stony-irons the density depends on the metal fraction of the actual body; individual pallasites span 2530–7590 kg/m³.
+**Reliability.** The ordinary chondrites (271 falls), HED and ureilites are well measured. Consolmagno et al. (2008) give means 2–4% higher for the ordinary chondrites (H 3420, L 3360, LL 3220), which is within one sd. The carbonaceous classes have few falls and a large spread, partly because the subgroups differ (oxidised CVs are 500 kg/m³ lighter than reduced ones). The CO falls (2930 kg/m³, 19% porous) are lighter and more porous than the CO finds (all 14 CO: 3060 kg/m³, 12%), as expected from weathering. Macke's (2010) summary table has the opposite: its "CO fall" row (3160 kg/m³, 5.7%) does not match the falls listed in Macke et al. (2011), while its "CO find" row equals them, so the two rows of that table appear swapped. Macke's (2010) summary table also disagrees with the journal paper for the EH falls (3460 against 3570 kg/m³; the thesis text itself gives 3560). The CI value rests on one meteorite. Liquid-immersion methods overstate the density of CI and CM meteorites (about 2200 kg/m³ for Orgueil) and must not be used. Macke (2010) calls bead-method bulk densities of irons and stony-irons unreliable. The iron value, 7510 kg/m³, is the mean of 10 stones from 7 iron falls; one of them (Nyaung, 6240 kg/m³, 19% porous) widens their spread to 490 kg/m³ against the quoted ±190. For the stony-irons the density depends on the metal fraction of the actual body; individual pallasites span 2530–7590 kg/m³.
 
-**What the meteorite does not tell.** A meteorite is the strongest, most compact part of its meteoroid. From its fragmentation heights, 2008 TC3, the parent of the Almahata Sitta ureilites, was estimated to be about 50% porous, far lighter than its meteorites (Borovička & Charvát 2009; taken from the abstract as indexed, the paper was not opened). The densities here are therefore upper limits for weak, rubbly bodies, and a good estimate for the fragments that reach the ground.
+**What the meteorite does not tell.** A meteorite is the strongest, most compact part of its meteoroid. The Almahata Sitta meteorites themselves are light for ureilites (2300 ± 200 kg/m³, 15–20% porous; Popova et al. 2011, Table 2), and from its fragmentation heights 2008 TC3 was estimated to be about 50% porous (Borovička & Charvát 2009; taken from the abstract as indexed, the paper was not opened). The densities here are therefore upper limits for weak, rubbly bodies, and a good estimate for the fragments that reach the ground.
 
 ## Strength
 
@@ -76,7 +76,7 @@ Fragmentation modelling of instrumentally observed falls gives the dynamic press
 | Main | 0.9–5 MPa (Košice 0.96–5.7 MPa); from ~0.5 MPa in small meteoroids | Macroscopic cracks |
 | Between | No gross fragmentation in 0.12–0.96 MPa in these 7 falls | – |
 
-The values are per family: the seven falls do not show a difference between H, L and LL. Popova et al. (2011, conference abstract) found first breakups at 0.1 to ~1 MPa and severe breakups at 5–10 MPa for 13 falls of mixed classes, with ~10 MPa as an upper limit for stony bodies larger than 1 kg. Chelyabinsk (LL5) was mostly destroyed at 1–5 MPa; some fragments broke again at 10–18 MPa, and the one large piece (~2 t) withstood 15 MPa (Borovička et al. 2015).
+The values are per family: the seven falls do not show a difference between H, L and LL. Popova et al. (2011) found bulk strengths of 0.1 to ~1 MPa at the first breakup and 1–10 MPa at the strongest breakup for 13 falls of mixed classes. Their ordinary chondrites (Tables 3–4) span a wider range than the two phases: first breakups at 0.03–0.9 MPa (H: Příbram 0.9, Lost City 0.7, Peekskill 0.7, Morávka < 0.9, Grimsby 0.03; L: Innisfree 0.1, Park Forest 0.03, Jesenice 0.3) and maximum breakups at 1–7 MPa. The defaults keep the two phases of Borovička et al. (2020), which come from one consistent modelling of the light curves; Popova et al. compiled older analyses of mixed quality. Chelyabinsk (LL5), a body of about 20 m, was modelled with fragmentation starting at 0.2 MPa and tolerating higher pressures as the fragments got smaller, with the main disruption at 27 km (Popova et al. 2013). Most of it was destroyed at 1–5 MPa; some fragments broke again at 10–18 MPa, and the one large piece (~2 t) withstood 15 MPa (Borovička et al. 2015). Its meteorites have a compressive strength of about 330 MPa and a density of 3300 kg/m³ from X-ray tomography (Popova et al. 2013), within one sd of the LL mean. Chelyabinsk is far larger than the decimetre-to-metre bodies behind the family values, so it does not change them. Ceplecha et al. (1998, Table XVIII) grouped the fragmentation pressures of Prairie Network fireballs into categories from below 0.14 MPa to 1.2 MPa; fireballs without gross fragmentation mostly stayed below 1.2 MPa, with one exception that survived 5 MPa.
 
 **Other classes** have one or two observed falls each:
 
@@ -85,34 +85,35 @@ The values are per family: the seven falls do not show a difference between H, L
 | CM | Winchcombe (CM2) | ≤ 0.06 MPa minor; 0.08–0.1 MPa near-catastrophic | 0.1–0.5 MPa; peak 0.6 MPa | McMullan et al. (2024) |
 | CM | Maribo (CM2) | 0.017 MPa | 0.25–4.3 MPa; max 5 MPa | Borovička et al. (2020, 2021) |
 | C ungrouped | Flensburg (C1-ung) | ~0.025 MPa (~1% of mass) | 0.7–2 MPa | Borovička et al. (2021) |
-| C ungrouped | Tagish Lake (C2-ung) | – | maximum pressure 2.2 MPa | Borovička et al. (2015) |
+| C ungrouped | Tagish Lake (C2-ung) | 0.3 MPa | 1.3 and 2.2 MPa | Popova et al. (2011) |
 | Aubrite | 2024 BX1 / Ribbeck | 0.03 MPa minor; 0.11–0.12 MPa severe | 0.87–2.17 MPa | Spurný et al. (2024) |
-| Ureilite | 2008 TC3 / Almahata Sitta | flares at 53 and 45 km | 0.9 MPa at 37 km | Borovička et al. (2015) |
-| EL | Neuschwanstein (EL6) | – | reached 10.9 MPa without heavy fragmentation | Borovička et al. (2015) |
-| Eucrite | Bunburra Rockhole (anomalous) | – | reached 0.9 MPa | Borovička et al. (2015) |
+| Ureilite | 2008 TC3 / Almahata Sitta | 0.2–0.3 MPa at 46–42 km | 0.9 MPa at 37 km, 1.3 MPa at 33 km | Popova et al. (2011); Borovička et al. (2015) |
+| EL | Neuschwanstein (EL6) | 3.6 MPa | 6.0 and 9.6 MPa | Popova et al. (2011) |
+| Eucrite (anomalous) | Bunburra Rockhole | 0.11 MPa | 0.74–0.9 MPa | Popova et al. (2011) |
 | Iron | Zadzim (2026) | – | no fragmentation up to 5.2 MPa; large irons break only at ≳ 20 MPa | Borovička et al. (2026) |
 
 Carbonaceous bodies do not show the two distinct ordinary-chondrite phases: they fragment over a wide range of pressures, all known falls in 0.1–0.5 MPa (McMullan et al. 2024). The four earlier carbonaceous falls (Tagish Lake, Maribo, Sutter's Mill, Flensburg; all more than a tonne) entered faster than 15 km/s, reached more than 1 MPa and lost far more than 99% of their mass. McMullan et al. define the pressure as $\Gamma\rho_a v^2$, so their values are lower than $\rho_a v^2$ by the factor $\Gamma$ (0.55–1).
 
-For Neuschwanstein, Bunburra Rockhole and Tagish Lake, Borovička et al. (2015) list the maximum pressure the body met, not a breakup pressure. These values are kept out of the strength fields and given in the notes. Strength values are `null` for CI, CO, CV, CR, CK, EH, howardites, eucrites, diogenites and the stony-irons. `family_fallback` in the JSON suggests the closest class with observed falls (L for strong stones, CM for carbonaceous classes). This is a modelling choice, not a measurement.
+Neuschwanstein is the outlier: its first breakup came at 3.6 MPa, above the main phase of most ordinary chondrites. Whether this holds for enstatite chondrites in general is not known from one fall. Bunburra Rockhole is an anomalous basaltic achondrite ("achondrite-anomalous" in Popova et al. 2011, "Euc-anom" in Borovička et al. 2015); its values stand in for the eucrites with that caveat. Strength values are `null` for CI, CO, CV, CR, CK, EH, howardites, diogenites and the stony-irons. `family_fallback` in the JSON suggests the closest class with observed falls (L for strong stones, CM for carbonaceous classes). This is a modelling choice, not a measurement.
 
 ## Ablation Coefficient
 
 Two different quantities share the name, and their values differ by a factor of 3–40:
 
 - **Intrinsic** $\sigma$: the mass loss of a single, unbroken body by surface evaporation and melting. Fragmentation models need this value, because they model the extra mass loss by fragmentation explicitly. Ceplecha & ReVelle (2005) found 0.005 s²/km² (= 0.005 kg/MJ = 5×10⁻⁹ s²/m²). Borovička's group uses this one value for all fragments and dust of all stony meteoroids, from cometary shower meteoroids to ordinary chondrites (Borovička et al. 2020, 2026). Winchcombe (CM2), Flensburg (C1-ung) and 2024 BX1 (aubrite) were modelled with it.
-- **Apparent** $\sigma$: the value a single-body fit returns when it ignores fragmentation. It includes all fragmentation losses, so it is larger. Ceplecha (1988, Table 1) gives it per fireball type:
+- **Apparent** $\sigma$: the value a single-body fit returns when it ignores fragmentation. It includes all fragmentation losses, so it is larger. Ceplecha et al. (1998, Table XVII and Sec. 5.2.1) give it per fireball type:
 
-| Fireball type | Assumed material (Ceplecha 1988) | Assumed meteoroid density [kg/m³] | Apparent $\sigma$ [s²/km²] | [s²/m²] |
-|---|---|---|---|---|
-| I | Ordinary chondrites | 3700 | 0.017 | 1.7×10⁻⁸ |
-| II | Carbonaceous chondrites | 2000 | 0.041 | 4.1×10⁻⁸ |
-| IIIA | Regular cometary material | 750 | 0.10 | 1.0×10⁻⁷ |
-| IIIB | Soft cometary material | 270 | 0.21 | 2.1×10⁻⁷ |
+| Fireball type | Assumed material (Ceplecha et al. 1998) | Assumed meteoroid density [kg/m³] | Apparent $\sigma$ [s²/km²] | [s²/m²] | Ceplecha (1988) |
+|---|---|---|---|---|---|
+| Irons | Iron meteorites | 7800 | ≈ 0.07 | ≈ 7×10⁻⁸ | – |
+| I | Ordinary chondrites | 3700 | 0.014 | 1.4×10⁻⁸ | 0.017 |
+| II | Carbonaceous chondrites (CI, CM) | 2000 | 0.042 | 4.2×10⁻⁸ | 0.041 |
+| IIIA | Regular cometary material | 750 | 0.10 | 1.0×10⁻⁷ | 0.10 |
+| IIIB | Soft cometary material | 270 | 0.21 | 2.1×10⁻⁷ | 0.21 |
 
-The type is defined from the end height of the fireball, not from the meteorite, so the apparent values are assigned to classes only where Ceplecha did so: type I to the ordinary chondrites, type II to the volatile-rich CI and CM, whose density matches his 2000 kg/m³. The anhydrous carbonaceous classes (CO, CV, CR, CK) are as dense as ordinary chondrites, and their type is not known, so their apparent value is left `null`. The model should use the intrinsic value when fragmentation is modelled, as in the calibrated cases, and the apparent value only for a single body without fragmentation. Ceplecha et al. (1998), the usual reference for these types, could not be opened; the values above come from the earlier source table.
+The type is defined from the end height of the fireball, not from the meteorite, so the apparent values are assigned to classes only where Ceplecha did so: type I to the ordinary chondrites, type II to the volatile-rich CI and CM (Ceplecha et al. propose that the most compact type II bodies reach the ground as CI and CM chondrites). The anhydrous carbonaceous classes (CO, CV, CR, CK) are as dense as ordinary chondrites, and their type is not known, so their apparent value is left `null`. The model should use the intrinsic value when fragmentation is modelled, as in the calibrated cases, and the apparent value only for a single body without fragmentation. The 1998 values are used; the 1988 table differs by 0.003 s²/km² for types I and II.
 
-**Irons** do not follow the stony picture. They lose mass by shedding molten droplets rather than by fragmenting, and the constant intrinsic coefficient was abandoned for them (Borovička et al. 2026). The single-body fit of Zadzim gives 0.0228 s²/km²; a varying-$\sigma$ model needs 0.011–0.080. Bodies larger than about 10 cm settle near 0.023 s²/km² in the dense atmosphere; bodies smaller than 5 cm heat through and reach about 1 s²/km² near their end. No values were found for stony-irons.
+**Irons** do not follow the stony picture. They lose mass by shedding molten droplets rather than by fragmenting, and the constant intrinsic coefficient was abandoned for them (Borovička et al. 2026). The single-body fit of Zadzim gives 0.0228 s²/km²; a varying-$\sigma$ model needs 0.011–0.080. Bodies larger than about 10 cm settle near 0.023 s²/km² in the dense atmosphere; bodies smaller than 5 cm heat through and reach about 1 s²/km² near their end. Ceplecha et al.'s (1998) population value, ≈ 0.07 s²/km², averages over irons of all sizes; for a meteorite-dropping iron the Zadzim value is used. No values were found for stony-irons.
 
 ## Shape and Drag of Fragments
 
@@ -135,14 +136,14 @@ These values are for stones in general; no source gives shapes per class. The 2.
 Hamburg (H4) uses a density of 3400 kg/m³, $\sigma$ = 4×10⁻⁹ s²/m², $K$ = 0.0046 and fragment drag factors of 0.67–1.33 times $K$ ([cases.md](cases.md), `data/hamburg_2018/case.json`).
 
 - **Density.** H falls average 3350 ± 180 kg/m³ (Macke 2010) or 3420 ± 180 (Consolmagno et al. 2008). 3400 lies within both; no change is needed. Changing it to 3350 would raise $K$ by 1%.
-- **Ablation.** 4×10⁻⁹ s²/m² is Brown et al.'s fit and close to the intrinsic 5×10⁻⁹. Because Hamburg's fragmentation is modelled explicitly, the intrinsic value is the right kind; the apparent type I value (1.7×10⁻⁸) would double-count the fragmentation. No change.
+- **Ablation.** 4×10⁻⁹ s²/m² is Brown et al.'s fit and close to the intrinsic 5×10⁻⁹. Because Hamburg's fragmentation is modelled explicitly, the intrinsic value is the right kind; the apparent type I value (1.4×10⁻⁸) would double-count the fragmentation. No change.
 - **Shape–density coefficient.** $K$ = 0.0046 at 3400 kg/m³ means $\Gamma A$ = 1.04: above the canonical 0.8 and just above the 0.5–1.0 found at the ends of other fireballs. It is a fit to Hamburg's deceleration and can stay for the main body. For a fall without such a fit, the default would be $K = 0.8\,\rho_m^{-2/3}$, i.e. 0.0036 for an H chondrite.
 - **Fragment drag.** A sphere with Ceplecha's $\Gamma$ = 0.58 has $\Gamma A$ = 0.70, which is 0.67 times Hamburg's $K$; the range 0.67–1.33 therefore spans 1–2 times a sphere's drag. This matches the factor of 1 to 2 for irregular shapes in Towner et al. (2022), and the Novo Mesto range (1.0–2.0 times a sphere, [novo_mesto.md](novo_mesto.md)). Two published cases fall below it: Murrili was matched best with 0.75 times a sphere's drag (0.5 times Hamburg's $K$), and the hypersonic $C_D$ of 0.92 gives $\Gamma A$ = 0.56 (0.53 times $K$). If low-drag orientations are to be sampled, the lower end could go down to about 0.5. Below Mach 4 the factor multiplies Ceplecha's $\Gamma(M)$, as in review finding R17.
 - **Strength.** The calibrated Hamburg case releases fragments at observed heights, so it does not use these strengths. The thesis value of 0.3–0.7 MPa lies in the gap (0.12–0.96 MPa) where the seven ordinary-chondrite falls of Borovička et al. (2020) showed no gross fragmentation. A fall without observed flares should start from the two phases instead: 0.04–0.12 MPa for the first and 0.9–5 MPa for the main breakups.
 
 ## What Is Not Known
 
-- Fragmentation strengths of CI, CO, CV, CR, CK, EH, howardites, eucrites, diogenites, pallasites and mesosiderites: no modelled fall was found. The single falls behind the CM, C-ungrouped, aubrite and ureilite values may not be typical of their class.
+- Fragmentation strengths of CI, CO, CV, CR, CK, EH, howardites, diogenites, pallasites and mesosiderites: no modelled fall was found. The one or two falls behind the CM, C-ungrouped, EL, eucrite, aubrite and ureilite values may not be typical of their class.
 - Whether achondrites and enstatite chondrites show the two ordinary-chondrite phases: 2024 BX1 did, with a much more severe first phase.
 - Apparent ablation coefficients for classes other than ordinary and carbonaceous chondrites.
 - The density of the meteoroid as opposed to its meteorites, for porous or rubbly bodies (2008 TC3).
@@ -174,13 +175,25 @@ The single strength of the thesis model stands for the main breakup, which relea
 - Borovička, J., Spurný, P., & Brown, P. (2015). Small near-Earth asteroids as a source of meteorites. In *Asteroids IV*, Univ. of Arizona Press. doi:10.2458/azu_uapress_9780816532131-ch014 (arXiv:1502.03307).
 - Britt, D. T., & Consolmagno, G. J. (2003). Stony meteorite porosities and densities: A review of the data through 2001. *MAPS* 38, 1161–1180. doi:10.1111/j.1945-5100.2003.tb00305.x.
 - Ceplecha, Z. (1987). Geometric, dynamic, orbital and photometric data on meteoroids from photographic fireball networks. *Bull. Astron. Inst. Czechosl.* 38, 222.
+- Ceplecha, Z., Borovička, J., Elford, W. G., ReVelle, D. O., Hawkes, R. L., Porubčan, V., & Šimek, M. (1998). Meteor phenomena and bodies. *Space Sci. Rev.* 84, 327–471. doi:10.1023/A:1005069928850.
 - Ceplecha, Z. (1988). Earth's influx of different populations of sporadic meteoroids from photographic and television data. *Bull. Astron. Inst. Czechosl.* 39, 221.
 - Consolmagno, G. J., Britt, D. T., & Macke, R. J. (2008). The significance of meteorite density and porosity. *Chemie der Erde* 68, 1–29. doi:10.1016/j.chemer.2008.01.003.
 - Flynn, G. J., Consolmagno, G. J., Brown, P., & Macke, R. J. (2018). Physical properties of the stone meteorites: Implications for the properties of their parent bodies. *Chemie der Erde / Geochemistry* 78(3). doi:10.1016/j.chemer.2017.04.002 (background; accepted manuscript on NTRS, without its tables).
+- Macke, R. J., Britt, D. T., & Consolmagno, G. J. (2011). Density, porosity, and magnetic susceptibility of achondritic meteorites. *MAPS* 46, 311–326. doi:10.1111/j.1945-5100.2010.01155.x.
+- Macke, R. J., Consolmagno, G. J., Britt, D. T., & Hutson, M. L. (2010). Enstatite chondrite density, magnetic susceptibility, and porosity. *MAPS* 45, 1513–1526. doi:10.1111/j.1945-5100.2010.01129.x.
+- Macke, R. J., Consolmagno, G. J., & Britt, D. T. (2011). Density, porosity, and magnetic susceptibility of carbonaceous chondrites. *MAPS* 46, 1842–1862. doi:10.1111/j.1945-5100.2011.01298.x.
 - Macke, R. J. (2010). *Survey of meteorite physical properties: density, porosity and magnetic susceptibility.* PhD thesis, University of Central Florida. https://stars.library.ucf.edu/etd/1638
 - McMullan, S., Vida, D., Devillepoix, H. A. R., et al. (2024, online 2023). The Winchcombe fireball – that lucky survivor. *MAPS* 59, 927–947. doi:10.1111/maps.13977 (arXiv:2303.12126).
-- Popova, O., Borovička, J., Hartmann, W. K., et al. (2011). Very low strengths of interplanetary meteoroids and small asteroids. *MAPS* 46, 1525–1550. doi:10.1111/j.1945-5100.2011.01247.x (only the EPSC-DPS 2011 abstract 1262 was read).
+- Ostrowski, D., & Bryson, K. (2019). The physical properties of meteorites. *PSS* 165, 148. doi:10.1016/j.pss.2018.11.003 (accepted manuscript).
+- Popova, O. P., Jenniskens, P., Emel'yanenko, V., et al. (2013). Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization. *Science* 342, 1069–1073. doi:10.1126/science.1242642 (main text; the supplementary material was not available).
+- Popova, O., Borovička, J., Hartmann, W. K., et al. (2011). Very low strengths of interplanetary meteoroids and small asteroids. *MAPS* 46, 1525–1550. doi:10.1111/j.1945-5100.2011.01247.x.
 - Spurný, P., Borovička, J., Shrbený, L., Hankey, M., & Neubert, R. (2024). Atmospheric entry and fragmentation of small asteroid 2024 BX1. *A&A* 686, A67. doi:10.1051/0004-6361/202449735 (arXiv:2403.00634).
 - Towner, M. C., Jansen-Sturgeon, T., Cupák, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. *PSJ* 3, 44. doi:10.3847/PSJ/ac3df5 (arXiv:2108.04397).
 
-Cited second-hand only (not opened): Ceplecha et al. (1998), *Space Sci. Rev.* 84, 327, doi:10.1023/A:1005069928850; Ceplecha & ReVelle (2005), *MAPS* 40, 35; Ostrowski & Bryson (2019), *PSS* 165, 148; Borovička & Charvát (2009), *A&A* 507, 1015; Zhdan et al. (2007); the Macke et al. (2010, 2011) *MAPS* papers, whose data are in Macke (2010).
+Cited second-hand only (not opened): Ceplecha & ReVelle (2005), *MAPS* 40, 35 (the intrinsic ablation coefficient, through Borovička et al. 2020, 2026); Borovička & Charvát (2009), *A&A* 507, 1015; Zhdan et al. (2007).
+
+## Revisions
+
+- 2026-12-03: first version.
+- 2026-12-04: apparent ablation coefficients taken from Ceplecha et al. (1998) instead of Ceplecha (1988): type I (H, L, LL) 1.7×10⁻⁸ → 1.4×10⁻⁸ s²/m², type II (CI, CM) 4.1×10⁻⁸ → 4.2×10⁻⁸. Carbonaceous densities recomputed from the per-meteorite values of Macke et al. (2011): CM (now falls only) 2200 ± 180 → 2180 ± 180 kg/m³, grain 2920 ± 140 → 2870 ± 90, porosity 24.7 ± 6.9 → 24.1 ± 6.9%; CO 3160 ± 290 → 2930 ± 300, grain 3350 ± 100 → 3640 ± 90, porosity 5.7 ± 10.3 → 19.4 ± 9.5%; CV spreads 310 → 300, 140 → 120, 10.7 → 10.1; CR grain 3440 ± 240 → 3430 ± 250, porosity sd 8.2 → 8.3; CK spreads 290 → 280, porosity 9.5 → 8.8; CI unchanged. Chelyabinsk (Popova et al. 2013) added to the LL notes and the iron population of Ceplecha et al. (1998) to the iron notes; their values unchanged.
+- 2026-12-04 (second check): enstatite chondrite densities from Macke et al. (2010) and achondrite densities from Macke, Britt & Consolmagno (2011), with real spreads: EH 3460 ± 160 → 3570 ± 50 kg/m³, EL 3560 ± 150 → 3560 ± 160, aubrite 2900 ± 220 → 2850 ± 220, howardite 2850 ± 140 → 2870 ± 140, eucrite 2840 ± 160 → 2840 ± 120, diogenite 3100 ± 130 → 3130 ± 150, ureilite 3220 ± 90 → 3210 ± 100 (grain densities and porosities in the table). Strengths from Popova et al. (2011): EL null → first 3.6 MPa, main 6.0–9.6 MPa; eucrite null → 0.11 / 0.74–0.9 MPa; ureilite first null → 0.2–0.3 MPa, main 0.9 → 0.9–1.3 MPa; C ungrouped first 0.025 → 0.025–0.3 MPa, main 0.7–2.0 → 0.7–2.2 MPa. Iron bulk density 7500 ± 200 → 7510 ± 190 kg/m³ (Ostrowski & Bryson 2019).
