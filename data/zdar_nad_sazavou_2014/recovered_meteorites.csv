@@ -1,0 +1,6 @@
+# Žďár nad Sázavou meteorite recoveries, Spurný et al. (2020), Table 4.
+# doi:10.1111/maps.13444 (preprint arXiv:1912.11784). Finder names omitted.
+date,lat_deg,lon_deg,mass_g,note
+2014-12-20,49.53205,16.08326,5.92,M1; partly broken
+2015-01-12,49.51102,15.97327,39.25,M2; 41.1 g at recovery before drying
+2015-05-02,49.50751,15.96280,41.70,M3; more weathered

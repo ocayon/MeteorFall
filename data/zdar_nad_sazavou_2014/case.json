@@ -1,0 +1,227 @@
+{
+  "title": "Žďár nad Sázavou (Czech Republic) 2014",
+  "short_reference": "Spurný et al. (2020)",
+  "animation_title": "Žďár nad Sázavou meteorite fall, 9 December 2014",
+  "site": "Czech Republic",
+  "description": "L3.9 chondrite fall of 2014-12-09, 16:16:45.6-54.8 UTC, Bohemian-Moravian Highlands, Czech Republic. Photographed by 10 cameras of the Czech part of the European Fireball Network, with radiometric light curves; a long (170.5 km), shallow (25.7 deg) trajectory with a break-up and a change of direction at 36 km. Three stones (87 g) recovered.",
+  "references": [
+    "Spurný, P., Borovička, J. & Shrbený, L. (2020). The Žďár nad Sázavou meteorite fall: Fireball trajectory, photometry, dynamics, fragmentation, orbit, and meteorite recovery. MAPS 55, 376-401. doi:10.1111/maps.13444. Preprint arXiv:1912.11784 (the version read here)",
+    "Borovička, J. et al. (2022). Data on 824 fireballs observed by the digital cameras of the European Fireball Network in 2017-2018. I. A&A 667, A157. doi:10.1051/0004-6361/202244184 (Sect. 3.3.2: EN heights are above the geoid)"
+  ],
+  "material": {
+    "class": "L3.9 ordinary chondrite",
+    "notes": "Shock stage S2, weathering grade W0. Pre-atmospheric mass 150 +- 20 kg (fragmentation model), diameter about 45 cm. Three stones recovered, 87 g in total. The fragmentation model assumed a bulk density of 3200 kg/m3 (not a measurement of these stones).",
+    "source": "Spurný et al. (2020): classification from Kalasová et al. (2020, MAPS) as quoted in the section 'Search for meteorites'; mass and size from Table 3 and the Conclusions; density from the section 'Fragmentation model'"
+  },
+  "observation": {
+    "source": "Spurný et al. (2020), Table 1: beginning of the main trajectory and end of the surviving fragment (the two parts were solved separately). The trajectory is the line through the end point on the published apparent radiant (observation.radiant); the start point moves 0.9 km along it to its published height. Time of the beginning from Table 3 (16:16:45.6 UT; the light-curve time scale starts at 16:16:46, and the beginning is at -0.4 s). Entry speed from Table 2.",
+    "epoch_utc": "2014-12-09T16:16:45.6",
+    "start": {
+      "lat_deg": 49.94052,
+      "lon_deg": 18.00129,
+      "height_m": 98104.84
+    },
+    "end": {
+      "lat_deg": 49.51609,
+      "lon_deg": 15.9909,
+      "height_m": 24755.78
+    },
+    "entry_speed_m_s": 21890.0,
+    "radiant": {
+      "source": "Spurný et al. (2020), Table 2: apparent radiant (J2000.0), valid for the beginning point, 64.997 +- 0.004 deg, 30.406 +- 0.004 deg. The trajectory is put on this radiant through the end point: the chord between the two points of Table 1 is 0.15 deg off it (gravity bending and the turn at the break-up), which shifts the inclination by 0.10 deg (11 sigma).",
+      "apparent_ra_deg": 64.997,
+      "apparent_dec_deg": 30.406
+    },
+    "ground_height_m": 606.0,
+    "height_note": "Table 1 gives 98.062 km and 24.710 km above the geoid (EN trajectories are computed with heights above the geoid: Borovička et al. 2022, A&A 667, A157, Sect. 3.3.2; the Žďár paper itself only says 'WGS84' for the coordinates). The EGM96 geoid height (meteorfall.terrain.geoid_height_egm96) is +42.84 m at the beginning and +45.78 m at the end, added here.",
+    "ground_height_note": "Flat-ground fallback only: the median of terrain.npz (606 m above the ellipsoid; 586 m under the end point, 601-644 m at the three finds). Not from the paper.",
+    "geometry_note": "The trajectory was curved by gravity and turned at the break-up between 36.0 and 36.3 km (0.66 deg in azimuth, 0.19 deg in zenith distance; the fragment gained about 200 m/s sideways). Table 1, all four points (lon E, lat N, height above geoid km, apparent RA, Dec, radiant azimuth from south, zenith distance): beginning 18.00129, 49.94052, 98.062, 65.241, 30.440, 252.833, 63.965; end of main trajectory 16.31110, 49.58873, 36.310, 65.088, 30.569, 251.542, 64.926; beginning of fragment 16.30344, 49.58711, 36.035, 65.451, 31.129, 250.866, 64.751; end 15.99090, 49.51609, 24.710, 65.232, 31.311, 250.628, 64.705. The azimuths are counted from south through west, so the radiant azimuth from north is 72.833 deg at the beginning and 70.628 deg at the end of the fragment. The chord between the beginning and the end has its radiant at el 24.80 deg, az 71.19 deg (from north) at the end point; the line on the published apparent radiant used here has el 24.66 deg, az 71.29 deg there."
+  },
+  "trajectory_uncertainty": {
+    "source": "Spurný et al. (2020): formal one-sigma of the main (pre-break-up) straight-line solution, Table 1 (radiant azimuth and zenith distance 0.004 deg), and of the entry speed, Table 2 (0.02 km/s). These are formal errors; the systematic turn at the break-up (0.63 deg) is larger and is not drawn.",
+    "slope_deg": 0.004,
+    "azimuth_deg": 0.004,
+    "speed_m_s": 20.0,
+    "fragment_part": {
+      "source": "Table 1, solution of the fragment after the break-up (formal one-sigma); not used",
+      "slope_deg": 0.02,
+      "azimuth_deg": 0.022
+    }
+  },
+  "reference_orbit": {
+    "source": "Spurný et al. (2020), Table 2 (J2000.0, analytical method of Ceplecha 1987). Tisserand parameter T_J = 3.42 is quoted in the text without an error and is not entered.",
+    "a": [
+      2.093,
+      0.006
+    ],
+    "e": [
+      0.6792,
+      0.001
+    ],
+    "i": [
+      2.796,
+      0.009
+    ],
+    "raan": [
+      257.262,
+      0.01
+    ],
+    "argp": [
+      257.721,
+      0.014
+    ],
+    "q": [
+      0.6715,
+      0.0002
+    ],
+    "Q": [
+      3.514,
+      0.012
+    ]
+  },
+  "meteoroid": {
+    "published": {
+      "source": "Spurný et al. (2020), section 'Fragmentation model' and Table 3. Entry mass 150 kg (+- 20 kg, not drawn). K = Gamma*A * rho^(-2/3) with Gamma*A = 0.7 and rho = 3200 kg/m3: the paper uses Gamma*A = 0.8 to 0.7, 'lower for fragments in denser atmosphere'; 0.7 is taken because the surviving fragment's flight below 36 km sets where the main mass falls (variant 'gamma_a_0.8' has the upper value). Ablation 0.005 s2/km2 = 5e-9 s2/m2, the paper's value for regular fragments (it used 0.001 s2/km2 above 74 km and for the final fragment; meteorfall has one value for all bodies). Strength and its scaling are not given here: with height-anchored events they are not used. Mapping of the paper's multi-fragment model onto meteorfall's single main body: the main body is the lineage of the surviving fragment; from 74 to 40.2 km it stands for the three regular fragments 1-3 together (36 + 21 + 20 = 77 kg), because shed fragments in meteorfall do not break again. Check with this model (calm air): the main body reaches 74.0 km at 2.5 s (paper 2.5 s after the beginning) under 0.016 MPa (paper 0.016 MPa), 40.2 km at 6.1 s under 1.4 MPa (paper 6.2 s, 1.4 MPa), a maximum pressure of 2.8 MPa (paper 2.7 MPa at 32 km), and 24.75 km at 8.9 s with 4.9 km/s and 1.0 kg (paper 9.16 s, 4.8 km/s, 1.3 kg). Event heights are above the ellipsoid: the paper's heights plus the EGM96 geoid height along the track (+44 m at 74 km, +45 m at 34-40 km).",
+      "mass_kg": 150.0,
+      "shape_density_coefficient": 0.0032235,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 3200.0,
+      "events": [
+        {
+          "source": "Initial break-up at 2.1 s, 74 km, 0.016 MPa: three regular fragments (36, 21, 20 kg, kept as the main body), five eroding fragments (18 kg and 4 x 13 kg = 70 kg) that release 1 g dust gradually (dust here, 0.46-0.49 of the mass), and small fragment 4 (two flares of 0.12 kg each at 72 and 64 km) plus the 'high-born' meteorites the paper added for completeness (d1, Fig. 22, red points of 2-30 g; mass not given). Shed fragments: 0 to 0.0016 of the mass (up to the 2 x 0.12 kg of fragment 4); their count is not published.",
+          "height_m": 74044.0,
+          "dust_fraction": [
+            0.46,
+            0.49
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0016
+          ],
+          "n_fragments": 10
+        },
+        {
+          "source": "Fragments 1 and 2 disintegrate at 5.78-5.81 s, 40.2-40.0 km, the first bright flares (1.4 MPa): their share of the three regular fragments, 57 of 77 kg = 0.74, leaves the main body. Most of it is dust (flares of 3-4 kg of ~1e-5 kg particles each) and eroding fragments that shed bodies of 1 g to 0.2 kg. The paper predicts about 250 meteorites of 10-200 g (6 kg) and 3000 of 1-10 g (7 kg) from all late break-ups, as upper limits; the split between events is not given. Shed fragments: 0.01-0.03 of the main body (0.7-2 kg), so that with 100 fragments on meteorfall's power law (cumulative index 1, which fits the paper's predicted numbers: N(>1 g)/N(>10 g) = 3250/250) the stones span about 1 g to 0.2 kg, the published range; dust the rest of 0.74.",
+          "height_m": 40245.0,
+          "dust_fraction": [
+            0.71,
+            0.73
+          ],
+          "fragment_fraction": [
+            0.01,
+            0.03
+          ],
+          "n_fragments": 100,
+          "mass_index": 1.0
+        },
+        {
+          "source": "Fragment 3 breaks after 6.12 s (37.3 km), the most severely at 6.18 s, 36.8 km: the brightest flare (-15.26 mag at 36.8 km) and the geometrically observed break-up (36.0-36.3 km). The largest surviving fragment has 3.5 kg afterwards. Fragment 3's mass before is not given; in this model the main body has about 16.5 kg here, so 0.74-0.84 is lost. Shed fragments 0.06-0.11 (1-1.8 kg, stones of about 1 g to 0.2 kg; the paper's second-largest predicted meteorite is 100-200 g), dust the rest. The paper's lateral kick of 0.2 km/s and backward 0.3 km/s of the surviving fragment cannot be imposed (meteorfall derives the main body's velocity from momentum balance).",
+          "height_m": 36845.0,
+          "dust_fraction": [
+            0.68,
+            0.73
+          ],
+          "fragment_fraction": [
+            0.06,
+            0.11
+          ],
+          "n_fragments": 100,
+          "mass_index": 1.0
+        },
+        {
+          "source": "The surviving fragment breaks once more at 6.52 s, 34.2 km, from 2.0 to 1.5 kg (lost 0.25), producing a minor flare; it then stays intact to the end (24.7 km, 1.3 kg). The split of the 0.5 kg between dust and stones is not given (the paper's predicted 130 g and 190 g stones come from below 35 km, Fig. 22): dust 0.15-0.25, shed fragments 0-0.1, 5 fragments (assumption). Not terminal: the main body reaches the ground.",
+          "height_m": 34245.0,
+          "dust_fraction": [
+            0.15,
+            0.25
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.1
+          ],
+          "n_fragments": 5,
+          "mass_index": 1.0
+        }
+      ]
+    },
+    "gamma_a_0.8": {
+      "source": "As 'published' with the upper Gamma*A = 0.8 of the paper (K = 0.8 * 3200^(-2/3)). In calm air the main body reaches 24.76 km at 9.2 s with 3.8 km/s and 1.0 kg (paper 4.8 km/s, 1.3 kg).",
+      "mass_kg": 150.0,
+      "shape_density_coefficient": 0.003684,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 3200.0,
+      "events": [
+        {
+          "height_m": 74044.0,
+          "dust_fraction": [
+            0.46,
+            0.49
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0016
+          ],
+          "n_fragments": 10
+        },
+        {
+          "height_m": 40245.0,
+          "dust_fraction": [
+            0.71,
+            0.73
+          ],
+          "fragment_fraction": [
+            0.01,
+            0.03
+          ],
+          "n_fragments": 100,
+          "mass_index": 1.0
+        },
+        {
+          "height_m": 36845.0,
+          "dust_fraction": [
+            0.68,
+            0.73
+          ],
+          "fragment_fraction": [
+            0.06,
+            0.11
+          ],
+          "n_fragments": 100,
+          "mass_index": 1.0
+        },
+        {
+          "height_m": 34245.0,
+          "dust_fraction": [
+            0.15,
+            0.25
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.1
+          ],
+          "n_fragments": 5,
+          "mass_index": 1.0
+        }
+      ]
+    }
+  },
+  "monte_carlo": {
+    "source": "Event heights: +-300 m (fragment 3 broke repeatedly between 37.3 and 36.8 km; the flares of fragments 1 and 2 span 40.2-40.0 km). Fragment shapes: 0.67-1.33 times the fitted K of the main body, the project's standard range for a full flight (Hamburg); with Gamma*A = 0.7 this is Gamma*A 0.47-0.93, around a sphere's 0.70. Not fitted to these finds.",
+    "event_height_offset_m": [
+      -300.0,
+      300.0
+    ],
+    "fragment_drag_factor": [
+      0.67,
+      1.33
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2014-12-09T16:16:45.6"
+    ],
+    "times_note": "The fall time only (ERA5). The paper found a major wind change between the Prague soundings of 12 UT on 9 December and 0 UT on 10 December (a 2 km shift of the largest meteorite, almost 6 km for 1 g); the ALADIN 16 UT forecast and aircraft winds showed that the change had not yet reached the area at the time of the fall.",
+    "sounding_note": "The paper's composite profile (Fig. 21: aircraft winds at 4-13 km within 15 min and 50 km of the fireball end, ALADIN 16 UT forecast of the 12 UT run, Prague 12 UT radiosonde above 27 km) is published only as a figure: a polar plot of direction against height and a plot of speed. The direction trace at 4-13 km folds back on itself and cannot be digitised reliably, so it is not entered. Read from the figure, for comparison only: speed about 20 m/s at 7 km and up to 21 m/s at 10-12 km, 3-7 m/s from 13 to 27 km; the strongest wind, near 8 km, from the south-west (paper text)."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}
