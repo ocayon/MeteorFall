@@ -325,6 +325,10 @@ class Case:
     def winds(self, source: str = "era5") -> tuple["WindProfile", ...]:
         """Wind profiles at the end of the luminous trajectory, one per wind time.
 
+        The sources give heights above mean sea level. The profiles are raised by the geoid height N of the terrain
+        grid, so that they are above the WGS84 ellipsoid like the rest of the model; without a terrain grid, N is
+        not known and they are left as they are (issue #16).
+
         Args:
             source (str): "era5" (cached pressure-level and near-surface subsets,
                 matched to each time by their hours), "gfs" (cached GFS subset), or
@@ -334,6 +338,10 @@ class Case:
         Returns:
             tuple[WindProfile, ...]: One profile per time.
         """
+        geoid_m = self.terrain.geoid_height_m if self.terrain is not None else 0.0
+        return tuple(profile.raised(geoid_m) for profile in self._winds_above_sea_level(source))
+
+    def _winds_above_sea_level(self, source: str) -> tuple["WindProfile", ...]:
         from .era5 import Era5SurfaceSubset, Era5WindSubset, profile_from_era5
         from .wind import GfsWindSubset, profile_from_gfs, profile_from_sounding
 

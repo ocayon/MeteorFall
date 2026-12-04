@@ -78,12 +78,15 @@ def main() -> None:
     )
     atmosphere = mf.AtmosphereTable.nrlmsise00(release.lat_deg, release.lon_deg, release.epoch_utc)
     data = mf.novo_mesto_2020_data_dir()
+    terrain = mf.TerrainGrid.load(data / "terrain.npz")
+    geoid_m = terrain.geoid_height_m  # the profiles are above mean sea level, the release above the ellipsoid (#16)
     winds = {"WRF": mf.profile_from_sounding(data / "wrf_wind_profile.txt", release.lat_deg, release.lon_deg)}
     era5_path = data / "era5_wind_subset_20200228.npz"
     if era5_path.exists():
         surface = mf.Era5SurfaceSubset.load(data / "era5_surface_20200228.npz")
         winds["ERA5"] = mf.profile_from_era5(mf.Era5WindSubset.load(era5_path), release.lat_deg, release.lon_deg,
                                              epoch_utc=release.epoch_utc, surface=surface)  # fmt: skip
+    winds = {label: profile.raised(geoid_m) for label, profile in winds.items()}
     wmpl = list(csv.DictReader(line for line in data.joinpath("wmpl_common_release_endpoints.csv").open(encoding="utf-8")
                                if not line.startswith("#")))  # fmt: skip
     finds = mf.novo_mesto_2020_recoveries()
@@ -111,7 +114,6 @@ def main() -> None:
                                        float(row["nominal_latitude_deg"]), float(row["nominal_longitude_deg"]))  # fmt: skip
         print(f"| {mass * 1e3:g} g | {factor:.2f} | {distance:.0f} |")
 
-    terrain = mf.TerrainGrid.load(data / "terrain.npz")
     cases = [(f"{label} wind, flat ground", wind, None) for label, wind in winds.items()]
     cases += [(f"{label} wind, terrain", wind, terrain) for label, wind in winds.items()]
     for label, wind, ground in cases:
