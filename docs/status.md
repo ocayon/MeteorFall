@@ -48,10 +48,13 @@ below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-
    material or ablation (Novo Mesto). Hamburg's stones land 3.4 km up-track of the finds, as in Brown et
    al.'s own model; the cause is still open. Fitting the fragmentation to the observed light curve, now that
    the model computes one, is the way to place these points.
-2. **Stone masses in full-flight falls.** At Hamburg and Košice the model's stones at the finds are about 5
-   times heavier than the finds. The masses shed at each event are upper limits in the papers, and each event
-   sheds one power law of masses. Separate mass ranges per event, and shed fragments that break again,
-   would help (both falls lump fragments into the main body).
+2. **The model mass at the finds mixes mass with position.** The model's stones are not too heavy: the
+   median masses match (Hamburg 10 g model against 17 g found, Košice 8 g against 9 g). The field is sorted by
+   mass, so a shifted field puts heavier stones where the finds are. Hamburg: the model puts stones of the
+   found masses about 2 km up-track of where they were found. Košice: along the track the masses match, but
+   the small stones drift 0.3–0.8 km too far sideways (the lighter, the further), which points to the ERA5
+   crosswind; with the Poprad radiosonde the paper used, the ratio is 2.1 instead of 5. The report now shows
+   masses and positions separately (section 4).
 3. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
    model's band; the paper explains them with ejection up to 5° at the flare. The model has none.
 4. **Erosion high in the atmosphere.** Dust is released at once; early eroding events glow over seconds

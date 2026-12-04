@@ -52,3 +52,34 @@ def test_finds_below_the_model_minimum_mass_are_skipped(frame):
     all_finds = mf.hamburg_2018_recoveries()
     comparisons = compare_finds([FakeResult(np.empty((0, 2)), np.empty(0))], all_finds, frame)
     assert len(comparisons) == sum(f.mass_kg >= 1e-3 for f in all_finds)
+
+
+def test_mass_and_position_separates_a_shift_from_the_masses():
+    from meteorfall.cases import RecoveredMeteorite
+    from meteorfall.simulation import FallResult, FragmentRecord, Outcome
+    from meteorfall.geodesy import lla_to_ecef
+    from meteorfall.strewn_field import TrackFrame, mass_and_position
+
+    import meteorfall as mf
+
+    observation = mf.load_case("hamburg_2018").observation
+    frame = TrackFrame.from_observation(observation)
+    rng = np.random.default_rng(0)
+    results = []
+    for _ in range(50):
+        result = FallResult()
+        for _ in range(40):
+            mass = 10 ** rng.uniform(-3, -1)
+            along = 2.0 * (np.log10(mass) + 3.0)  # 2 km per decade, 1 g at 0 km
+            lat, lon = frame.to_lat_lon(np.array([along]), np.array([0.0]))
+            end = np.concatenate([lla_to_ecef(float(lat[0]), float(lon[0]), 0.0), [0.0, 0.0, 0.0], [mass]])
+            result.records.append(FragmentRecord("1", 0.0, end, 1.0, end, Outcome.GROUND, 1))
+        results.append(result)
+    # finds of the same masses, all 1 km further along than the model puts them
+    finds = []
+    for mass in (2e-3, 5e-3, 2e-2, 5e-2):
+        lat, lon = frame.to_lat_lon(np.array([2.0 * (np.log10(mass) + 3.0) + 1.0]), np.array([0.0]))
+        finds.append(RecoveredMeteorite(None, float(lat[0]), float(lon[0]), mass))
+    mp = mass_and_position(results, finds, frame)
+    assert mp.along_offset_km == pytest.approx(-1.0, abs=0.15)
+    assert abs(mp.cross_offset_km) < 0.05

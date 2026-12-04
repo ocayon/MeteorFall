@@ -334,3 +334,71 @@ class FindScore:
             median_log_mass_ratio=float(np.median(ratios[covered])) if covered.any() else math.nan,
             median_abs_log_mass_ratio=float(np.median(np.abs(ratios[covered]))) if covered.any() else math.nan,
         )
+
+
+@dataclass(frozen=True)
+class MassAndPosition:
+    """Stone masses and positions of the model against the finds, separated.
+
+    The model mass at a find mixes the two: the field is sorted by mass, so a field that is shifted puts heavier
+    or lighter stones where the finds are. This separates them.
+
+    Attributes:
+        n_finds (int): Finds compared (1 g or more).
+        found_median_mass_kg (float): Median mass of the finds [kg].
+        model_median_mass_kg (float): Median mass of the model stones of 1 g or more, all runs [kg].
+        along_offset_km (float): Where the model puts stones of each found mass, minus where it was found,
+            along the track (median over the finds) [km].
+        cross_offset_km (float): The same across the track [km].
+    """
+
+    n_finds: int
+    found_median_mass_kg: float
+    model_median_mass_kg: float
+    along_offset_km: float
+    cross_offset_km: float
+
+
+def mass_and_position(
+    results: list[FallResult],
+    recoveries: list[RecoveredMeteorite],
+    frame: TrackFrame,
+    min_mass_kg: float = 1e-3,
+    mass_window_dex: float = 0.1,
+) -> MassAndPosition | None:
+    """Compare the masses of model stones and finds, and where the model puts stones of each found mass.
+
+    Args:
+        results (list[FallResult]): Monte Carlo runs.
+        recoveries (list[RecoveredMeteorite]): Finds.
+        frame (TrackFrame): Track frame.
+        min_mass_kg (float): Stones and finds below this are left out [kg].
+        mass_window_dex (float): Model stones within this many decades of a find's mass count as its mass.
+
+    Returns:
+        MassAndPosition | None: None if there are no finds or no model stones of 1 g or more.
+    """
+    finds = [f for f in recoveries if f.mass_kg >= min_mass_kg]
+    if not finds or not results:
+        return None
+    points = np.concatenate([r.impact_points for r in results])
+    masses = np.concatenate([r.impact_masses for r in results])
+    keep = masses >= min_mass_kg
+    if not keep.any():
+        return None
+    along, cross = frame.to_track(points[keep, 0], points[keep, 1])
+    log_mass = np.log10(masses[keep])
+    find_along, find_cross = frame.to_track(np.array([f.lat_deg for f in finds]), np.array([f.lon_deg for f in finds]))
+    along_offsets, cross_offsets = [], []
+    for find, a, c in zip(finds, find_along, find_cross):
+        similar = np.abs(log_mass - math.log10(find.mass_kg)) < mass_window_dex
+        if similar.sum() >= 10:
+            along_offsets.append(float(np.median(along[similar])) - a)
+            cross_offsets.append(float(np.median(cross[similar])) - c)
+    return MassAndPosition(
+        n_finds=len(finds),
+        found_median_mass_kg=float(np.median([f.mass_kg for f in finds])),
+        model_median_mass_kg=float(np.median(masses[keep])),
+        along_offset_km=float(np.median(along_offsets)) if along_offsets else float("nan"),
+        cross_offset_km=float(np.median(cross_offsets)) if cross_offsets else float("nan"),
+    )

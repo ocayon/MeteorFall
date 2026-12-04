@@ -34,7 +34,17 @@ from .kepler import KeplerianElements
 from .orbit import GeocentricRadiant, OrbitSamples, geocentric_radiant, orbit_from_entry, orbit_monte_carlo
 from .simulation import FallResult, MassBudget, run_monte_carlo
 from .source_region import JUPITER_RESONANCES_AU, SourceRegionSummary, neo_group, tisserand_jupiter
-from .strewn_field import FindComparison, FindScore, MassRange, MonteCarloSummary, TrackFrame, compare_finds, representative_run
+from .strewn_field import (
+    FindComparison,
+    FindScore,
+    MassAndPosition,
+    MassRange,
+    MonteCarloSummary,
+    TrackFrame,
+    compare_finds,
+    mass_and_position,
+    representative_run,
+)
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "report.md"
 """The report template: Markdown with ``${...}`` placeholders, filled by :func:`render_report`."""
@@ -105,6 +115,7 @@ class Analysis:
     field_summary: MonteCarloSummary | None = None
     comparisons: list[FindComparison] = field(default_factory=list)
     score: FindScore | None = None
+    mass_position: MassAndPosition | None = None
     scores_by_wind: dict = field(default_factory=dict)
     sensitivity: dict = field(default_factory=dict)
     seconds: dict = field(default_factory=dict)
@@ -226,6 +237,7 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
     if "recoveries" in case.config:
         analysis.comparisons = compare_finds(results, case.recoveries, frame)
         analysis.score = FindScore.from_comparisons(analysis.comparisons)
+        analysis.mass_position = mass_and_position(results, case.recoveries, frame)
         if len(winds) > 1:
             for index, epoch in enumerate(case.wind_times_utc):
                 group = [r for r in results if r.inputs.get("wind_index") == index]
@@ -406,6 +418,11 @@ def _summary(analysis: Analysis) -> dict:
             "covered_fraction": analysis.score.covered_fraction,
             "mean_hit_fraction": analysis.score.mean_hit_fraction,
             "median_log10_mass_ratio": analysis.score.median_log_mass_ratio,
+            **({"found_median_mass_kg": analysis.mass_position.found_median_mass_kg,
+                "model_median_mass_kg": analysis.mass_position.model_median_mass_kg,
+                "along_offset_of_found_masses_km": analysis.mass_position.along_offset_km,
+                "cross_offset_of_found_masses_km": analysis.mass_position.cross_offset_km}
+               if analysis.mass_position is not None else {}),
         }
     return summary
 
@@ -653,6 +670,17 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
                  "against the model.\n\n")  # fmt: skip
         finds += _table(["Found on", "Mass", "Along [km]", "Cross [km]", "Runs with a stone within 250 m",
                          "Model mass there (median)", "log10(found / model)"], rows)  # fmt: skip
+        mp = analysis.mass_position
+        if mp is not None:
+            finds += (
+                "\n\n**Masses and positions, separated.** The model mass at a find mixes two things: the field is sorted "
+                "by mass, so a field that is shifted puts heavier or lighter stones where the finds are.\n\n"
+                + _table(["", "Model", "Finds"], [
+                    ["Median mass of the stones of 1 g or more", _fmt_mass(mp.model_median_mass_kg), _fmt_mass(mp.found_median_mass_kg)],
+                    ["Where the model puts stones of each found mass, minus where it was found (median)",
+                     f"{mp.along_offset_km:+.2f} km along, {mp.cross_offset_km:+.2f} km across", "-"],
+                ])
+            )  # fmt: skip
         skipped = len(recoveries) - len(analysis.comparisons)
         if skipped:
             finds += f"\n\n{skipped} finds lighter than 1 g are not compared (the model follows stones of 1 g and more)."
