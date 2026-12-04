@@ -1,0 +1,112 @@
+{
+  "fall": "novo_mesto_2020",
+  "title": "Novo Mesto (Slovenia) 2020",
+  "mode": "dark flight from release",
+  "configuration": "43 stones per run from 4 published release points, ERA5 wind, terrain, 1000 runs",
+  "orbit": {
+    "a_au": 1.4622095919638294,
+    "e": 0.6103767973352507,
+    "i_deg": 8.72021255407149,
+    "raan_deg": 338.9793525582535,
+    "argp_deg": 83.06759371056,
+    "q_au": 0.5697107841880634,
+    "aphelion_au": 2.3547083997395952,
+    "tisserand_jupiter": 4.388380058660201,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 19.014283594183556,
+    "geocentric_radiant_ra_dec_deg": [
+      331.1123651365538,
+      2.3561610687454584
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inside nu6": 1.0
+    },
+    "tisserand_median": 4.388322307137818,
+    "tisserand_std": 0.006498248828779148,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 1.4622536643872763,
+      "std": 0.0028682841916463004
+    },
+    "e": {
+      "median": 0.6103813049193677,
+      "std": 0.0005567970199090823
+    },
+    "i": {
+      "median": 8.719919267840721,
+      "std": 0.02443132233203437
+    },
+    "raan": {
+      "median": 338.9793524129274,
+      "std": 1.210190296978908e-05
+    },
+    "argp": {
+      "median": 83.06811094066575,
+      "std": 0.10855205375449764
+    },
+    "q": {
+      "median": 0.5697158872009616,
+      "std": 0.0006183018135555134
+    },
+    "Q": {
+      "median": 2.35473403530228,
+      "std": 0.005322617468120973
+    },
+    "T_J": {
+      "median": 4.388322307137818,
+      "std": 0.006542526332641315
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 43.0,
+    "ground_mass_per_run_kg": 43.11178066507388,
+    "largest_fragment_kg": 8.31227647474569,
+    "mass_range_kg": [
+      0.001,
+      0.469
+    ],
+    "median_along_km": -5.679262443090677,
+    "mean_cross_km": -2.091021385218907,
+    "cross_spread_km": 0.6929447571389262,
+    "along_km_per_decade": 3.620410498097339,
+    "representative_run": 691,
+    "sensitivity": {
+      "release0_azimuth_offset_deg": 0.017632122231002027,
+      "release0_elevation_offset_deg": -0.014398307559067838,
+      "release0_height_offset_m": 0.006398939269086844,
+      "release0_lat_offset_deg": 0.17326537534741845,
+      "release0_lon_offset_deg": -0.06850434848757288,
+      "release0_speed_offset_m_s": 0.03727179011880368,
+      "release1_azimuth_offset_deg": -0.001305361244569708,
+      "release1_elevation_offset_deg": -0.01731126574268941,
+      "release1_height_offset_m": 0.05579282821722759,
+      "release1_lat_offset_deg": -0.014549511023754317,
+      "release1_lon_offset_deg": 0.0350723004871339,
+      "release2_azimuth_offset_deg": -0.007416465941911355,
+      "release2_elevation_offset_deg": -0.044850222525528845,
+      "release2_height_offset_m": 0.04832970501240286,
+      "release2_lat_offset_deg": -0.053928503741314956,
+      "release2_lon_offset_deg": 0.02776899270673963,
+      "release3_azimuth_offset_deg": 0.02159947323888897,
+      "release3_elevation_offset_deg": 0.02000163699446846,
+      "release3_height_offset_m": 0.02778987159587376,
+      "release3_lat_offset_deg": 0.003651849268636175,
+      "release3_lon_offset_deg": -0.04194971353926745,
+      "run-to-run spread of the median along-track position [km]": 0.864241777302572
+    }
+  },
+  "finds": {
+    "n_compared": 3,
+    "covered_fraction": 1.0,
+    "mean_hit_fraction": 0.19366666666666668,
+    "median_log10_mass_ratio": 0.4804068484866765
+  }
+}

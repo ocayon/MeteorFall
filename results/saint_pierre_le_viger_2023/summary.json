@@ -1,0 +1,103 @@
+{
+  "fall": "saint_pierre_le_viger_2023",
+  "title": "Saint-Pierre-le-Viger (France) 2023",
+  "mode": "dark flight from release",
+  "configuration": "80 stones per run from 2 published release points, ERA5 wind, terrain, 1000 runs",
+  "orbit": {
+    "a_au": 1.6345665431360672,
+    "e": 0.43658302487758416,
+    "i_deg": 3.432104140110121,
+    "raan_deg": 323.7850707542377,
+    "argp_deg": 218.84873814306326,
+    "q_au": 0.9209425373700268,
+    "aphelion_au": 2.3481905489021075,
+    "tisserand_jupiter": 4.189766991800675,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 8.913089455672086,
+    "geocentric_radiant_ra_dec_deg": [
+      117.22590532191471,
+      34.809548874460994
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inside nu6": 1.0
+    },
+    "tisserand_median": 4.1897721709349645,
+    "tisserand_std": 0.010397574390965737,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 1.6345666920704534,
+      "std": 0.0056356690594282135
+    },
+    "e": {
+      "median": 0.43658466039449356,
+      "std": 0.0022085655867228773
+    },
+    "i": {
+      "median": 3.4323227414088398,
+      "std": 0.030494976400206
+    },
+    "raan": {
+      "median": 323.78507232776826,
+      "std": 0.00021980757352444016
+    },
+    "argp": {
+      "median": 218.84926942991848,
+      "std": 0.06440299765341187
+    },
+    "q": {
+      "median": 0.9209390753575273,
+      "std": 0.0004472065769675646
+    },
+    "Q": {
+      "median": 2.3481793432752744,
+      "std": 0.011725485984985858
+    },
+    "T_J": {
+      "median": 4.1897721709349645,
+      "std": 0.01047585962775843
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 80.0,
+    "ground_mass_per_run_kg": 58.09546133581002,
+    "largest_fragment_kg": 8.583630689025878,
+    "mass_range_kg": [
+      0.001,
+      0.49
+    ],
+    "median_along_km": 8.46045362176108,
+    "mean_cross_km": 3.289626230331132,
+    "cross_spread_km": 1.0103371639260839,
+    "along_km_per_decade": 2.7468863173635643,
+    "representative_run": 925,
+    "sensitivity": {
+      "release0_azimuth_offset_deg": 0.04708416169206592,
+      "release0_elevation_offset_deg": -0.014802121913705455,
+      "release0_height_offset_m": 0.035780061166906914,
+      "release0_lat_offset_deg": -0.04960411105588109,
+      "release0_lon_offset_deg": 0.2480269436557049,
+      "release0_speed_offset_m_s": -0.011389351023250463,
+      "release1_azimuth_offset_deg": 0.010857070299795497,
+      "release1_elevation_offset_deg": -0.07391998934146898,
+      "release1_height_offset_m": 0.17128780192516124,
+      "release1_lat_offset_deg": -0.0522142391394847,
+      "release1_lon_offset_deg": 0.31675977157285207,
+      "release1_speed_offset_m_s": -0.031702288525359855,
+      "run-to-run spread of the median along-track position [km]": 0.5165677591655278
+    }
+  },
+  "finds": {
+    "n_compared": 93,
+    "covered_fraction": 0.6559139784946236,
+    "mean_hit_fraction": 0.059720430107526895,
+    "median_log10_mass_ratio": -0.2170270743569303
+  }
+}

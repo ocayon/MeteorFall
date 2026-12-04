@@ -1,0 +1,100 @@
+{
+  "fall": "kosice_2010",
+  "title": "Ko\u0161ice (Slovakia) 2010",
+  "mode": "full flight",
+  "configuration": "meteoroid 'published', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 2.711233380015345,
+    "e": 0.6472174862616789,
+    "i_deg": 2.010542683776217,
+    "raan_deg": 340.07766285939255,
+    "argp_deg": 204.2082864051437,
+    "q_au": 0.9564757271330583,
+    "aphelion_au": 4.465991032897632,
+    "tisserand_jupiter": 3.0189135418517417,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 10.277519613647922,
+    "geocentric_radiant_ra_dec_deg": [
+      114.32678784348906,
+      29.06816432329779
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "beyond 2:1": 0.0381,
+      "inner": 0.201,
+      "inside nu6": 0.0013,
+      "middle": 0.4724,
+      "outer": 0.2872
+    },
+    "tisserand_median": 3.027877586089135,
+    "tisserand_std": 0.1760152054550277,
+    "fraction_tisserand_below_3": 0.4348
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 2.6972422599989594,
+      "std": 0.2605720270356897
+    },
+    "e": {
+      "median": 0.645579792368769,
+      "std": 0.03401106493184033
+    },
+    "i": {
+      "median": 2.01226200504888,
+      "std": 0.6659047105922783
+    },
+    "raan": {
+      "median": 340.07766657791024,
+      "std": 0.0013867026893148134
+    },
+    "argp": {
+      "median": 204.23683106966178,
+      "std": 1.7974265391920612
+    },
+    "q": {
+      "median": 0.9564660370306723,
+      "std": 0.004714460621166061
+    },
+    "Q": {
+      "median": 4.438650072987549,
+      "std": 0.5202071926562065
+    },
+    "T_J": {
+      "median": 3.027877586089135,
+      "std": 0.17476375587107545
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 76.986,
+    "ground_mass_per_run_kg": 10.236341233398495,
+    "largest_fragment_kg": 6.372434716243015,
+    "mass_range_kg": [
+      0.001,
+      2.1674
+    ],
+    "median_along_km": 6.081849949565413,
+    "mean_cross_km": -0.9199534424345409,
+    "cross_spread_km": 0.2813683023873225,
+    "along_km_per_decade": -0.41390429034951315,
+    "representative_run": 581,
+    "sensitivity": {
+      "azimuth_offset_deg": 0.0027129717583238675,
+      "event_height_offset_m": -0.29584792772203494,
+      "slope_offset_deg": 0.4196252200488124,
+      "speed_offset_m_s": 0.09565833497121275,
+      "run-to-run spread of the median along-track position [km]": 0.2554095886539005
+    }
+  },
+  "luminous_end_km": 16.322715347966877,
+  "finds": {
+    "n_compared": 76,
+    "covered_fraction": 0.9736842105263158,
+    "mean_hit_fraction": 0.3919736842105263,
+    "median_log10_mass_ratio": -0.6984272063711363
+  }
+}

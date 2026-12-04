@@ -1,0 +1,97 @@
+{
+  "fall": "zdar_nad_sazavou_2014",
+  "title": "\u017d\u010f\u00e1r nad S\u00e1zavou (Czech Republic) 2014",
+  "mode": "full flight",
+  "configuration": "meteoroid 'published', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 2.094020339147842,
+    "e": 0.6792711337992217,
+    "i_deg": 2.797193701917202,
+    "raan_deg": 257.2658241912125,
+    "argp_deg": 257.6989843069889,
+    "q_au": 0.6716127691762567,
+    "aphelion_au": 3.516427909119427,
+    "tisserand_jupiter": 3.414702960036332,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 18.560320695874054,
+    "geocentric_radiant_ra_dec_deg": [
+      69.2854020785367,
+      26.96417895649981
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inner": 0.1504,
+      "inside nu6": 0.8496
+    },
+    "tisserand_median": 3.414658300207161,
+    "tisserand_std": 0.006585078597696935,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 2.0940553842325156,
+      "std": 0.005704509493198135
+    },
+    "e": {
+      "median": 0.6792765921724881,
+      "std": 0.0009648163997538834
+    },
+    "i": {
+      "median": 2.7973471537982086,
+      "std": 0.008777552214230107
+    },
+    "raan": {
+      "median": 257.2658261045018,
+      "std": 0.00010931832093912135
+    },
+    "argp": {
+      "median": 257.6989673390053,
+      "std": 0.013777414076662216
+    },
+    "q": {
+      "median": 0.6716124009737652,
+      "std": 0.0001881992668732138
+    },
+    "Q": {
+      "median": 3.516507322522312,
+      "std": 0.011609068394378273
+    },
+    "T_J": {
+      "median": 3.414658300207161,
+      "std": 0.0066361823086339864
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 154.724,
+    "ground_mass_per_run_kg": 2.0177917785400115,
+    "largest_fragment_kg": 0.9564683244658263,
+    "mass_range_kg": [
+      0.001,
+      0.11
+    ],
+    "median_along_km": -9.891858456126844,
+    "mean_cross_km": 0.6950346295447959,
+    "cross_spread_km": 0.13392280610091356,
+    "along_km_per_decade": 8.68109356595544,
+    "representative_run": 881,
+    "sensitivity": {
+      "azimuth_offset_deg": -0.02671423250761394,
+      "event_height_offset_m": -0.15100606295210378,
+      "slope_offset_deg": -0.012025338735093599,
+      "speed_offset_m_s": 0.015047010056287988,
+      "run-to-run spread of the median along-track position [km]": 0.5776551781622766
+    }
+  },
+  "luminous_end_km": 23.37570494501992,
+  "finds": {
+    "n_compared": 3,
+    "covered_fraction": 1.0,
+    "mean_hit_fraction": 0.5033333333333333,
+    "median_log10_mass_ratio": 0.1061545828664178
+  }
+}

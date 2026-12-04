@@ -1,0 +1,98 @@
+{
+  "fall": "hamburg_2018",
+  "title": "Hamburg (Michigan) 2018",
+  "mode": "full flight",
+  "configuration": "meteoroid 'calibrated', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 2.72547445390145,
+    "e": 0.6601540459699935,
+    "i_deg": 0.5959965202672061,
+    "raan_deg": 296.41339551192766,
+    "argp_deg": 211.6793393427965,
+    "q_au": 0.9262414659705492,
+    "aphelion_au": 4.5247074418323505,
+    "tisserand_jupiter": 2.996215309716242,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 11.10528413018783,
+    "geocentric_radiant_ra_dec_deg": [
+      74.32677911494538,
+      24.69146150947371
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "middle": 0.9582,
+      "outer": 0.0418
+    },
+    "tisserand_median": 2.996488573429451,
+    "tisserand_std": 0.03569381892595712,
+    "fraction_tisserand_below_3": 0.5417
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 2.7251665415669346,
+      "std": 0.05492396153946197
+    },
+    "e": {
+      "median": 0.6601027422805301,
+      "std": 0.006607627819250924
+    },
+    "i": {
+      "median": 0.5968734710680403,
+      "std": 0.13303279292987938
+    },
+    "raan": {
+      "median": 296.4136936786223,
+      "std": 0.04455893563715798
+    },
+    "argp": {
+      "median": 211.69103506250767,
+      "std": 0.3944670115215147
+    },
+    "q": {
+      "median": 0.926235301220973,
+      "std": 0.0012834664532897174
+    },
+    "Q": {
+      "median": 4.523827410562028,
+      "std": 0.10887939703542544
+    },
+    "T_J": {
+      "median": 2.996488573429451,
+      "std": 0.035833565421124536
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 77.971,
+    "ground_mass_per_run_kg": 2.147446561687312,
+    "largest_fragment_kg": 0.37948289351036146,
+    "mass_range_kg": [
+      0.001,
+      0.11
+    ],
+    "median_along_km": -3.9133151538854807,
+    "mean_cross_km": -0.3724326621408545,
+    "cross_spread_km": 0.4888221325410987,
+    "along_km_per_decade": 2.627650731929739,
+    "representative_run": 470,
+    "sensitivity": {
+      "azimuth_offset_deg": 0.016734211461314867,
+      "event_height_offset_m": -0.05972677185457256,
+      "slope_offset_deg": -0.01111869108367529,
+      "speed_offset_m_s": -0.019213620734528248,
+      "wind_index": 0.1742047070845416,
+      "run-to-run spread of the median along-track position [km]": 0.6265827191821172
+    }
+  },
+  "luminous_end_km": 19.497902287657276,
+  "finds": {
+    "n_compared": 22,
+    "covered_fraction": 0.8636363636363636,
+    "mean_hit_fraction": 0.2136818181818182,
+    "median_log10_mass_ratio": -0.6684079418175533
+  }
+}
