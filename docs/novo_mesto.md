@@ -14,7 +14,7 @@ The test has two questions:
 1. Does MeteorFall's dark flight agree with WMPL's for the same inputs?
 2. What drag do the real stones need, and is that consistent with Hamburg?
 
-`scripts/novo_mesto_dark_flight.py` runs it. The extracts used are in `data/novo_mesto_2020/` (see its README for attribution).
+`scripts/studies/novo_mesto_dark_flight.py` runs it. The extracts used are in `data/novo_mesto_2020/` (see its README for attribution).
 
 ## Set-up
 
@@ -68,7 +68,7 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 ## Light Curve
 
-`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $\tau$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
+`scripts/studies/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $\tau$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
 
 ![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
 
@@ -87,7 +87,7 @@ The light curve is the basis for fitting the fragmentation events of a fall to i
 
 ## Releases Fitted to the Light Curve
 
-`scripts/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
+`scripts/studies/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
 
 1. **Grid:** a release every 1 km from the top of the observed curve to its bottom, heights fixed. The flares of a noisy light curve cannot be picked by eye or by peak detection (the stations scatter by ±0.5 mag), and the grid needs no such guess.
 2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass, such as erosion.

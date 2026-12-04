@@ -10,7 +10,7 @@ prints the elements next to Brown et al. (2019), with the NEO group, the
 belt zone and the Tisserand parameter. Used to record the effect of each
 change.
 
-    python scripts/hamburg_summary.py --runs 33 --seed 2020 [--calibrated]
+    python scripts/studies/hamburg_summary.py --runs 33 --seed 2020 [--calibrated]
 """
 
 import argparse

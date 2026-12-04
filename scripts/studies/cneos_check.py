@@ -17,8 +17,8 @@ Scores:
 
 Writes ``docs/figures/cneos_check.png`` and prints a markdown table.
 
-    python scripts/cneos_check.py
-    python scripts/cneos_check.py --runs 50
+    python scripts/studies/cneos_check.py
+    python scripts/studies/cneos_check.py --runs 50
 """
 
 import argparse
@@ -49,7 +49,7 @@ FALLS = {
 CNEOS_COLOR = "#00b894"
 """Categorical slot 3 of the reference palette, for the automatic case."""
 
-FIGURE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "cneos_check.png"
+FIGURE = Path(__file__).resolve().parents[2] / "docs" / "figures" / "cneos_check.png"
 MIN_MASS_KG = 1e-3
 MASS_BINS = np.arange(-3.0, 2.01, 0.5)  # log10 mass [kg] for the line of where each mass lands
 

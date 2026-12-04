@@ -15,7 +15,7 @@ events are the authors'. The figure goes to ``docs/figures/novo_mesto_light_curv
 The heights of the data record (events, observed and MetSim curves) are above the EGM96 geoid, like WMPL's;
 the case and the model are above the WGS84 ellipsoid, so the geoid height N of the site is added to them.
 
-    python scripts/novo_mesto_light_curve.py
+    python scripts/studies/novo_mesto_light_curve.py
 """
 
 import csv
@@ -37,7 +37,7 @@ from meteorfall.lightcurve import model_light_curve
 DATA = mf.load_case("novo_mesto_2020").data_dir
 GEOID_M = mf.load_case("novo_mesto_2020").terrain.geoid_height_m
 """EGM96 geoid height N at the end point [m]: data-record heights (above the geoid) + N = heights above the ellipsoid."""
-FIGURE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "novo_mesto_light_curve.png"
+FIGURE = Path(__file__).resolve().parents[2] / "docs" / "figures" / "novo_mesto_light_curve.png"
 
 
 def read_table(path: Path) -> list[list[str]]:

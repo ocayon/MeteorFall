@@ -12,7 +12,7 @@ submitted 2026) and flown through the published WRF wind profile.
 3. The same with ERA5 winds, and with the real terrain (AWS Terrain Tiles)
    instead of the flat 260 m ground of the published dark flight.
 
-    python scripts/novo_mesto_dark_flight.py
+    python scripts/studies/novo_mesto_dark_flight.py
 """
 
 import csv

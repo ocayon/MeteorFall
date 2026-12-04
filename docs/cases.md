@@ -121,7 +121,7 @@ Most GMN meteors burn up high: in November 2026, the 58 events of magnitude −5
 | `hamburg_2018` | Full flight: the flares observed by Brown et al. (2019) at their heights; thesis cascade as variant `thesis` | Calibration and the main comparison with finds ([review.md](review.md)) |
 | `kosice_2010` | Full flight: 8 published fragmentation events | Comparison with 76 finds |
 | `zdar_nad_sazavou_2014` | Full flight: 4 published fragmentation events | Comparison with 3 finds |
-| `novo_mesto_2020` | Dark flight from 4 published release points (no meteoroid model yet) | Independent test of the dark flight ([novo_mesto.md](novo_mesto.md)); `scripts/novo_mesto_dark_flight.py` |
+| `novo_mesto_2020` | Dark flight from 4 published release points (no meteoroid model yet) | Independent test of the dark flight ([novo_mesto.md](novo_mesto.md)); `scripts/studies/novo_mesto_dark_flight.py` |
 | `saint_pierre_le_viger_2023` | Dark flight from 2 published release points | Comparison with 93 finds; orbit against the telescopic orbit of 2023 CX1 |
 
 Accuracy per fall: [status.md](status.md).
