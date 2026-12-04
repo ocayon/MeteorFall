@@ -94,15 +94,15 @@ Nine of MetSim's ten events are eroding fragments ("EF"). Each splits off a frag
 | MetSim's "EF" events flown as | Observed, 40–72 km | Observed, 20–40 km | MetSim, 40–72 km | MetSim, 20–40 km | Peak |
 |---|---|---|---|---|---|
 | Dust at once, flare 0.05 s | 1.08 mag | 0.51 mag | 1.28 mag | 0.35 mag | −20.04 at 34.7 km |
-| Dust at once, grains fly | 0.40 | 0.69 | 0.41 | 0.35 | −20.24 at 34.7 km |
-| Eroding, flare 0.05 s | 0.59 | 0.51 | 0.58 | 0.41 | −19.98 at 34.5 km |
-| **Eroding, grains fly** | **0.25** | **0.53** | **0.20** | **0.22** | −20.54 at 34.8 km |
+| Dust at once, grains fly | 0.40 | 0.68 | 0.41 | 0.35 | −20.14 at 34.7 km |
+| Eroding, flare 0.05 s | 0.59 | 0.54 | 0.56 | 0.43 | −19.86 at 34.3 km |
+| **Eroding, grains fly** | **0.24** | **0.53** | **0.20** | **0.25** | −20.41 at 34.7 km |
 | Observed | | | | | −20.57 at 34.5 km |
 
 Mean absolute difference in magnitude at the observed points and at MetSim's.
 
-- **With eroding fragments and flying grains, MeteorFall reproduces MetSim's light curve** to 0.2 mag at all heights, peak included, from the same events. The two codes are independent, so this tests the erosion, the grains and the luminous efficiency together.
-- **Most of the old error above 40 km was the grains' flight.** A grain of 0.1–1 g shed at 70 km glows for about 1.3 s before it slows down; at 35 km for 0.05 s, which is why the 0.05 s flare fitted the main flare. Flying grains alone take the error above 40 km from 1.08 to 0.40 mag; erosion, which sheds the grains over up to 0.6 s instead of at once (90 % of the fragment at 72 km in 0.6 s, at 55 km in 0.2 s), takes it to 0.25 mag. All of MetSim's eroding fragments erode away before they slow down, so none reaches the ground.
+- **With eroding fragments and flying grains, MeteorFall reproduces MetSim's light curve** to 0.2–0.25 mag at all heights, from the same events. The two codes are independent, so this tests the erosion, the grains and the luminous efficiency together.
+- **Most of the old error above 40 km was the grains' flight.** A grain of 0.1–1 g shed at 70 km glows for about 1.3 s before it slows down; at 35 km for 0.05 s, which is why the 0.05 s flare fitted the main flare. Flying grains alone take the error above 40 km from 1.08 to 0.40 mag; erosion, which sheds the grains over up to 0.6 s instead of at once (90 % of the fragment at 72 km in 0.6 s, at 55 km in 0.2 s), takes it to 0.24 mag. All of MetSim's eroding fragments erode away before they slow down, so none reaches the ground.
 - **Below 40 km the observed curve is matched as well as MetSim matches it** (0.53 mag). The remaining misses, such as the shoulder at 33–34 km after the main flare, are in MetSim's curve too: they belong to the events, not to how the light is made.
 - **The flare stays the default** of `model_light_curve` and of the release fit, so the fit below and its numbers are unchanged. Fitting eroding releases with flying grains is the next step of the fit ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
 

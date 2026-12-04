@@ -65,7 +65,7 @@ authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 3. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
    model's band; the paper explains them with ejection up to 5° at the flare. The model has none ([#3](https://github.com/ocayon/MeteorFall/issues/3)).
 4. **Erosion is in the forward model, not yet in the fit.** Eroding fragments and flying grains reproduce
-   MetSim's Novo Mesto light curve to 0.2 mag at all heights ([light curve](novo_mesto.md#eroding-fragments)).
+   MetSim's Novo Mesto light curve to 0.2–0.25 mag at all heights ([light curve](novo_mesto.md#eroding-fragments)).
    The release fit still releases dust at once with a short flare ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
 5. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets ([#6](https://github.com/ocayon/MeteorFall/issues/6)).
 6. **The end point of the trajectory is not varied** in the Monte Carlo (only the radiant and speed); for
