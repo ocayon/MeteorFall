@@ -16,6 +16,8 @@ The trajectory end points, speed and the dark-flight release point (`dark_flight
 
 `wmpl_report_20200228_093032.txt` is an unmodified copy of `trajectory/20200228_093032_report.txt` of the record: the WMPL trajectory solution. It is the test input of the WMPL reader (`src/meteorfall/wmpl.py`, `scripts/import_wmpl.py`).
 
+`light_curve_station_scaled.csv` (`photometry/`), `metsim_fragmentation_events.csv` (`fragmentation_model/fragmentation_events.csv`) and `metsim_light_curve.csv` (a column subset of `fragmentation_model/metsim_simulation_results.csv`, every 4th row) are the inputs of the light-curve test (`scripts/novo_mesto_light_curve.py`, [docs/novo_mesto.md](../../docs/novo_mesto.md#light-curve)).
+
 `era5_wind_subset_20200228.npz` is not from that record: it is an ERA5 subset fetched with `mf.fetch_era5` for comparison ([docs/wind.md](../../docs/wind.md)). Contains modified Copernicus Climate Change Service information 2026: ERA5 hourly data on pressure levels from 1940 to present (Hersbach et al. 2023, doi:10.24381/cds.bd0915c6), licensed under CC-BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
 
 `era5_surface_20200228.npz` (ERA5 near-surface fields, same attribution as above) and `terrain.npz` (ground heights above the WGS84 ellipsoid from the AWS Terrain Tiles plus the EGM96 geoid height, 45.68–45.92° N, 14.98–15.25° E) are also not from that record. Terrain: Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; see [docs/terrain.md](../../docs/terrain.md) for the full attribution.

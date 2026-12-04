@@ -46,5 +46,6 @@
 11. **[novo_mesto.md](novo_mesto.md)** - Novo Mesto (2020): an independent test of the dark flight
     - MeteorFall against WMPL for the same release and wind (agreement within 300 m)
     - Release points matter more than shape or material; why drag does not explain Hamburg's offset
+    - Light curve: MeteorFall's brightness model against the observed curve and MetSim (0.5 mag)
 12. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
     - Ranked falls, asteroids observed before impact, databases and APIs, recommended next falls

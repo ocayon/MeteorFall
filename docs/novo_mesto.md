@@ -66,9 +66,28 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 **What looking at fallen stones gives the model.** A fall with open data like this one checks the dark-flight code against an independent one, and here the two agree within 300 m. It also shows which assumption matters most: here, where each stone left the luminous flight. Neither depends on Hamburg. Each further fall with finds and published dark flight (2023 CX1, Žďár, Košice; [validation_data.md](validation_data.md)) adds to this.
 
+## Light Curve
+
+`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`. Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation.
+
+![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
+
+| Luminous efficiency | Peak | Mean deviation from the observed curve, 20–50 km |
+|---|---|---|
+| Borovička et al. (2020): 5 % for large bodies, 2.5 % for small ones at 15 km/s | −20.41 mag at 35.1 km | 0.51 mag |
+| Ceplecha & ReVelle (2005), intrinsic | −18.39 mag at 35.1 km | 2.77 mag |
+| Observed (video, scaled to Sesvete) | −20.57 mag at 34.5 km | |
+| MetSim, same solution | −20.48 mag at 34.9 km | |
+
+- **The efficiency of Borovička et al. (2020) reproduces the main flare and everything below 40 km.** It is the efficiency of the fragmentation models of meteorite-dropping fireballs, and MeteorFall uses it by default. The intrinsic efficiency of Ceplecha & ReVelle (2005) is about five times lower: 2–3 magnitudes too faint.
+- **Above 40 km the model's flares are too sharp.** The early MetSim events are eroding fragments that shed their grains over seconds; MeteorFall releases the dust at once. The observed curve rises smoothly there. Progressive erosion would fix it.
+- **The dust flare time matters:** 0.05 s fits best (MetSim's main body loses most of its mass in about 0.06 s at the main flare); 0.2 s lowers the peak by 1.3 mag.
+
+The light curve is the basis for fitting the fragmentation events of a fall to its observed light curve, which is what places the release points of the stones.
+
 ## Not Done Here
 
-- **The full flight.** The fragmentation sequence (MetSim, ten events up to 9 MPa) and the terminal fragments (`terminal_fragments/`) are in the package. Running MeteorFall's entry and event model on them would test the fragmentation as well. Here the dark flight starts from the published release.
+- **The full flight to the ground.** The light curve above flies MetSim's events; the strewn field still starts from the published release points. The terminal fragments of the package (`terminal_fragments/`) would test the fragments' masses as well.
 - **The full Monte Carlo with fragment releases** is in `results/novo_mesto_2020/report.md` (`scripts/analyse.py novo_mesto_2020`).
 
 ## Reference
