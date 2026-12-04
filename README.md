@@ -18,10 +18,8 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Material defaults by meteorite class, with sources ([materials](docs/materials.md))
 - [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
 - [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
-- [ ] Fit the fragmentation events to an observed light curve
-- [ ] Orbit determination by backward N-body integration with uncertainties
-- [ ] Escape-route probabilities from a NEO population model
-- [ ] Sideways ejection of fragments; separate mass ranges per fragmentation event
+
+Planned work is tracked in the [issues](https://github.com/ocayon/MeteorFall/issues); [status](docs/status.md) explains what each gap costs.
 
 ## Documentation
 

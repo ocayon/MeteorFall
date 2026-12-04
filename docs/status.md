@@ -48,20 +48,23 @@ below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-
 1. **Where the fragments leave the luminous flight.** It decides where the stones land more than shape,
    material or ablation (Novo Mesto). Hamburg's stones land 3.4 km up-track of the finds, as in Brown et
    al.'s own model; the cause is still open. Fitting the fragmentation to the observed light curve, now that
-   the model computes one, is the way to place these points.
+   the model computes one, is the way to place these points ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
+   Related: per-event fragment mass ranges and fragments that break again ([#9](https://github.com/ocayon/MeteorFall/issues/9)).
 2. **The model mass at the finds mixes mass with position.** The model's stones are not too heavy: the
    median masses match (Hamburg 10 g model against 17 g found, Košice 8 g against 9 g). The field is sorted by
    mass, so a shifted field puts heavier stones where the finds are. Hamburg: the model puts stones of the
    found masses about 2 km up-track of where they were found. Košice: along the track the masses match, but
    the small stones drift 0.3–0.8 km too far sideways (the lighter, the further), which points to the ERA5
    crosswind; with the Poprad radiosonde the paper used, the ratio is 2.1 instead of 5. The report now shows
-   masses and positions separately (section 4).
+   masses and positions separately (section 4). Sampling the wind uncertainty: [#4](https://github.com/ocayon/MeteorFall/issues/4).
 3. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
-   model's band; the paper explains them with ejection up to 5° at the flare. The model has none.
+   model's band; the paper explains them with ejection up to 5° at the flare. The model has none ([#3](https://github.com/ocayon/MeteorFall/issues/3)).
 4. **Erosion high in the atmosphere.** Dust is released at once; early eroding events glow over seconds
-   (Novo Mesto light curve above 40 km).
-5. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets.
+   (Novo Mesto light curve above 40 km) ([#2](https://github.com/ocayon/MeteorFall/issues/2)).
+5. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets ([#6](https://github.com/ocayon/MeteorFall/issues/6)).
 6. **The end point of the trajectory is not varied** in the Monte Carlo (only the radiant and speed); for
-   Košice its error is about ±1 km.
+   Košice its error is about ±1 km ([#5](https://github.com/ocayon/MeteorFall/issues/5)).
 7. **Escape routes** (which part of the asteroid belt the meteoroid came from, with probabilities) need a
-   near-Earth-object population model ([origin.md](origin.md)).
+   near-Earth-object population model ([origin.md](origin.md), [#7](https://github.com/ocayon/MeteorFall/issues/7)).
+
+Output for searching a fresh fall (a GFS default wind and a KML/GPX export) is [#8](https://github.com/ocayon/MeteorFall/issues/8).
