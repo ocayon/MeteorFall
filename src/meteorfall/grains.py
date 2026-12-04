@@ -77,9 +77,15 @@ def _fly_grains(t0, mass, speed, height, sin_slope, sigma, bin_mass, bin_weight,
                 ablation = k_grain * sigma[r] * rho * vm**3 * cube_root * cube_root
                 ratio = 1.0 if density_at_max <= 0.0 else rho / density_at_max
                 power = _tau(vm, mm, ratio, code) * (0.5 * vm * vm * ablation + mm * vm * deceleration)
-                cell = int(math.ceil((t + 0.5 * dt) / time_step))
+                # shared linearly between the two nearest cells (centres at t_k - step/2), so that the curve is
+                # continuous in the time of the release (the fit's Jacobian needs that)
+                position = (t + 0.5 * dt) / time_step + 0.5
+                cell = int(math.floor(position))
+                share = position - cell
                 if cell < n_times:
-                    energy[cell] += n_grains * power * dt
+                    energy[cell] += (1.0 - share) * n_grains * power * dt
+                if cell + 1 < n_times:
+                    energy[cell + 1] += share * n_grains * power * dt
                 t += dt
                 v -= dt * deceleration
                 m = max(m - dt * ablation, 0.0)

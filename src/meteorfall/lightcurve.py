@@ -206,12 +206,8 @@ def model_light_curve(
         eroded = record.eroded_share()  # the eroded grains radiate on their own, below
         energy_rate = 0.5 * speed**2 * (1.0 - eroded) * rates[6] + mass * np.einsum("ij,ij->j", velocity, drag)
         heights = geodetic_heights(states)
-        if eroded > 0.0:  # the grains shed over each step of the grid, released in its middle
-            shed = -eroded * rates[6] * time_step_s
-            sigma = np.full(shed.shape, record.ablation_coefficient)
-            grains_out = np.column_stack([times[inside] - 0.5 * time_step_s, shed, speed, heights,
-                                          _sine_below_horizontal(states), sigma])  # fmt: skip
-            releases.append(grains_out[speed > luminous_speed_m_s])
+        if eroded > 0.0:
+            releases.append(_eroded_grains(record, times[inside], eroded, luminous_speed_m_s))
         samples.append((np.flatnonzero(inside), speed, mass, energy_rate, heights))
         weighted_height[inside] += mass * heights
         total_mass[inside] += mass
@@ -289,6 +285,26 @@ def model_light_curve(
     if efficiency == "ceplecha_revelle2005":
         bodies, dust = curve(atmosphere.density(float(peak_height)))
     return LightCurve(times, filled, bodies, dust, efficiency)
+
+
+def _eroded_grains(record, grid_times: np.ndarray, eroded_share: float, luminous_speed_m_s: float) -> np.ndarray:
+    """Grains shed by an eroding fragment between consecutive times of the grid (and its own start and luminous end).
+
+    The mass of each interval is the eroded share of the fragment's mass drop over it, so the grains add up to what
+    the fragment lost and change continuously with the time of its birth; they are released in the middle of the
+    interval.
+
+    Returns:
+        np.ndarray: Releases, rows of (time, mass, speed, height, sine below the horizontal, sigma).
+    """
+    edges = np.unique(np.concatenate([[record.start_time_s], grid_times, [record.luminous_until_s]]))
+    middle = 0.5 * (edges[:-1] + edges[1:])
+    shed = -eroded_share * np.diff(record.track.states(edges)[6])
+    states = record.track.states(middle)
+    speed = np.linalg.norm(states[3:6], axis=0)
+    rows = np.column_stack([middle, shed, speed, geodetic_heights(states), _sine_below_horizontal(states),
+                            np.full(middle.shape, record.ablation_coefficient)])  # fmt: skip
+    return rows[(speed > luminous_speed_m_s) & (shed > 0.0)]
 
 
 def _mass_loss_coefficient(record) -> float | None:

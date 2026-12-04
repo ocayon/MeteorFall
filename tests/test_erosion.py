@@ -157,7 +157,7 @@ def released_grain_light(height_m: float, distribution=GrainDistribution()) -> t
 @pytest.mark.parametrize("height_m", [70e3, 35e3])
 def test_grains_radiate_tau_times_their_kinetic_energy(height_m):
     times, power = released_grain_light(height_m)
-    assert np.all(power[times <= 0.1] == 0.0)
+    assert np.all(power[times < 0.1 - 0.001] == 0.0)  # light shared with the cell before the release
     radiated = power.sum() * 0.001
     kinetic = 0.5 * 2e4**2
     grain = GrainDistribution().mass_range_kg
