@@ -68,7 +68,7 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 ## Light Curve
 
-`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`. Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
+`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
 
 ![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
 

@@ -19,7 +19,9 @@ what a network would give and throws away the fragmentation knowledge.
 | **wide + end height** | The runs of *wide* whose model stops glowing within 3 km of the observed end height | – |
 
 The model's luminous end is the lowest height at which a fragment of 5 g or more that reaches the ground still
-moves faster than the luminous speed (`meteorfall.diagnostics.luminous_end`). The entry mass and the strength are
+moves faster than the luminous speed (`meteorfall.diagnostics.luminous_end`). Each fragment records during the
+integration where it slows below that speed; a fragment born slower takes the height where its ancestor slowed
+down. The entry mass and the strength are
 the new `monte_carlo` ranges `mass_factor` and `strength_factor` of a `case.json` ([cases.md](cases.md)).
 
 All runs: 1000 falls per model, ERA5 winds, terrain, seed 2020. Finds count as covered when a model stone of any
@@ -75,10 +77,8 @@ narrower range or a filter on the runs.
   efficiency alone ([cases.md](cases.md#a-fireball-from-the-global-meteor-network)); the factor 10 either way is
   meant to cover that, but was not tested off-centre.
 - The 3 km tolerance on the end height was chosen, not tuned; one seed; three falls, one with three finds.
-- The luminous end re-flies every surviving fragment of 5 g or more, which makes this test slow (25 min for Košice
-  on all cores). Recording it during the main integration would make the filter almost free.
 
 ```bash
-python scripts/wide_priors.py                 # the three falls, 1000 runs each (about 45 min)
+python scripts/wide_priors.py                 # the three falls, 1000 runs each
 python scripts/wide_priors.py --falls zdar_nad_sazavou_2014 --runs 100 --tolerance 2
 ```

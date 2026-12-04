@@ -11,10 +11,8 @@ from dataclasses import dataclass
 import re
 
 import numpy as np
-from scipy.integrate import solve_ivp
 
 from .atmosphere import AtmosphereTable
-from .dynamics import FragmentDynamics
 from .geodesy import geodetic_height
 from .simulation import FallResult, FragmentRecord, Outcome
 
@@ -22,7 +20,8 @@ MAIN_BODY_ID = re.compile(r"1(\[0\])*")
 """Ids of the initial body and of its surviving main body after each event."""
 
 LUMINOUS_SPEED_M_S = 3000.0
-"""Speed below which a fireball fragment stops glowing (end of ablation) [m/s]."""
+"""Speed below which a fireball fragment stops glowing (end of ablation) [m/s];
+the default of ``IntegrationSettings.luminous_speed_m_s``."""
 
 
 def is_main_body(record: FragmentRecord) -> bool:
@@ -105,51 +104,25 @@ class LuminousEnd:
     fragment_heights_m: dict[str, float]
 
 
-def luminous_end(
-    result: FallResult,
-    dynamics: FragmentDynamics,
-    speed_m_s: float = LUMINOUS_SPEED_M_S,
-    min_mass_kg: float = 0.005,
-) -> LuminousEnd:
+def luminous_end(result: FallResult, min_mass_kg: float = 0.005) -> LuminousEnd:
     """Lowest height at which the fall still glows, from the fragments on the ground.
 
-    Each fragment that reaches the ground heavier than ``min_mass_kg`` is
-    integrated again from its start (with its own drag factor) until its
-    speed drops below ``speed_m_s``.
+    Each fragment records during the integration where its speed drops below the luminous speed
+    (``IntegrationSettings.luminous_speed_m_s``). A fragment born slower than that takes the height where its
+    ancestor slowed down, and one that lands still faster glows down to the ground.
 
     Args:
         result (FallResult): Simulated fall.
-        dynamics (FragmentDynamics): Dynamics of the fall (properties, atmosphere, wind).
-        speed_m_s (float): Speed below which a fragment no longer glows [m/s].
         min_mass_kg (float): Lightest ground fragment considered [kg].
 
     Returns:
         LuminousEnd: Lowest luminous height and the height of each fragment.
     """
-
-    def slowed(t, y):
-        return np.linalg.norm(y[3:6]) - speed_m_s
-
-    slowed.terminal = True
-    slowed.direction = -1
-
     heights = {}
     for record in result.ground_records:
         if record.end_state[6] < min_mass_kg:
             continue
-        if np.linalg.norm(record.start_state[3:6]) < speed_m_s:
-            heights[record.fragment_id] = geodetic_height(*record.start_state[:3])
-            continue
-        fragment_dynamics = dynamics.with_drag_factor(record.drag_factor)
-        solution = solve_ivp(
-            fragment_dynamics.rhs,
-            (record.start_time_s, record.end_time_s),
-            record.start_state,
-            rtol=dynamics.settings.relative_tolerance,
-            atol=dynamics.settings.absolute_tolerance,
-            events=slowed,
-        )
-        if len(solution.t_events[0]):
-            heights[record.fragment_id] = geodetic_height(*solution.y_events[0][0][:3])
+        state = record.end_state if record.luminous_end_state is None else record.luminous_end_state
+        heights[record.fragment_id] = geodetic_height(*state[:3])
     lowest = min(heights.values()) if heights else float("nan")
     return LuminousEnd(height_m=lowest, fragment_heights_m=heights)

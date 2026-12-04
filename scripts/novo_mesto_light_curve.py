@@ -84,7 +84,7 @@ def main() -> None:
     atmosphere = mf.AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
     wind = case.winds("era5")[0]
     meteoroid = metsim_meteoroid()
-    settings = IntegrationSettings()
+    settings = IntegrationSettings(record_tracks=True)
     result = mf.simulate_fall(observation, meteoroid, atmosphere, wind, mf.NumpyRandomSource(1), settings)
     dynamics = FragmentDynamics(meteoroid, atmosphere, wind, observation.ground_height_m, settings)
     observed_h, observed_m = observed_light_curve()

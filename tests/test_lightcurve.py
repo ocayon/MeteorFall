@@ -30,7 +30,7 @@ def test_radiated_energy_is_tau_times_the_kinetic_energy_lost():
     atmosphere = mf.AtmosphereTable(0.0, 500.0, np.log([us76_density(h) for h in heights]), [us76_temperature(h) for h in heights])
     wind = mf.WindProfile.calm()
     body = mf.MeteoroidProperties(10.0, 0.0046, 4e-9, 3400.0, math.inf, 0.25)  # no events, never breaks
-    settings = IntegrationSettings()
+    settings = IntegrationSettings(record_tracks=True)
     result = mf.simulate_fall(observation, body, atmosphere, wind, mf.NumpyRandomSource(0), settings)
     dynamics = FragmentDynamics(body, atmosphere, wind, observation.ground_height_m, settings)
     curve = model_light_curve(result, dynamics, atmosphere, time_step_s=0.002)

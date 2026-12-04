@@ -232,7 +232,7 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
     run = results[analysis.representative]
     if mode == "full flight":
         analysis.breakups = breakup_table(run, atmosphere)
-        analysis.luminous = luminous_end(run, _dynamics(analysis, run))
+        analysis.luminous = luminous_end(run)
         analysis.budget = run.mass_budget()
     analysis.field_summary = MonteCarloSummary.from_results(results, frame, mass_range)
     if "recoveries" in case.config:

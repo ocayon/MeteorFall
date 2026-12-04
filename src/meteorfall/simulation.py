@@ -23,7 +23,7 @@ from .cases import FallObservation, MeteoroidProperties, TrajectoryUncertainty
 from .dynamics import FragmentDynamics, IntegrationSettings
 from .fragmentation import BreakupConditions, Fragment, apply_event, split_in_two
 from .geodesy import ecef_to_lla, geodetic_height
-from .integrator import STEP_TOO_SMALL, CompiledFragmentModel
+from .integrator import STEP_TOO_SMALL, CompiledFragmentModel, Track
 from .randomness import NumpyRandomSource, RandomSource
 from .wind import WindProfile
 
@@ -56,6 +56,12 @@ class FragmentRecord:
         outcome (Outcome): Why the integration ended.
         n_steps (int): Number of accepted solver steps.
         drag_factor (float): Factor on K the fragment flew with (its shape).
+        luminous_end_time_s (float): When the fragment's speed dropped below the
+            luminous speed [s], during its own flight or, for a fragment born
+            slower, its ancestor's; NaN if it was still faster at its end.
+        luminous_end_state (np.ndarray | None): State then, ECEF.
+        track (Track | None): Dense output of the fragment's own flight while it
+            was faster than the luminous speed (``IntegrationSettings.record_tracks``).
     """
 
     fragment_id: str
@@ -66,6 +72,17 @@ class FragmentRecord:
     outcome: Outcome
     n_steps: int
     drag_factor: float = 1.0
+    luminous_end_time_s: float = math.nan
+    luminous_end_state: np.ndarray | None = None
+    track: Track | None = None
+
+    @property
+    def luminous_until_s(self) -> float:
+        """End of the fragment's own luminous flight [s]: its luminous-speed crossing or its end;
+        its start time when it was born slower."""
+        if math.isnan(self.luminous_end_time_s):
+            return self.end_time_s
+        return max(self.start_time_s, min(self.luminous_end_time_s, self.end_time_s))
 
 
 @dataclass(frozen=True)
@@ -174,6 +191,7 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     """
     settings = dynamics.settings
     dynamics = dynamics.with_drag_factor(fragment.drag_factor)
+    terminal = dynamics.events(fragment.strength_pa, fragment.trigger_height_m)
     solution = solve_ivp(
         dynamics.rhs,
         (fragment.time_s, fragment.time_s + settings.max_flight_time_s),
@@ -181,7 +199,8 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         method="RK45",
         rtol=settings.relative_tolerance,
         atol=settings.absolute_tolerance,
-        events=dynamics.events(fragment.strength_pa, fragment.trigger_height_m),
+        events=[*terminal, dynamics.luminous_event()],
+        dense_output=settings.record_tracks,
     )
     if solution.status < 0:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: {solution.message}")
@@ -189,10 +208,21 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
     outcome = Outcome.TIMEOUT
     end_time, end_state = solution.t[-1], solution.y[:, -1]
     if solution.status == 1:
-        triggered = [i for i, times in enumerate(solution.t_events) if len(times) > 0]
+        triggered = [i for i, times in enumerate(solution.t_events[: len(terminal)]) if len(times) > 0]
         outcome = _EVENT_OUTCOMES[triggered[0]]
         end_time = solution.t_events[triggered[0]][0]
         end_state = solution.y_events[triggered[0]][0]
+    crossings, crossing_states = solution.t_events[-1], solution.y_events[-1]
+    luminous_end_time = float(crossings[0]) if len(crossings) else math.nan
+    track = None
+    if settings.record_tracks and np.linalg.norm(fragment.state[3:6]) > settings.luminous_speed_m_s:
+        steps = [s for s in solution.sol.interpolants if not s.t_old >= luminous_end_time]  # all if NaN
+        track = Track(
+            step_start_s=np.array([s.t_old for s in steps]),
+            step_length_s=np.array([s.h for s in steps]),
+            step_state=np.array([s.y_old for s in steps]),
+            coefficients=np.array([s.Q for s in steps]),
+        )
     return FragmentRecord(
         fragment_id=fragment.fragment_id,
         start_time_s=fragment.time_s,
@@ -202,37 +232,51 @@ def integrate_fragment(fragment: Fragment, dynamics: FragmentDynamics) -> Fragme
         outcome=outcome,
         n_steps=len(solution.t) - 1,
         drag_factor=fragment.drag_factor,
+        luminous_end_time_s=luminous_end_time,
+        luminous_end_state=np.array(crossing_states[0], dtype=float) if len(crossings) else None,
+        track=track,
     )
 
 
 _COMPILED_OUTCOMES = (Outcome.GROUND, Outcome.ABLATED, Outcome.BREAKUP, Outcome.TIMEOUT)
 
 
-def integrate_fragment_compiled(fragment: Fragment, model: CompiledFragmentModel) -> FragmentRecord:
+def integrate_fragment_compiled(
+    fragment: Fragment, model: CompiledFragmentModel, record_track: bool = False
+) -> FragmentRecord:
     """Integrate one fragment with the compiled integrator (same algorithm as
     :func:`integrate_fragment`).
 
     Args:
         fragment (Fragment): Fragment at the start of its flight.
         model (CompiledFragmentModel): Packed model of the fall.
+        record_track (bool): Keep the dense output while the fragment is luminous.
 
     Returns:
         FragmentRecord: Start and end of the integration and its outcome.
     """
-    code, end_time, end_state, n_steps = model.integrate(
-        fragment.time_s, fragment.state, fragment.strength_pa, fragment.drag_factor, fragment.trigger_height_m
+    run = model.integrate(
+        fragment.time_s,
+        fragment.state,
+        fragment.strength_pa,
+        fragment.drag_factor,
+        fragment.trigger_height_m,
+        record_track,
     )
-    if code == STEP_TOO_SMALL:
+    if run.outcome == STEP_TOO_SMALL:
         raise RuntimeError(f"integration of fragment {fragment.fragment_id} failed: step size too small")
     return FragmentRecord(
         fragment_id=fragment.fragment_id,
         start_time_s=fragment.time_s,
         start_state=np.array(fragment.state, dtype=float),
-        end_time_s=float(end_time),
-        end_state=np.array(end_state, dtype=float),
-        outcome=_COMPILED_OUTCOMES[code],
-        n_steps=int(n_steps),
+        end_time_s=run.end_time_s,
+        end_state=np.array(run.end_state, dtype=float),
+        outcome=_COMPILED_OUTCOMES[run.outcome],
+        n_steps=run.n_steps,
         drag_factor=fragment.drag_factor,
+        luminous_end_time_s=run.luminous_end_time_s,
+        luminous_end_state=run.luminous_end_state,
+        track=run.track,
     )
 
 
@@ -284,10 +328,11 @@ def simulate_fall(
             settings.max_flight_time_s,
             settings.min_fragment_mass_kg,
             terrain,
+            settings.luminous_speed_m_s,
         )
 
         def integrate(fragment: Fragment) -> FragmentRecord:
-            return integrate_fragment_compiled(fragment, model)
+            return integrate_fragment_compiled(fragment, model, settings.record_tracks)
 
     else:
         dynamics = FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m, settings, terrain)
@@ -303,12 +348,18 @@ def simulate_fall(
         Fragment("1", 0.0, observation.initial_state(properties.mass_kg), initial_strength, 1.0, initial_trigger)
     ]
     next_event = {"1": 0} if events else {}  # fragment id of the main body -> index of its next event
+    dark_parent: dict[str, FragmentRecord] = {}  # fragment id -> its parent, if the parent had stopped glowing
     while pending:
         fragment = pending.pop()
         if fragment.state[6] < settings.min_fragment_mass_kg:
             record = _below_threshold_record(fragment)
         else:
             record = integrate(fragment)
+        parent_record = dark_parent.pop(fragment.fragment_id, None)
+        if parent_record is not None and math.isnan(record.luminous_end_time_s):
+            # born slower than the luminous speed: the lineage stopped glowing where the ancestor did
+            record = replace(record, luminous_end_time_s=parent_record.luminous_end_time_s,
+                             luminous_end_state=parent_record.luminous_end_state)  # fmt: skip
         result.records.append(record)
         if record.outcome is Outcome.TIMEOUT:
             warnings.warn(
@@ -350,6 +401,8 @@ def simulate_fall(
                     else replace(child, drag_factor=low + (high - low) * random.uniform())
                     for child in children
                 ]
+            if not math.isnan(record.luminous_end_time_s):
+                dark_parent.update((child.fragment_id, record) for child in children)
             pending.extend(reversed(children))
     result.n_random_draws = getattr(random, "n_drawn", 0)
     return result
