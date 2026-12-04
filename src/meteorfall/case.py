@@ -142,7 +142,7 @@ class Case:
             end_lon_deg=entry["end"]["lon_deg"],
             end_height_m=entry["end"]["height_m"],
             entry_speed_m_s=entry["entry_speed_m_s"],
-            ground_height_m=entry["ground_height_m"],
+            ground_height_m=entry.get("ground_height_m", 0.0),
         )
         radiant = entry.get("radiant")
         if radiant is not None and "apparent_ra_deg" in radiant:

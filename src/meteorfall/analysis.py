@@ -71,7 +71,7 @@ class AnalysisOptions:
         meteoroid (str | None): Meteoroid variant of the case (default: the first).
         flat (bool): Flat ground instead of the terrain.
         seed (int): Root random seed.
-        fetch (bool): Download missing ERA5 and terrain data.
+        fetch (bool): Download missing ERA5 and terrain data (only when there is a strewn field to compute).
         animation (bool): Make the approach animation.
         quick (bool): 4 runs, at most 1000 clones and a short animation, for a check.
     """
@@ -162,13 +162,14 @@ def run_analysis(case: Case, options: AnalysisOptions = AnalysisOptions(), log=p
     from .release import release_monte_carlo
 
     absent = check_inputs(case)
-    if options.fetch:
+    strewn_field = bool(case.meteoroid_variants) or case.dark_flight_release is not None  # else the orbit only
+    if options.fetch and strewn_field:
         ensure_inputs(case, wind=options.wind == "era5", log=log)
     observation = case.observation
     n_runs = 4 if options.quick else options.runs
     atmosphere = AtmosphereTable.nrlmsise00(observation.end_lat_deg, observation.end_lon_deg, observation.epoch_utc)
-    winds = case.winds(options.wind)
-    terrain = None if options.flat else case.terrain
+    winds = case.winds(options.wind) if strewn_field else ()
+    terrain = None if options.flat or not strewn_field else case.terrain
     frame = TrackFrame.from_observation(observation)
     largest_find = max((f.mass_kg for f in case.recoveries), default=0.0) if "recoveries" in case.config else 0.0
     mass_range = MassRange(1e-3, max(0.11, largest_find))
@@ -755,8 +756,9 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
             rows.append([f"Release: {entry.get('label', '-')}", entry.get("source", "-")])
     if "monte_carlo" in case.config:
         rows.append(["Monte Carlo ranges", case.config["monte_carlo"].get("source", "-")])
-    times = ", ".join(f"{t:%Y-%m-%d %H:%M} UTC" for t in case.wind_times_utc)
-    rows.append([f"Wind ({analysis.options.wind.upper()})", f"{len(analysis.winds)} scenario(s): {times}"])
+    if analysis.winds:
+        times = ", ".join(f"{t:%Y-%m-%d %H:%M} UTC" for t in case.wind_times_utc)
+        rows.append([f"Wind ({analysis.options.wind.upper()})", f"{len(analysis.winds)} scenario(s): {times}"])
     if analysis.terrain is not None:
         rows.append(["Terrain", analysis.terrain.source])
     if recoveries:
@@ -767,9 +769,12 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
     if analysis.absent_inputs:
         inputs += "\n\nNot given (each would add to the analysis):\n\n" + "\n".join(f"- {n}" for n in analysis.absent_inputs)
     inputs += "\n\nReferences:\n\n" + "\n".join(f"- {r}" for r in case.config.get("references", []))
-    inputs += ("\n\nAttributions: ERA5 contains modified Copernicus Climate Change Service information (CC-BY 4.0); terrain from "
-               "the AWS Terrain Tiles (USGS 3DEP, EU-DEM, SRTM and others; see docs/terrain.md); see data/"
-               f"{case.name}/README.md for the data of this fall.")  # fmt: skip
+    if analysis.mode == "orbit only":
+        inputs += f"\n\nAttributions: see data/{case.name}/README.md for the data of this fall."
+    else:
+        inputs += ("\n\nAttributions: ERA5 contains modified Copernicus Climate Change Service information (CC-BY 4.0); terrain from "
+                   "the AWS Terrain Tiles (USGS 3DEP, EU-DEM, SRTM and others; see docs/terrain.md); see data/"
+                   f"{case.name}/README.md for the data of this fall.")  # fmt: skip
 
     method = (
         "- **Flight:** single-body drag and ablation equations in the Earth-fixed frame (NRLMSISE-00 density, wind), "

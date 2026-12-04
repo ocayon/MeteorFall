@@ -47,3 +47,19 @@ def test_minimum_inputs():
     broken = mf.Case(name="hamburg_2018", config={"title": "x", "observation": {"epoch_utc": "2018-01-17T01:08:29"}})
     with pytest.raises(ValueError, match="required inputs"):
         check_inputs(broken)
+
+
+def test_orbit_only_needs_no_wind_or_terrain(monkeypatch, tmp_path):
+    def no_download(*args, **kwargs):
+        raise AssertionError("the orbit alone needs no ERA5 or terrain")
+
+    monkeypatch.setattr("meteorfall.case.ensure_inputs", no_download)
+    case = mf.load_case("hamburg_2018")
+    observation = {k: v for k, v in case.config["observation"].items() if k != "ground_height_m"}  # defaults to 0
+    minimal = mf.Case(name="hamburg_2018", config={"title": "x", "observation": observation,
+                                                   "trajectory_uncertainty": case.config["trajectory_uncertainty"]})  # fmt: skip
+    assert minimal.observation.ground_height_m == 0.0
+    analysis = run_analysis(minimal, AnalysisOptions(quick=True, animation=False, clones=200), log=lambda *_: None)
+    assert analysis.mode == "orbit only" and analysis.winds == () and analysis.terrain is None
+    report = render_report(analysis, make_figures(analysis, tmp_path, log=lambda *_: None))
+    assert "${" not in report and "ERA5 contains" not in report

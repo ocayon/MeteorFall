@@ -6,6 +6,7 @@
    - One folder per fall: `case.json`, finds, cached winds and terrain
    - The minimum input (the observed trajectory) and what each optional input adds
    - `scripts/analyse.py <fall>`: report, figures and results in `results/<fall>/`; adding a fall
+   - A fireball of the Global Meteor Network from one row of its trajectory summaries; choosing an event
 2. **[plotting.md](plotting.md)** - Figures and the approach animation
    - Strewn field on the terrain, atmospheric flight of a representative run
    - Heliocentric orbit, source-region diagrams, orbit uncertainty

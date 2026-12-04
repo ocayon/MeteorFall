@@ -38,22 +38,23 @@ See the [documentation index](docs/README.md). The main pages:
 ```bash
 python -m venv venv
 venv/Scripts/activate        # Windows; source venv/bin/activate elsewhere
-pip install -e ".[dev]"
+pip install -e ".[dev,era5]"  # era5: ERA5 winds from ARCO-ERA5, downloaded by scripts/analyse.py
 pytest -m "not slow"
 ```
 
-The orbit uses a JPL ephemeris: set `METEORFALL_SPK` to a DE4xx `.bsp` file, or DE440s is downloaded on first use.
+The extra `cds` (`cdsapi`, `h5netcdf`) adds the Copernicus CDS API as a fallback for ERA5 ([docs/wind.md](docs/wind.md)). The orbit uses a JPL ephemeris: set `METEORFALL_SPK` to a DE4xx `.bsp` file, or DE440s is downloaded on first use.
 
 ## Usage
 
 ### Analysing a fall
 
-Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). The minimum input is the observed trajectory; [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
+Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainties, meteoroid and fragmentation events, wind times, finds; every value with its source), cached ERA5 winds and terrain. Adding a fall means adding a folder ([docs/cases.md](docs/cases.md)). The minimum input is the observed trajectory, which gives the orbit and the origin only; a strewn field needs a meteoroid model or a published release point. [docs/cases.md](docs/cases.md) lists what each optional input adds. For any fall, one command:
 
 ```bash
 python scripts/analyse.py hamburg_2018      # downloads missing winds and terrain, runs, writes results/hamburg_2018/
 python scripts/analyse.py novo_mesto_2020
 python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # start a new fall
+python scripts/import_wmpl.py <GMN traj_summary_*.txt> gmn_20261114 --gmn-id 20261114002748_QGcmG   # a GMN fireball
 ```
 
 `results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
