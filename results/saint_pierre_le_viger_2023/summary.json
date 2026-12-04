@@ -67,41 +67,41 @@
   "strewn_field": {
     "runs": 1000,
     "ground_fragments_per_run": 80.0,
-    "ground_mass_per_run_kg": 58.095349380863944,
-    "largest_fragment_kg": 8.583613499507251,
+    "ground_mass_per_run_kg": 58.09528601269589,
+    "largest_fragment_kg": 8.58360518391627,
     "mass_range_kg": [
       0.001,
       0.49
     ],
-    "median_along_km": 8.486095052260396,
-    "mean_cross_km": 3.286948350040858,
-    "cross_spread_km": 1.0093708393235645,
-    "along_km_per_decade": 2.7455645220948797,
-    "representative_run": 432,
+    "median_along_km": 8.47744896525095,
+    "mean_cross_km": 3.2835912693579994,
+    "cross_spread_km": 1.0084990480396974,
+    "along_km_per_decade": 2.7533328691991517,
+    "representative_run": 733,
     "sensitivity": {
-      "release0_azimuth_offset_deg": 0.04660039653896983,
-      "release0_elevation_offset_deg": -0.014826227327270406,
-      "release0_height_offset_m": 0.03779356138494244,
-      "release0_lat_offset_deg": -0.051184735063542146,
-      "release0_lon_offset_deg": 0.25252097534719936,
-      "release0_speed_offset_m_s": -0.011368186733359336,
-      "release1_azimuth_offset_deg": 0.010531838501643864,
-      "release1_elevation_offset_deg": -0.07472516063500403,
-      "release1_height_offset_m": 0.17104077008811697,
-      "release1_lat_offset_deg": -0.052319387199106775,
-      "release1_lon_offset_deg": 0.31567068794886866,
-      "release1_speed_offset_m_s": -0.03175074737373866,
-      "run-to-run spread of the median along-track position [km]": 0.5151495047523185
+      "release0_azimuth_offset_deg": 0.04662562732083161,
+      "release0_elevation_offset_deg": -0.014800428673443616,
+      "release0_height_offset_m": 0.037503774876686234,
+      "release0_lat_offset_deg": -0.05108302123611246,
+      "release0_lon_offset_deg": 0.25224525423032335,
+      "release0_speed_offset_m_s": -0.011374077163690545,
+      "release1_azimuth_offset_deg": 0.010514642918232182,
+      "release1_elevation_offset_deg": -0.07461760061188888,
+      "release1_height_offset_m": 0.1707167783870136,
+      "release1_lat_offset_deg": -0.05225204006189565,
+      "release1_lon_offset_deg": 0.3152739407093629,
+      "release1_speed_offset_m_s": -0.03179285875256142,
+      "run-to-run spread of the median along-track position [km]": 0.5158235789123533
     }
   },
   "finds": {
     "n_compared": 93,
-    "covered_fraction": 0.6666666666666666,
-    "mean_hit_fraction": 0.06338709677419355,
-    "median_log10_mass_ratio": -0.19202556204341323,
+    "covered_fraction": 0.6559139784946236,
+    "mean_hit_fraction": 0.059913978494623654,
+    "median_log10_mass_ratio": -0.2015759729294483,
     "found_median_mass_kg": 0.0044,
-    "model_median_mass_kg": 0.06966294408496632,
-    "along_offset_of_found_masses_km": -0.8302477778246473,
-    "cross_offset_of_found_masses_km": -0.2370050584016603
+    "model_median_mass_kg": 0.06966251362966902,
+    "along_offset_of_found_masses_km": -0.8489393216126073,
+    "cross_offset_of_found_masses_km": -0.24153999178355257
   }
 }

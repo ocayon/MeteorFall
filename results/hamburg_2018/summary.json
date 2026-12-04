@@ -68,35 +68,35 @@
   "strewn_field": {
     "runs": 1000,
     "ground_fragments_per_run": 77.971,
-    "ground_mass_per_run_kg": 2.1474524575514513,
-    "largest_fragment_kg": 0.37948390668435084,
+    "ground_mass_per_run_kg": 2.147449747789005,
+    "largest_fragment_kg": 0.3794833609808953,
     "mass_range_kg": [
       0.001,
       0.11
     ],
-    "median_along_km": -3.9163855874393905,
-    "mean_cross_km": -0.3704077424709431,
-    "cross_spread_km": 0.4891147131329232,
-    "along_km_per_decade": 2.6226358739273774,
-    "representative_run": 934,
+    "median_along_km": -3.924332664678959,
+    "mean_cross_km": -0.3744532086347237,
+    "cross_spread_km": 0.49013679806343186,
+    "along_km_per_decade": 2.6261332369662456,
+    "representative_run": 470,
     "sensitivity": {
-      "azimuth_offset_deg": 0.01678426868918101,
-      "event_height_offset_m": -0.060092662448416816,
-      "slope_offset_deg": -0.010928082614076979,
-      "speed_offset_m_s": -0.01908516077319703,
-      "wind_index": 0.17445113736598178,
-      "run-to-run spread of the median along-track position [km]": 0.6256587736602236
+      "azimuth_offset_deg": 0.016780693067317127,
+      "event_height_offset_m": -0.06003368686324279,
+      "slope_offset_deg": -0.010937564715403327,
+      "speed_offset_m_s": -0.019106672737655234,
+      "wind_index": 0.1749913380703905,
+      "run-to-run spread of the median along-track position [km]": 0.6267833356048301
     }
   },
-  "luminous_end_km": 20.753063531338185,
+  "luminous_end_km": 19.48155167325999,
   "finds": {
     "n_compared": 22,
     "covered_fraction": 0.8636363636363636,
-    "mean_hit_fraction": 0.21286363636363637,
-    "median_log10_mass_ratio": -0.6684089541543983,
+    "mean_hit_fraction": 0.21386363636363637,
+    "median_log10_mass_ratio": -0.6719321848900877,
     "found_median_mass_kg": 0.016665,
-    "model_median_mass_kg": 0.0101960571335206,
-    "along_offset_of_found_masses_km": -2.0404318022311108,
-    "cross_offset_of_found_masses_km": 0.11417241561869243
+    "model_median_mass_kg": 0.010196040993630928,
+    "along_offset_of_found_masses_km": -2.0480055463561495,
+    "cross_offset_of_found_masses_km": 0.11104916924178425
   }
 }

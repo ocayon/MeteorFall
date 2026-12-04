@@ -1,8 +1,10 @@
 # Status: What Is Validated, and How Well
 
 One page on where MeteorFall stands. The numbers come from `results/<fall>/` (1000 Monte Carlo runs and
-10 000 orbit clones per fall, ERA5 winds, terrain; commit `3e7e3ca`; Novo Mesto, Hamburg and Saint-Pierre-le-Viger
-re-run after their heights were moved from the geoid to the ellipsoid, issue #18). How each fall is set up is in its
+10 000 orbit clones per fall, ERA5 winds, terrain), all five re-run on 2026-12-04 after the wind profiles were
+raised to the ellipsoid (#16) and the event pressure factor was fixed (#13). These moved the numbers by at most
+0.02 km along the track and one find of Saint-Pierre-le-Viger; Hamburg's luminous end moved from 20.8 to
+19.5 km (observed 19.7 km). How each fall is set up is in its
 `data/<fall>/README.md`.
 
 ## The Five Falls
@@ -10,10 +12,10 @@ re-run after their heights were moved from the geoid to the ellipsoid, issue #18
 | Fall | Strewn field from | Finds compared | Finds with a model stone within 250 m | Model mass at the finds (median) | Median along track, model / finds |
 |---|---|---|---|---|---|
 | Hamburg 2018 (H4) | Full flight, flares at the observed heights | 22 | 86 % | 4.7 × found | −3.92 / −0.53 km |
-| Košice 2010 (H5) | Full flight, 8 published fragmentation events | 76 | 97 % | 5.0 × found | +6.08 / +6.23 km |
+| Košice 2010 (H5) | Full flight, 8 published fragmentation events | 76 | 97 % | 4.7 × found | +6.07 / +6.23 km |
 | Žďár nad Sázavou 2014 (L3.9) | Full flight, 4 published fragmentation events | 3 | 100 % | 0.8 × found | −9.89 / +1.39 km |
-| Novo Mesto 2020 (L5) | 4 published release points | 3 | 100 % | 0.3 × found | −5.67 / −5.43 km |
-| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 67 % | 1.6 × found | +8.49 / +6.30 km |
+| Novo Mesto 2020 (L5) | 4 published release points | 3 | 100 % | 0.3 × found | −5.65 / −5.43 km |
+| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 66 % | 1.6 × found | +8.48 / +6.30 km |
 
 "Within 250 m" counts a find as covered if any run puts a model stone of any mass there. The model mass at a
 find is the median mass of the model stones within 250 m of it. The medians along the track compare stones in
@@ -71,3 +73,24 @@ authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
    near-Earth-object population model ([origin.md](origin.md), [#7](https://github.com/ocayon/MeteorFall/issues/7)).
 
 Output for searching a fresh fall (a GFS default wind and a KML/GPX export) is [#8](https://github.com/ocayon/MeteorFall/issues/8).
+
+## Development Record
+
+What has been built, in order, from the thesis port to now. Planned work is in the
+[issues](https://github.com/ocayon/MeteorFall/issues).
+
+- [x] Model summary and code review ([docs](README.md))
+- [x] Python port reproducing the thesis results, verified against the original MATLAB code (tag `thesis-reproduction`, [details](reproduction.md))
+- [x] Bug fixes from the review, one commit each, with their effect on the results ([fix log](review.md#fix-log)). The orbit now agrees with Brown et al. (2019) within 1σ in all five elements
+- [x] Compiled integrator (numba): a fall in 0.2 s, 1000-run Monte Carlo sets in under a minute
+- [x] Fragmentation calibrated on the flares Brown et al. observed; comparison with each recovered meteorite ([review](review.md))
+- [x] ERA5 winds and terrain, fetched automatically ([wind](wind.md), [terrain](terrain.md))
+- [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([origin](origin.md))
+- [x] Falls as data and one script per fall, with a report ([cases](cases.md))
+- [x] Five falls: Hamburg, Košice, Žďár nad Sázavou, Novo Mesto ([dark-flight test](novo_mesto.md)), Saint-Pierre-le-Viger (2023 CX1); accuracy per fall above
+- [x] Material defaults by meteorite class, with sources ([materials](materials.md))
+- [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
+- [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](novo_mesto.md#light-curve))
+- [x] Entry mass and releases of mass fitted to an observed light curve ([fit](novo_mesto.md#releases-fitted-to-the-light-curve))
+- [x] Camera trajectories for screened fireballs: GMN and UKMON searched automatically, other networks listed with their access route ([screening](screening.md#camera-trajectories-gmn-and-ukmon))
+- [x] Fireball found and tracked in videos, tested on the open Ådalen videos ([video](video.md)); calibration and triangulation are left to the networks and WMPL ([#30](https://github.com/ocayon/MeteorFall/issues/30))
