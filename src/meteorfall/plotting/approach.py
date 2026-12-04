@@ -344,13 +344,13 @@ def build_approach_scene(
     meteoroid = propagate_two_body(elements, MU_SUN_KM3_S2, orbit_time) + offset
 
     frame = TrackFrame.from_observation(observation)
-    site = lla_to_ecef(frame.origin_lat_deg, frame.origin_lon_deg, frame.origin_height_m)
+    site_ecef = lla_to_ecef(frame.origin_lat_deg, frame.origin_lon_deg, frame.origin_height_m)
     track_axes = _track_axes_ecef(frame)
     luminous = np.array([observation.start_ecef, observation.end_ecef])
     impacts = np.array([lla_to_ecef(lat, lon, observation.ground_height_m) for lat, lon in impact_points_deg])
     recovered = np.array([lla_to_ecef(m.lat_deg, m.lon_deg, observation.ground_height_m) for m in recoveries])
     impacts, recovered = impacts.reshape(-1, 3), recovered.reshape(-1, 3)
-    views = _local_views(site, track_axes, luminous, np.vstack([impacts, recovered, site]))
+    views = _local_views(site_ecef, track_axes, luminous, np.vstack([impacts, recovered, site_ecef]))
 
     helio_half_height = 1.06 * max(np.abs(track[:, :2]).max() for track in planet_tracks.values())
     cameras, trail_weight = _camera_path(
@@ -373,8 +373,8 @@ def build_approach_scene(
         meteoroid_orbit=positions_at_true_anomalies(elements, np.linspace(0.0, 2.0 * math.pi, 721)) + offset,
         anchor_offset_km=float(np.linalg.norm(offset)),
         earth_to_ecliptic=earth_to_ecliptic,
-        earth_radius_km=float(np.linalg.norm(site) / 1e3),
-        site_ecef_m=site,
+        earth_radius_km=float(np.linalg.norm(site_ecef) / 1e3),
+        site_ecef_m=site_ecef,
         track_axes_ecef=track_axes,
         luminous_ecef_m=luminous,
         luminous_duration_s=float(np.linalg.norm(luminous[1] - luminous[0]) / observation.entry_speed_m_s),

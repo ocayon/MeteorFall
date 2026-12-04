@@ -123,7 +123,7 @@ def tiny_scene(observation, synthetic_results, synthetic_recoveries):
     masses = np.concatenate([result.impact_masses for result in synthetic_results])
     return build_approach_scene(
         observation, BROWN_LIKE, CircularEphemeris(), synthetic_paths(synthetic_results), points, masses,
-        len(synthetic_results), synthetic_recoveries, TINY_STORYBOARD, "circular orbits",
+        len(synthetic_results), synthetic_recoveries, TINY_STORYBOARD, "circular orbits", site="Michigan",
     )  # fmt: skip
 
 
@@ -176,6 +176,14 @@ def test_scene_meets_the_luminous_trajectory(tiny_scene):
     assert np.linalg.norm(tiny_scene.meteoroid[k] - start) < 1.0  # [km]
     assert tiny_scene.n_frames == TINY_STORYBOARD.n_frames
     assert np.all(np.diff(tiny_scene.orbit_time_s) >= 0)
+
+
+def test_descent_caption_names_the_site(tiny_scene):
+    """The descent caption gives the site's name, not its ECEF position."""
+    assert tiny_scene.site == "Michigan"
+    animator = ApproachAnimator(tiny_scene, size_in=2.0)
+    animator.draw_frame(tiny_scene.stages.index(Stage.DESCENT))
+    assert "fall site in Michigan (" in animator.caption.get_text()
 
 
 def test_every_animation_frame_draws(tiny_scene):
