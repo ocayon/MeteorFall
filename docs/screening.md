@@ -110,6 +110,8 @@ python scripts/import_wmpl.py data/cneos_<date>_<time>/ukmon_20230213_025913_rep
 
 As a control, a GMN row of 2026-11-14 is found again from its own time and place.
 
+![Saint-Pierre-le-Viger: UKMON's automatic trajectory against the published one](figures/ukmon_saint_pierre.png)
+
 - **GMN's summaries hold none of these droppers.** "None" in the GMN column is the usual answer.
 - **UKMON had two of the five,** both within reach of British cameras, and its reports import directly.
 - **UKMON's solutions are automatic, so check them before use.** One matched the published speed, the other was 5 km/s too fast. Compare a match with the CNEOS line (direction, speed) and look at its number of cameras and its end height before it replaces the CNEOS line.
