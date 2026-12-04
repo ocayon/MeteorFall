@@ -19,6 +19,7 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
 - [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
 - [x] Entry mass and releases of mass fitted to an observed light curve ([fit](docs/novo_mesto.md#releases-fitted-to-the-light-curve))
+- [ ] Trajectory and light curve from fireball videos (#30). Step 1 done: the fireball found and tracked automatically, tested on the open Ådalen videos ([video](docs/video.md))
 
 Planned work is tracked in the [issues](https://github.com/ocayon/MeteorFall/issues); [status](docs/status.md) explains what each gap costs.
 
@@ -55,6 +56,7 @@ python scripts/analyse.py novo_mesto_2020
 python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # start a new fall
 python scripts/import_wmpl.py <GMN traj_summary_*.txt> gmn_20261114 --gmn-id 20261114002748_QGcmG   # a GMN fireball
 python scripts/screen_fireballs.py --month 2026-11 --cases   # new CNEOS fireballs that may have dropped meteorites
+python scripts/track_video.py <video> --quiet 60             # find and track the fireball in a video (needs .[video])
 ```
 
 `results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.

@@ -15,6 +15,7 @@ venv/
 # Large or downloaded data (wind fields, SPICE kernels)
 data/wind/
 data/kernels/
+data/video/
 *.bsp
 *.bpc
 *.grib2
