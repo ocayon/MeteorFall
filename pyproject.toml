@@ -51,7 +51,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-meteorfall = ["templates/*.md"]
+meteorfall = ["templates/*.md", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
