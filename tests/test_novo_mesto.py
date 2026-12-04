@@ -1,4 +1,4 @@
-"""Novo Mesto (2020) case, radiosonde-format winds, and the dark flight against WMPL."""
+"""Novo Mesto (2020) case, radiosonde-format winds, and the dark flight against the published one."""
 
 import csv
 import math
@@ -53,7 +53,7 @@ def test_novo_mesto_recoveries():
 
 
 def test_sphere_dark_flight_agrees_with_wmpl():
-    """Same release, same WRF wind: a 100 g sphere lands within 300 m of WMPL's endpoint (clone spread ~1.1 km)."""
+    """Same release, same WRF wind: a 100 g sphere lands within 300 m of the published endpoint (clone spread ~1.1 km)."""
     release = mf.novo_mesto_2020_dark_flight_release()
     data = mf.novo_mesto_2020_data_dir()
     wind = mf.profile_from_sounding(data / "wrf_wind_profile.txt", release.lat_deg, release.lon_deg)

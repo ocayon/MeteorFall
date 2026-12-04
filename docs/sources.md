@@ -73,8 +73,8 @@ The full lists are in each page; the main ones:
 
 MeteorFall is written in Python on NumPy, SciPy, Numba and Matplotlib (BSD/PSF licences), `pymsis` (MIT),
 `jplephem` (MIT) and Astropy (BSD-3). ERA5 access uses `xarray` (Apache-2.0), `zarr` (MIT) and `gcsfs` (BSD-3), or
-`cdsapi` (Apache-2.0). It reads the output of WMPL (Vida et al. 2020, MIT) and compares against WMPL's dark flight
-and MetSim on Novo Mesto ([novo_mesto.md](novo_mesto.md)).
+`cdsapi` (Apache-2.0). It reads the output of WMPL (Vida et al. 2020, MIT) and compares against MetSim and the published
+dark-flight endpoints (Vida et al. 2026; computed with the authors' own code, not part of WMPL) on Novo Mesto ([novo_mesto.md](novo_mesto.md)).
 
 ## How to Credit
 

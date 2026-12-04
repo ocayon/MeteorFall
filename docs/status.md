@@ -39,7 +39,7 @@ authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 
 ## What Is Validated
 
-- **Dark flight.** MeteorFall agrees with WMPL within 110–270 m for the same release and wind (Novo Mesto).
+- **Dark flight.** MeteorFall agrees with the published dark flight of Novo Mesto (Vida et al. 2026) within 100–240 m for the same release and wind.
 - **Orbit.** Within the published uncertainties for all five falls, except the node at the level above.
 - **Strewn fields from published fragmentation or release points.** Košice (97 % of 76 finds) and Žďár (all 3)
   are covered; Saint-Pierre-le-Viger's mass sorting along the track matches the finds.

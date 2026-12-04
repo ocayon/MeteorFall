@@ -10,7 +10,7 @@ The data are released under the Creative Commons Attribution 4.0 International l
 |---|---|---|
 | `recovered_meteorites.csv` | `tables/main_table_02_...csv` (Table 2) | The three recovered stones: date, coordinates, mass. The finder column is omitted. |
 | `wrf_wind_profile.txt` | `dark_flight/wrf_wind_profile.txt` | WRF wind profile at the luminous end point, in radiosonde text format. |
-| `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | WMPL dark-flight endpoints of spheres and cones of 1 g to 50 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
+| `wmpl_common_release_endpoints.csv` | `dark_flight/common_release_endpoints.csv` | Published dark-flight endpoints (the authors' code, not part of WMPL) of spheres and cones of 1 g to 50 kg released at the common release point, with the 2.5–97.5 % range of 200 source-state clones. File names and checksums are dropped. |
 
 The trajectory end points, speed and the dark-flight release points (`dark_flight/darkflight_config.ini`, `dark_flight/fragment_resolved_endpoints.csv`) are entered in `case.json`, each with its source. The record's heights are above the EGM96 geoid, as WMPL's; `case.json` adds the geoid height N (+46.4 to +46.8 m) to put them above the WGS84 ellipsoid, as the model and the terrain are.
 

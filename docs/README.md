@@ -25,7 +25,7 @@ Grouped by what you want to do. New here: read the [README](../README.md), look 
 
 - **[status.md](status.md)**: what is validated on the five falls, how well, and the known gaps, ranked
 - **[novo_mesto.md](novo_mesto.md)**: Novo Mesto (2020), an independent test of the dark flight
-  - MeteorFall against WMPL for the same release and wind (agreement within 300 m)
+  - MeteorFall against the published dark flight for the same release and wind (agreement within 250 m)
   - Release points matter more than shape or material; why drag does not explain Hamburg's offset
   - Light curve against the observed curve and MetSim; releases of mass fitted to the light curve
 - **[wide_priors.md](wide_priors.md)**: how far a trajectory alone gets, with strewn fields from wide priors
