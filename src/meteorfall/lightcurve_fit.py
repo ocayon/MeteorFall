@@ -17,7 +17,8 @@ magnitudes against height (:func:`~meteorfall.lightcurve.model_light_curve`). Th
 The released dust ablates at once; its grains fly and slow down as single bodies (``grains="flight"``,
 :mod:`.grains`), so dust released high up glows for up to seconds, as an eroding fragment's grains do. Releases
 on the 1 km grid then reproduce a light curve made by MetSim's eroding fragments (issue #2) to 0.17 mag; eroding
-releases themselves were tried and are slower by more than a factor 30 without fitting better. The main body
+releases themselves were tried: they are slower by more than a factor 30, and the runs that finished did not fit
+better. The main body
 that survives the last release carries on to the ground. Fragments that keep glowing after they separate (MetSim's "F" fragments) are not modelled: their
 light is attributed to releases along the main body's path.
 

@@ -28,6 +28,7 @@ Grouped by what you want to do. New here: read the [README](../README.md), look 
   - MeteorFall against the published dark flight for the same release and wind (agreement within 250 m)
   - Release points matter more than shape or material; why drag does not explain Hamburg's offset
   - Light curve against the observed curve and MetSim; releases of mass fitted to the light curve
+- **[saint_pierre_le_viger.md](saint_pierre_le_viger.md)**: Saint-Pierre-le-Viger (2023 CX1), releases fitted to its light curve and the stones flown from them
 - **[wide_priors.md](wide_priors.md)**: how far a trajectory alone gets, with strewn fields from wide priors
   - Unknown mass and strength drawn over wide ranges, the observed end height as a filter, against the finds of three falls
 - **[reproduction.md](reproduction.md)**: verification of the Python port against the original MATLAB code

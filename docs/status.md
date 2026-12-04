@@ -52,9 +52,12 @@ mass to 5 % ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 
 1. **Where the fragments leave the luminous flight.** It decides where the stones land more than shape,
    material or ablation (Novo Mesto). Hamburg's stones land 3.4 km up-track of the finds, as in Brown et
-   al.'s own model; the cause is still open. The releases of mass can now be fitted to an observed light curve
-   (Novo Mesto); fragments that keep glowing after they separate, which carry the stones, are not fitted yet,
-   and no second fall with an open light curve and finds has been tried ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
+   al.'s own model; the cause is still open. The releases of mass can now be fitted to an observed light curve.
+   At Saint-Pierre-le-Viger the fit puts the main release 100 m from the published one, but leaves one 46 kg
+   body after the flare whose stones land 4 km too far, so the strewn field does not improve
+   ([saint_pierre_le_viger.md](saint_pierre_le_viger.md)). Fragments that keep glowing after they separate, which
+   carry the stones, are not fitted yet ([#1](https://github.com/ocayon/MeteorFall/issues/1)). Above 60 km its
+   light is 4–5 mag fainter than any single-body model allows.
    Related: per-event fragment mass ranges and fragments that break again ([#9](https://github.com/ocayon/MeteorFall/issues/9)).
 2. **The model mass at the finds mixes mass with position.** The model's stones are not too heavy: the
    median masses match (Hamburg 10 g model against 17 g found, Košice 8 g against 9 g). The field is sorted by
