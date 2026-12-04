@@ -51,6 +51,6 @@ from .strewn_field import (
     representative_run,
 )
 from .terrain import TerrainGrid, fetch_terrain
-from .wind import GfsWindSubset, WindProfile, profile_from_gfs, profile_from_sounding
+from .wind import GfsWindSubset, WindError, WindProfile, perturbed_wind, profile_from_gfs, profile_from_sounding
 
 __version__ = "0.1.0"

@@ -12,7 +12,7 @@ The dark flight needs the wind from the end of the luminous trajectory (about 20
 | Levels | 31 for $u, v$ (1–1000 hPa); ω only 100–1000 hPa | 37 for all variables (1–1000 hPa, top ≈ 48 km) |
 | Level heights | Not in the subset: US Standard Atmosphere 1976 | Geopotential on every level |
 | Vertical wind | ω converted with the US76 density | ω converted with the ERA5 temperature and pressure |
-| Uncertainty | None | 10-member ensemble (EDA), 3-hourly, 0.5° |
+| Uncertainty | None | 10-member ensemble (EDA), 3-hourly, 0.5° (not used yet; the Monte Carlo draws an assumed [error](#wind-error)) |
 | Access | Archived files, fetched by hand in the thesis | Anonymous cloud store (ARCO-ERA5) or the CDS API |
 
 Hourly fields matter because the wind changes within hours (Hamburg below: up to 3.4 m/s between 01 and 02 UT at 9 km), and Brown et al. (2019) saw the 5–15 km winds change between the 00 and 12 UT soundings. Heights from the geopotential matter because a winter atmosphere is far from US76: for Hamburg, the ERA5 levels are 240–350 m below their US76 heights from 500 to 200 hPa and 950 m below at 10 hPa.
@@ -34,9 +34,9 @@ The Analysis-Ready, Cloud-Optimized ERA5 (Carver et al. 2023) is a public Google
 
 `fetch_cds_era5` requests the dataset `reanalysis-era5-pressure-levels` (doi:10.24381/cds.bd0915c6) from the Climate Data Store with `cdsapi`. The request covers the five variables, the 37 levels and the two hours, over an area snapped outward to the 0.25° grid, as NetCDF. `fetch_era5` uses it when ARCO fails or the date is outside the ARCO coverage, for example the last days before ERA5T reaches the store. Requests wait in the CDS queue, from seconds to hours. This route needs an account (see below). It has not been run here, because no CDS key was set up.
 
-### ERA5 ensemble (planned)
+### ERA5 ensemble (follow-up)
 
-The same CDS dataset has `product_type` `ensemble_members` and `ensemble_spread`: the 10-member ERA5 data assimilation ensemble, 3-hourly at 0.5°. It is not in ARCO-ERA5. Running the dark flight once per member would give the wind's share of the strewn-field uncertainty, in place of the ad hoc wind factors of the thesis sensitivity study.
+The same CDS dataset has `product_type` `ensemble_members` and `ensemble_spread`: the 10-member ERA5 data assimilation ensemble, 3-hourly at 0.5°. It is not in ARCO-ERA5, so it needs the CDS route and an account, which is not set up here. Running the dark flight once per member would give the wind's share of the strewn-field uncertainty from the reanalysis itself. Until then the Monte Carlo draws an assumed [wind error](#wind-error) instead.
 
 ## Profile construction
 
@@ -50,6 +50,36 @@ The same CDS dataset has `product_type` `ensemble_members` and `ensemble_spread`
 6. **Rotation.** The ENU wind is rotated to ECEF at the site, as in `wind.py`.
 
 The subset (`Era5WindSubset`) holds a box of grid points within `box_deg` (default 1°) of the site, at the two hours. Its fields have shape (time, level, lat, lon), and it records the event time, its source and the licence attribution. `save` and `load` use a compressed `.npz` file (float32, nothing pickled), so a cached subset needs only NumPy. The Hamburg subset is 85 kB.
+
+## Wind error
+
+A reanalysis wind is wrong by a similar amount over a deep layer: a misplaced jet or front shifts the wind over several kilometres, not independently at each level. The Monte Carlo therefore draws **one** error per run and applies it to the whole profile of the run's wind scenario (issue #4). An error drawn per layer, as DFN_darkflight does (±2 m/s on the speed of each layer), mostly averages out over a dark flight of a few minutes and leaves the strewn field almost unchanged.
+
+`mf.WindError` holds the ranges and `mf.perturbed_wind` applies one draw. In the east and north axes of the site, the horizontal wind is turned by an angle $\delta$ (clockwise seen from above), scaled by a factor $s$, and shifted by $(\Delta u, \Delta v)$:
+
+$$u' = s\,(u\cos\delta + v\sin\delta) + \Delta u,\qquad v' = s\,(v\cos\delta - u\sin\delta) + \Delta v,\qquad w' = w.$$
+
+Each quantity is drawn uniformly in its range, once per run. The vertical wind and the altitude grid are kept. The offset is added on every level of the profile's grid, including levels where the source gives no wind (above the top of a sounding), and stops at the top of the grid like the wind itself. The site is the end of the luminous trajectory for a full flight (where the profiles are built) and the first release point for a dark flight from release points; their axes differ by well under a degree.
+
+**Default (an assumption, not fitted to the finds).** Without `monte_carlo.wind_error` in `case.json`, every fall draws (`meteorfall.case.DEFAULT_WIND_ERROR`):
+
+| Quantity | Range | Source of the size |
+|---|---|---|
+| Speed factor $s$ | 0.85–1.15 (σ = 0.087) | Moscati et al. (2026): wind ±15 % on GFS 0.25° |
+| East and north offset $\Delta u$, $\Delta v$, each | −2 to +2 m/s (σ = 1.15 m/s) | DFN_darkflight (Towner et al. 2022): ±2 m/s, there drawn per layer |
+| Turn $\delta$ | not drawn | the offset already turns a weak wind |
+
+Together, for a wind of 20 m/s, this is a vector error of about 2.5 m/s (one sigma), the same for the whole profile.
+
+**A check at Košice.** ERA5 at the fall time against the Poprad radiosonde of 1 March 00 UT (70 km WNW, 1.6 h later; `case.winds("era5")` and `case.winds("sounding")`), 0–20 km every 250 m: the mean difference ERA5 − Poprad is +1.1 m/s east and −0.2 m/s north; the RMS vector difference is 4.2 m/s, most of it changing from layer to layer (standard deviation 3.1 m/s east, 2.7 m/s north); the mean speed is 21 m/s in both. The part common to all heights, which is what moves a stone, is within the range drawn. The sounding is neither at the place nor at the time of the fall, so the difference includes the change of the wind between them.
+
+**Reproducible and off-able.** The error is drawn from the run's own random stream, after all other inputs, so the other inputs of each run are the same with and without it, and the same seed gives the same runs. In the dark flight from release points it has its own stream spawned from the run's seed, so the release offsets and the stones are unchanged too. The drawn values are stored with the other inputs of each run (`wind_speed_factor`, `wind_direction_offset_deg`, `wind_east_offset_m_s`, `wind_north_offset_m_s` in `results.npz`) and the figures re-integrate a run in the wind it drew. To switch it off: `python scripts/analyse.py <fall> --no-wind-error`, `AnalysisOptions(wind_error=False)`, `case.fall_uncertainty(winds, wind_error=False)`, or `"wind_error": null` in the `monte_carlo` section of `case.json`. A case can also set its own ranges:
+
+```json
+"monte_carlo": {"wind_error": {"speed_factor": [0.9, 1.1], "direction_offset_deg": [-10, 10], "offset_m_s": [-1, 1], "source": "..."}}
+```
+
+**With ensemble members later.** The members would enter as further wind scenarios (`FallUncertainty.winds`, the `winds` of `release_monte_carlo`), of which each run already draws one uniformly. The assumed error would then be switched off or reduced to what the ensemble does not cover (for example the distance between the grid and the fall).
 
 ## Setup
 
@@ -161,4 +191,6 @@ The year is the year of retrieval. Cite Hersbach et al. (2020) for ERA5 and Hers
 - Carver, R. W. & Merose, A. (2023). ARCO-ERA5: An analysis-ready cloud-optimized reanalysis dataset. *22nd Conf. on AI for Environmental Science*, AMS, Denver, 4A.1. Store documentation: <https://github.com/google-research/arco-era5>
 - Hersbach, H. et al. (2020). The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* 146, 1999–2049. doi:10.1002/qj.3803
 - Hersbach, H. et al. (2023). ERA5 hourly data on pressure levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). doi:10.24381/cds.bd0915c6
+- Moscati, A. et al. (2026). From orbit to ground: pre-impact meteorite strewn field predictions for imminent impactors and meteorite recovery. arXiv:2609.01722.
+- Towner, M. C., Jansen-Sturgeon, T., Cupák, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. *PSJ* 3, 44. doi:10.3847/PSJ/ac3df5. Code: DFN_darkflight, <https://github.com/desertfireballnetwork>
 - Durre, I., Yin, X., Vose, R. S., Applequist, S. & Arnfield, J. (2018). Enhancing the data coverage in the Integrated Global Radiosonde Archive. *J. Atmos. Oceanic Technol.* 35, 1753–1770. doi:10.1175/JTECH-D-17-0223.1

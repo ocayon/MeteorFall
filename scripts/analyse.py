@@ -32,6 +32,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--runs", type=int, default=1000, help="Monte Carlo falls (default 1000)")
     parser.add_argument("--clones", type=int, default=10000, help="orbit clones (default 10000)")
     parser.add_argument("--wind", choices=("era5", "gfs", "sounding"), default="era5", help="wind source (default era5)")
+    parser.add_argument("--no-wind-error", action="store_true", help="take the wind as it is, without its error (issue #4)")
     parser.add_argument("--meteoroid", default=None, help="meteoroid variant of case.json (default: the first)")
     parser.add_argument("--flat", action="store_true", help="flat ground instead of the terrain")
     parser.add_argument("--seed", type=int, default=2020, help="root random seed (default 2020)")
@@ -56,7 +57,7 @@ def main() -> None:
     args = parse_arguments()
     case = mf.load_case(args.fall)
     options = AnalysisOptions(
-        runs=args.runs, clones=args.clones, wind=args.wind, meteoroid=args.meteoroid, flat=args.flat, seed=args.seed,
+        runs=args.runs, clones=args.clones, wind=args.wind, wind_error=not args.no_wind_error, meteoroid=args.meteoroid, flat=args.flat, seed=args.seed,
         fetch=not args.no_fetch, animation=not args.no_animation, quick=args.quick,
     )  # fmt: skip
     start = time.perf_counter()

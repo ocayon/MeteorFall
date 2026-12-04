@@ -104,7 +104,7 @@ Three models were compared from 0 to 120 km: US Standard Atmosphere 1976 (COESA)
 
 ## Wind
 
-The thesis model is described below. The Python port adds ERA5 (hourly, 0.25°, heights from the geopotential) as the automated wind source: see [wind.md](wind.md).
+The thesis model is described below. The Python port adds ERA5 (hourly, 0.25°, heights from the geopotential) as the automated wind source: see [wind.md](wind.md). The Monte Carlo also draws one error of the whole profile per run (speed factor and east/north offset; [wind.md](wind.md#wind-error)).
 
 - **Source:** NOAA GFS 0.5° analyses from NOMADS, on pressure levels (1–1000 hPa for $u, v$ and 100–1000 hPa for the vertical component), at 00 and 06 UT on the fall date.
 - **Profile:** a single vertical profile at the observed **end point** of the luminous trajectory (42.451° N, 83.857° W). It is sampled every 500 m from 0 to 30 km. Each altitude maps to pressure through COESA $p(z)$, the profile is interpolated linearly in space (`interp3`) and in time between the two analyses, and then rotated from ENU to ECEF.
