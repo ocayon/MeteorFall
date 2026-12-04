@@ -68,7 +68,7 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 ## Light Curve
 
-`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $	au$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
+`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $\tau$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
 
 ![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
 
@@ -84,6 +84,33 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 - **The dust flare time matters:** 0.05 s fits best (MetSim's main body loses most of its mass in about 0.06 s at the main flare); 0.2 s lowers the peak by 1.3 mag.
 
 The light curve is the basis for fitting the fragmentation events of a fall to its observed light curve, which is what places the release points of the stones.
+
+## Releases Fitted to the Light Curve
+
+`scripts/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
+
+1. **Grid:** a release every 1 km from the top of the observed curve to its bottom, heights fixed. The flares of a noisy light curve cannot be picked by eye or by peak detection (the stations scatter by ±0.5 mag), and the grid needs no such guess.
+2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass, such as erosion.
+
+![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
+
+**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 2 % (2144 kg against 2100 kg), at 0.01 mag rms.
+
+**On the observed curve** (rms 0.30 mag, from 70.6 to 17.8 km):
+
+| | MetSim (the authors' hand fit) | MeteorFall fit |
+|---|---|---|
+| Entry mass | 2100 kg | 2930 kg |
+| Main flare | 35.15 km (96.5 % of the main body), 35.55 km (25 %), 36.85 km (15 %) | 35.10 km (91 %), 35.58 km (46 %), 36.27 km (3 %) |
+| Mass released above 37 km | 9 %, in five events | 6 %, spread over the grid |
+| Lower flares | 29.05 km (25 %), 23.55 km (60 %) | 30.5, 29.5, 28.6 km (5 %, 5 %, 3 %); 23.8 km (19 %); 20.7, 19.5 km (20 %, 16 %) |
+
+- **The main flare is placed where the authors put it**, to 0.05 km, from the light curve alone.
+- **The lower flares are found at about the same heights**, but with smaller fractions, and two more appear at 19.5–20.7 km, where the observed curve stays brighter than MetSim's.
+- **The entry mass is 40 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record). The light gives the mass only through the luminous efficiency, the drag and the density, which are held fixed here.
+- **The fitted main body glows down to 14.3 km**, against 17.1 km observed, with 18 kg left on the ground (720 g were found). Nothing in the fit asks the end of the light to be at the observed end; the end height (and the deceleration) are the next observations to add.
+
+What is still missing for the strewn field: fragments that keep glowing after they separate (MetSim's "F" events, here turned into dust), so that the fit places the stones and not only the dust; and a second fall with both an open light curve and finds. The Hamburg and Košice light curves are not in this repository; the photometry of Saint-Pierre-le-Viger (2023 CX1) is open ([validation_data.md](validation_data.md)).
 
 ## Not Done Here
 

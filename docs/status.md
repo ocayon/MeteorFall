@@ -31,7 +31,9 @@ The node Ω is known to better than 0.001° from WMPL and telescopes. The analyt
 by 0.01–0.09°, most at low inclination (2023 CX1: i = 3.4°).
 
 **Light curve.** With the authors' fragmentation events, Novo Mesto's light curve is reproduced to 0.5 mag
-below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-curve)).
+below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-curve)). Fitted to the light
+curve alone, the releases of mass reproduce it to 0.30 mag rms and place the main flare within 0.05 km of the
+authors' ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 
 ## What Is Validated
 
@@ -47,8 +49,9 @@ below 50 km, and the main flare to 0.2 mag ([novo_mesto.md](novo_mesto.md#light-
 
 1. **Where the fragments leave the luminous flight.** It decides where the stones land more than shape,
    material or ablation (Novo Mesto). Hamburg's stones land 3.4 km up-track of the finds, as in Brown et
-   al.'s own model; the cause is still open. Fitting the fragmentation to the observed light curve, now that
-   the model computes one, is the way to place these points ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
+   al.'s own model; the cause is still open. The releases of mass can now be fitted to an observed light curve
+   (Novo Mesto); fragments that keep glowing after they separate, which carry the stones, are not fitted yet,
+   and no second fall with an open light curve and finds has been tried ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
    Related: per-event fragment mass ranges and fragments that break again ([#9](https://github.com/ocayon/MeteorFall/issues/9)).
 2. **The model mass at the finds mixes mass with position.** The model's stones are not too heavy: the
    median masses match (Hamburg 10 g model against 17 g found, Košice 8 g against 9 g). The field is sorted by
