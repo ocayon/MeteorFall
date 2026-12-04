@@ -125,9 +125,9 @@ class Case:
 
     @cached_property
     def observation(self) -> FallObservation:
-        """Observed luminous trajectory."""
+        """Observed luminous trajectory (on the published apparent radiant, if ``observation.radiant`` is given)."""
         entry = self.config["observation"]
-        return FallObservation(
+        observation = FallObservation(
             name=self.title,
             epoch_utc=_epoch(entry["epoch_utc"]),
             start_lat_deg=entry["start"]["lat_deg"],
@@ -139,6 +139,10 @@ class Case:
             entry_speed_m_s=entry["entry_speed_m_s"],
             ground_height_m=entry["ground_height_m"],
         )
+        radiant = entry.get("radiant")
+        if radiant is not None:
+            observation = observation.with_apparent_radiant(radiant["apparent_ra_deg"], radiant["apparent_dec_deg"])
+        return observation
 
     @property
     def trajectory_uncertainty(self) -> TrajectoryUncertainty | None:
@@ -415,8 +419,12 @@ def check_inputs(case: "Case") -> list[str]:
     ]
 
 
-def _terrain_box(case: "Case", margin_km: float = 8.0, uprange_km: float = 25.0):
-    """Latitude and longitude ranges covering the end point and the ground track up to ``uprange_km`` before it."""
+def _terrain_box(case: "Case", margin_km: float = 8.0, uprange_km: float = 25.0, downrange_km: float = 5.0):
+    """Latitude and longitude ranges covering the strewn field.
+
+    The box covers the ground track from ``uprange_km`` before the end point to ``downrange_km`` past it, every
+    dark-flight release point and every find, with ``margin_km`` around them.
+    """
     observation = case.observation
     start = np.radians([observation.start_lat_deg, observation.start_lon_deg])
     end = np.radians([observation.end_lat_deg, observation.end_lon_deg])
@@ -424,15 +432,22 @@ def _terrain_box(case: "Case", margin_km: float = 8.0, uprange_km: float = 25.0)
     north = (end[0] - start[0]) * 180 / math.pi * km_per_deg
     east = (end[1] - start[1]) * 180 / math.pi * km_per_deg * math.cos(end[0])
     length = math.hypot(north, east)
-    back_lat = observation.end_lat_deg - north / length * uprange_km / km_per_deg
-    back_lon = observation.end_lon_deg - east / length * uprange_km / (km_per_deg * math.cos(end[0]))
+    lats, lons = [observation.end_lat_deg], [observation.end_lon_deg]
+    for distance in (-uprange_km, downrange_km):
+        lats.append(observation.end_lat_deg + north / length * distance / km_per_deg)
+        lons.append(observation.end_lon_deg + east / length * distance / (km_per_deg * math.cos(end[0])))
+    for point in case.release_points:
+        lats.append(point.release.lat_deg)
+        lons.append(point.release.lon_deg)
+    if case.config.get("recoveries"):
+        for find in case.recoveries:
+            lats.append(find.lat_deg)
+            lons.append(find.lon_deg)
     lat_margin = margin_km / km_per_deg
     lon_margin = margin_km / (km_per_deg * math.cos(end[0]))
-    lats = (observation.end_lat_deg, back_lat)
-    lons = (observation.end_lon_deg, back_lon)
     return (
-        (round(min(lats) - lat_margin, 3), round(max(lats) + lat_margin, 3)),
-        (round(min(lons) - lon_margin, 3), round(max(lons) + lon_margin, 3)),
+        (round(float(min(lats) - lat_margin), 3), round(float(max(lats) + lat_margin), 3)),
+        (round(float(min(lons) - lon_margin), 3), round(float(max(lons) + lon_margin), 3)),
     )
 
 

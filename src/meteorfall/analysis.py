@@ -642,7 +642,7 @@ def render_report(analysis: Analysis, figures: dict[str, Path]) -> str:
 
     # 4. Finds
     if analysis.comparisons:
-        rows = [[c.meteorite.found_on.isoformat(), _fmt_mass(c.meteorite.mass_kg), f"{c.along_km:+.2f}", f"{c.cross_km:+.2f}",
+        rows = [[c.meteorite.found_on.isoformat() if c.meteorite.found_on else "not published", _fmt_mass(c.meteorite.mass_kg), f"{c.along_km:+.2f}", f"{c.cross_km:+.2f}",
                  f"{100 * c.hit_fraction:.0f} %", _fmt_mass(c.model_mass_kg),
                  f"{c.log_mass_ratio:+.2f}" if np.isfinite(c.log_mass_ratio) else "-"]
                 for c in sorted(analysis.comparisons, key=lambda c: c.along_km)]  # fmt: skip

@@ -84,6 +84,32 @@ class FallObservation:
         east, north, up = ecef_to_enu_vector(-self.direction_ecef, self.end_lat_deg, self.end_lon_deg)
         return math.degrees(math.asin(up)), math.degrees(math.atan2(east, north)) % 360.0
 
+    def with_apparent_radiant(self, ra_deg: float, dec_deg: float) -> "FallObservation":
+        """The same fall on the published apparent radiant instead of the chord between the two points.
+
+        The apparent radiant (J2000 right ascension and declination of the direction the fireball came from,
+        not corrected for the Earth's rotation or gravity) fixes the direction of the trajectory. The end point
+        stays fixed and the start point moves along that line to its published height. Use it when the
+        published trajectory is curved, so that the straight chord between its two points is off the radiant.
+
+        Args:
+            ra_deg (float): Apparent right ascension [deg].
+            dec_deg (float): Apparent declination [deg].
+
+        Returns:
+            FallObservation: The observation on the radiant line.
+        """
+        from .frames import ecef_to_gcrs_matrix
+
+        ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+        radiant_gcrs = np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
+        radiant_ecef = ecef_to_gcrs_matrix(self.epoch_utc).T @ radiant_gcrs
+        east, north, up = ecef_to_enu_vector(radiant_ecef, self.end_lat_deg, self.end_lon_deg)
+        slope = math.degrees(math.asin(up))
+        azimuth = math.degrees(math.atan2(east, north)) % 360.0
+        chord_slope, chord_azimuth = self.radiant_slope_azimuth_deg
+        return self.with_offsets(slope - chord_slope, (azimuth - chord_azimuth + 180.0) % 360.0 - 180.0)
+
     def with_offsets(self, slope_deg: float = 0.0, azimuth_deg: float = 0.0, speed_m_s: float = 0.0) -> "FallObservation":
         """The same fall with the radiant turned and the entry speed changed.
 
@@ -169,14 +195,14 @@ class RecoveredMeteorite:
     """A recovered meteorite.
 
     Attributes:
-        found_on (date): Date of the find.
+        found_on (date | None): Date of the find (None if not published).
         lat_deg (float): Latitude [deg].
         lon_deg (float): Longitude [deg].
         mass_kg (float): Mass [kg].
         note (str): Free-text note from the source.
     """
 
-    found_on: date
+    found_on: date | None
     lat_deg: float
     lon_deg: float
     mass_kg: float
@@ -340,7 +366,7 @@ def novo_mesto_2020_recoveries() -> list[RecoveredMeteorite]:
 def load_recoveries(path: Path) -> list[RecoveredMeteorite]:
     """Read recovered meteorites from a CSV file (columns date, lat_deg, lon_deg, mass_g, note).
 
-    Lines starting with "#" are comments.
+    Lines starting with "#" are comments. The date may be left empty when it is not published.
 
     Args:
         path (Path): CSV file.
@@ -352,7 +378,7 @@ def load_recoveries(path: Path) -> list[RecoveredMeteorite]:
         rows = csv.DictReader(line for line in file if not line.startswith("#"))
         return [
             RecoveredMeteorite(
-                found_on=date.fromisoformat(row["date"]),
+                found_on=date.fromisoformat(row["date"]) if row["date"].strip() else None,
                 lat_deg=float(row["lat_deg"]),
                 lon_deg=float(row["lon_deg"]),
                 mass_kg=float(row["mass_g"]) / 1000.0,

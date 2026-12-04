@@ -42,3 +42,14 @@ def test_novo_mesto_case_has_no_meteoroid_but_a_release():
     assert case.dark_flight_release.height_m == 15800.0
     assert len(case.winds("sounding")) == len(case.winds("era5")) == 1
     assert case.terrain is not None
+
+
+def test_find_dates_may_be_missing(tmp_path):
+    from meteorfall.cases import load_recoveries
+
+    path = tmp_path / "finds.csv"
+    path.write_text("# comment\ndate,lat_deg,lon_deg,mass_g,note\n2023-02-15,49.82,0.83,92.6,first\n,49.81,0.84,148.2,\n")
+    finds = load_recoveries(path)
+    assert finds[0].found_on.isoformat() == "2023-02-15"
+    assert finds[1].found_on is None and finds[1].mass_kg == 0.1482
+

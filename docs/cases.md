@@ -44,7 +44,7 @@ python scripts/analyse.py hamburg_2018    # downloads missing winds and terrain,
 | File | Content |
 |---|---|
 | `case.json` | The values of the fall (below) |
-| `recovered_meteorites.csv` | Finds: `date, lat_deg, lon_deg, mass_g, note` (no finder names) |
+| `recovered_meteorites.csv` | Finds: `date, lat_deg, lon_deg, mass_g, note` (no finder names; leave `date` empty if it is not published) |
 | `era5_wind_subset_*.npz` | ERA5 pressure levels, two hours each (`scripts/fetch_era5.py`) |
 | `era5_surface_*.npz` | ERA5 near-surface fields for the same hours (`mf.fetch_arco_era5_surface`) |
 | `gfs_wind_subset_*.npz` | GFS analyses (optional) |
@@ -59,7 +59,7 @@ ERA5 subsets are matched to the wind times by their hours; a wind time not cover
 |---|---|
 | `title`, `short_reference`, `animation_title`, `site` | Labels for tables, legends and the animation |
 | `description`, `references` | What the fall is, and where the data come from |
-| `observation` | `epoch_utc`, `start` and `end` (`lat_deg`, `lon_deg`, `height_m` above the WGS84 ellipsoid), `entry_speed_m_s`, `ground_height_m` (flat ground where there is no terrain) |
+| `observation` | `epoch_utc`, `start` and `end` (`lat_deg`, `lon_deg`, `height_m` above the WGS84 ellipsoid), `entry_speed_m_s`, `ground_height_m` (flat ground where there is no terrain); optional `radiant` (`apparent_ra_deg`, `apparent_dec_deg`, J2000) when the published trajectory is curved: the trajectory is then put on that radiant through the end point, instead of the chord between the two points |
 | `trajectory_uncertainty` | One-sigma `slope_deg`, `azimuth_deg` (of the radiant) and `speed_m_s` |
 | `reference_orbit` (optional) | Published elements as `[value, sigma]`: `a`, `e`, `i`, `raan`, `argp`, `q`, `Q`, `T_J` |
 | `meteoroid` (optional) | Named variants: `mass_kg`, `shape_density_coefficient`, `ablation_coefficient`, `bulk_density_kg_m3`, `strength_pa`, `strength_scaling_exponent`, and `events`. Each event has `height_m` and/or `dynamic_pressure_pa`, `dust_fraction` and `fragment_fraction` ranges, `n_fragments`, optionally `mass_index` and `terminal`. Without events the thesis cascade runs. |
