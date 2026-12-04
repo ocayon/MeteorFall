@@ -17,20 +17,22 @@ Two luminous efficiencies are available:
 
 The dust released at a breakup ablates at once in the model's dynamics. For the light curve its kinetic energy
 is radiated with the efficiency of small grains over a short flare, decaying exponentially with
-``dust_flare_s``. A body is luminous while it is faster than ``luminous_speed_m_s`` (3 km/s, the end of the
-luminous flight used elsewhere).
+``dust_flare_s``. A body is luminous while it is faster than the luminous speed of the integration
+(``IntegrationSettings.luminous_speed_m_s``, 3 km/s).
+
+The curve reads the luminous part of each fragment's flight from the track recorded during the simulation
+(``IntegrationSettings(record_tracks=True)``), so nothing is integrated again.
 """
 
 from dataclasses import dataclass
-import math
 import re
 
 import numpy as np
-from scipy.integrate import solve_ivp
 
 from .atmosphere import AtmosphereTable
 from .dynamics import FragmentDynamics
 from .geodesy import geodetic_height
+from .integrator import CompiledFragmentModel, geodetic_heights
 from .simulation import FallResult, Outcome
 
 ZERO_MAGNITUDE_W = {"borovicka2020": 1500.0, "ceplecha_revelle2005": 10.0**10.185 * 1e-7}
@@ -135,57 +137,52 @@ def model_light_curve(
     time_step_s: float = 0.01,
     dust_flare_s: float = 0.05,
     dust_grain_mass_kg: float = 1e-3,
-    luminous_speed_m_s: float = 3000.0,
     efficiency: str = "borovicka2020",
 ) -> LightCurve:
     """Light curve of a simulated fall.
 
-    Every record is integrated again densely (the same equations, with its drag factor), its loss of kinetic
-    energy is turned into light with the intrinsic luminous efficiency, and the dust of each breakup adds a
-    flare. The density ratio of Ceplecha & ReVelle's efficiency needs the height of maximum light, so the curve
-    is computed twice: first without the density term, then with the density at the first curve's maximum.
+    The loss of kinetic energy of every record is sampled on its recorded track (the dense output of the
+    integration while it was luminous) and turned into light with the luminous efficiency, and the dust of each
+    breakup adds a flare. The density ratio of Ceplecha & ReVelle's efficiency needs the height of maximum light,
+    so the curve is computed twice: first without the density term, then with the density at the first curve's
+    maximum.
 
     Args:
-        result (FallResult): Simulated fall (one run).
-        dynamics (FragmentDynamics): Equations of motion used for the fall.
+        result (FallResult): Simulated fall (one run), with ``IntegrationSettings(record_tracks=True)``.
+        dynamics (FragmentDynamics): Equations of motion used for the fall (for the rates and the luminous speed).
         atmosphere (AtmosphereTable): Air density.
         time_step_s (float): Time step of the curve [s].
         dust_flare_s (float): Decay time of a dust flare [s] (assumption).
         dust_grain_mass_kg (float): Mass of a dust grain, for its luminous efficiency [kg] (assumption).
-        luminous_speed_m_s (float): Bodies slower than this do not radiate [m/s].
         efficiency (str): Luminous efficiency model, see :func:`luminous_efficiency`.
 
     Returns:
         LightCurve: The curve on a uniform time grid.
-    """
-    def slow(t, y):  # the body stops radiating
-        return math.sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]) - luminous_speed_m_s
 
-    slow.terminal, slow.direction = True, -1.0
-    solutions = []
-    for record in result.records:
-        if record.end_time_s <= record.start_time_s or np.linalg.norm(record.start_state[3:6]) <= luminous_speed_m_s:
-            continue
-        record_dynamics = dynamics.with_drag_factor(record.drag_factor)
-        solution = solve_ivp(record_dynamics.rhs, (record.start_time_s, record.end_time_s), record.start_state,
-                             method="RK45", rtol=1e-8, atol=1e-6, dense_output=True, events=slow)  # fmt: skip
-        solutions.append((record, record_dynamics, solution))
-    end = max(solution.t[-1] for _, _, solution in solutions) + 5.0 * dust_flare_s
+    Raises:
+        ValueError: The fall was simulated without tracks.
+    """
+    luminous_speed_m_s = dynamics.settings.luminous_speed_m_s
+    model = CompiledFragmentModel.from_dynamics(dynamics)
+    luminous = [r for r in result.records if r.luminous_until_s > r.start_time_s
+                and np.linalg.norm(r.start_state[3:6]) > luminous_speed_m_s]  # fmt: skip
+    if any(r.track is None for r in luminous):
+        raise ValueError("the light curve needs the tracks: simulate with IntegrationSettings(record_tracks=True)")
+    end = max(r.luminous_until_s for r in luminous) + 5.0 * dust_flare_s
     times = np.arange(0.0, end + time_step_s, time_step_s)
     samples = []  # (indices in the time grid, speed, mass, kinetic energy rate, height) per record
     leading = np.full(times.shape, np.nan)
     weighted_height, total_mass = np.zeros_like(times), np.zeros_like(times)
-    for record, record_dynamics, solution in solutions:
-        inside = (times >= record.start_time_s) & (times <= solution.t[-1])
+    for record in luminous:
+        inside = (times >= record.start_time_s) & (times <= record.luminous_until_s)
         if not inside.any():
             continue
-        t = times[inside]
-        states = solution.sol(t)
-        rates = np.array([record_dynamics.rhs(tk, states[:, k]) for k, tk in enumerate(t)]).T
+        states = record.track.states(times[inside])
+        rates = model.rates(states, record.drag_factor)
         velocity, mass = states[3:6], states[6]
         speed = np.linalg.norm(velocity, axis=0)
         energy_rate = 0.5 * speed**2 * rates[6] + mass * np.einsum("ij,ij->j", velocity, rates[3:6])
-        heights = np.array([geodetic_height(*states[:3, k]) for k in range(states.shape[1])])
+        heights = geodetic_heights(states)
         samples.append((np.flatnonzero(inside), speed, mass, energy_rate, heights))
         weighted_height[inside] += mass * heights
         total_mass[inside] += mass

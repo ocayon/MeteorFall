@@ -7,7 +7,11 @@ applied to :class:`~meteorfall.dynamics.FragmentDynamics`, compiled with numba:
   control (safety 0.9, factors 0.2-10) and initial step selection;
 * terminal events (ground, minimum mass, breakup) detected by a sign change
   over an accepted step and located on the 4th-order dense output with
-  Brent's method (``xtol = rtol = 4 eps``), as SciPy does.
+  Brent's method (``xtol = rtol = 4 eps``), as SciPy does;
+* one non-terminal event, the speed dropping below the luminous speed, located
+  the same way and recorded (``direction = -1``, first crossing only);
+* optionally, the dense output of every step while the fragment is luminous
+  (its track), for diagnostics such as the light curve.
 
 Results agree with the SciPy path to round-off; ``FragmentDynamics`` remains
 the readable reference and is used by the tests to check this module.
@@ -28,10 +32,12 @@ from .dynamics import DRAG_GAMMA, DRAG_MACH
 from .wind import WindProfile
 
 if TYPE_CHECKING:
+    from .dynamics import FragmentDynamics
     from .terrain import TerrainGrid
 
 # Outcome codes returned by the compiled integrator
 GROUND, ABLATED, BREAKUP, TIMEOUT, STEP_TOO_SMALL = 0, 1, 2, 3, -1
+_LUMINOUS_EVENT = 4  # index of the (non-terminal) luminous-speed event in ``_event``
 
 _C = np.ascontiguousarray(RK45.C, dtype=np.float64)
 _A = np.ascontiguousarray(RK45.A, dtype=np.float64)
@@ -49,8 +55,9 @@ _EP2 = (_A_WGS * _A_WGS - _B_WGS * _B_WGS) / (_B_WGS * _B_WGS)
 
 # Indices into the parameter vector
 (_H0, _DH, _Z0, _DZ, _ZTOP, _K, _SIGMA, _GROUND, _MIN_MASS, _STRENGTH, _TRIGGER,
- _TERRAIN_ON, _TLAT0, _TDLAT, _TLON0, _TDLON) = range(16)  # fmt: skip
-_N_EVENTS = 4  # ground, minimum mass, breakup (pressure), breakup (height trigger)
+ _TERRAIN_ON, _TLAT0, _TDLAT, _TLON0, _TDLON, _LUMINOUS) = range(17)  # fmt: skip
+_N_PARAMS = 17
+_N_EVENTS = 4  # terminal: ground, minimum mass, breakup (pressure), breakup (height trigger)
 
 
 @numba.njit(cache=True)
@@ -202,7 +209,9 @@ def _rhs(y, out, params, log_rho, temperature, wind):
 @numba.njit(cache=True)
 def _event(index, y, params, log_rho, wind, terrain):
     """Event functions: 0 ground, 1 minimum mass, 2 breakup by pressure, 3 breakup by height
-    (as ``FragmentDynamics.events``)."""
+    (as ``FragmentDynamics.events``), 4 luminous speed (as ``FragmentDynamics.luminous_event``)."""
+    if index == _LUMINOUS_EVENT:
+        return math.sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]) - params[_LUMINOUS]
     if index == GROUND:
         if params[_TERRAIN_ON] > 0.5:
             lat, lon, height = _geodetic_lat_lon_height(y[0], y[1], y[2])
@@ -288,11 +297,25 @@ def _brentq(index, xa, xb, t_old, h, y_old, Q, work, params, log_rho, wind, terr
 
 
 @numba.njit(cache=True)
-def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, terrain):
+def _dense_coefficients(K, Q):
+    """SciPy ``RK45._dense_output_impl``: Q = K.T @ P."""
+    for j in range(Q.shape[0]):
+        for c in range(Q.shape[1]):
+            acc = 0.0
+            for q in range(K.shape[0]):
+                acc += K[q, j] * _P[q, c]
+            Q[j, c] = acc
+
+
+@numba.njit(cache=True)
+def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, terrain, record_track):
     """Integrate until the first terminal event or ``t_bound``.
 
     Returns:
-        (outcome, t_end, y_end, n_steps)
+        (outcome, t_end, y_end, n_steps, t_luminous, y_luminous, track_t, track_h, track_y, track_q):
+        the luminous-speed crossing (NaN and zeros if none before the end) and, with ``record_track``,
+        the start time, length, start state and dense-output coefficients of every step taken while
+        the fragment was faster than the luminous speed (empty otherwise).
     """
     n = y0.shape[0]
     n_stages = _B.shape[0]
@@ -301,6 +324,18 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
     t = t0
     work = np.zeros(n)
     y_new = np.zeros(n)
+    n_coefficients = _P.shape[1]
+
+    t_luminous = np.nan
+    y_luminous = np.zeros(n)
+    g_luminous = _event(_LUMINOUS_EVENT, y, params, log_rho, wind, terrain)
+    luminous = g_luminous > 0.0  # still to cross the luminous speed
+    capacity = 64 if (record_track and luminous) else 0
+    track_t = np.zeros(capacity)
+    track_h = np.zeros(capacity)
+    track_y = np.zeros((capacity, n))
+    track_q = np.zeros((capacity, n, n_coefficients))
+    n_track = 0
 
     _rhs(y, K[0], params, log_rho, temperature, wind)
     f = K[0].copy()
@@ -335,7 +370,8 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
         rejected = False
         while True:
             if h_abs < min_step:
-                return STEP_TOO_SMALL, t, y, n_steps
+                return (STEP_TOO_SMALL, t, y, n_steps, t_luminous, y_luminous, track_t[:n_track].copy(),
+                        track_h[:n_track].copy(), track_y[:n_track].copy(), track_q[:n_track].copy())  # fmt: skip
             t_new = t + h_abs
             if t_new - t_bound > 0.0:
                 t_new = t_bound
@@ -389,32 +425,94 @@ def _integrate(t0, y0, t_bound, rtol, atol, params, log_rho, temperature, wind, 
         # Events: sign change over the step, earliest root wins (terminal)
         first_event = -1
         first_root = 0.0
-        Q = np.zeros((n, _P.shape[1]))
+        Q = np.zeros((n, n_coefficients))
         dense_ready = False
+        if luminous and record_track:
+            _dense_coefficients(K, Q)
+            dense_ready = True
+            if n_track == capacity:
+                capacity *= 2
+                track_t = _grow(track_t, capacity)
+                track_h = _grow(track_h, capacity)
+                track_y = _grow(track_y, capacity)
+                track_q = _grow(track_q, capacity)
+            track_t[n_track] = t_old
+            track_h[n_track] = h
+            track_y[n_track] = y_old
+            track_q[n_track] = Q
+            n_track += 1
         for e in range(_N_EVENTS):
             g_new[e] = _event(e, y, params, log_rho, wind, terrain)
             up = g[e] <= 0.0 and g_new[e] >= 0.0
             down = g[e] >= 0.0 and g_new[e] <= 0.0
             if up or down:
                 if not dense_ready:
-                    for j in range(n):
-                        for c in range(_P.shape[1]):
-                            acc = 0.0
-                            for q in range(n_stages + 1):
-                                acc += K[q, j] * _P[q, c]
-                            Q[j, c] = acc
+                    _dense_coefficients(K, Q)
                     dense_ready = True
                 root = _brentq(e, t_old, t, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
                 if first_event < 0 or root < first_root:
                     first_event = e
                     first_root = root
             g[e] = g_new[e]
+        if luminous:
+            g_luminous_new = _event(_LUMINOUS_EVENT, y, params, log_rho, wind, terrain)
+            if g_luminous >= 0.0 and g_luminous_new <= 0.0:  # direction -1, as the SciPy event
+                if not dense_ready:
+                    _dense_coefficients(K, Q)
+                    dense_ready = True
+                root = _brentq(_LUMINOUS_EVENT, t_old, t, t_old, h, y_old, Q, work, params, log_rho, wind, terrain)
+                if first_event < 0 or root < first_root:  # SciPy drops events after a terminal one
+                    t_luminous = root
+                    _dense(root, t_old, h, y_old, Q, y_luminous)
+                luminous = False
+            g_luminous = g_luminous_new
         if first_event >= 0:
             y_end = np.zeros(n)
             _dense(first_root, t_old, h, y_old, Q, y_end)
             outcome = BREAKUP if first_event == 3 else first_event
-            return outcome, first_root, y_end, n_steps
-    return TIMEOUT, t, y, n_steps
+            return (outcome, first_root, y_end, n_steps, t_luminous, y_luminous,
+                    track_t[:n_track].copy(), track_h[:n_track].copy(), track_y[:n_track].copy(),
+                    track_q[:n_track].copy())  # fmt: skip
+    return (TIMEOUT, t, y, n_steps, t_luminous, y_luminous, track_t[:n_track].copy(), track_h[:n_track].copy(),
+            track_y[:n_track].copy(), track_q[:n_track].copy())  # fmt: skip
+
+
+@numba.njit(cache=True)
+def _grow(array, capacity):
+    """A copy of ``array`` with room for ``capacity`` rows."""
+    shape = (capacity,) + array.shape[1:]
+    grown = np.zeros(shape)
+    grown[: array.shape[0]] = array
+    return grown
+
+
+@numba.njit(cache=True)
+def _heights(states):
+    """Heights above the ellipsoid of the states (columns of ``states``) [m]."""
+    heights = np.zeros(states.shape[1])
+    for k in range(states.shape[1]):
+        heights[k] = _geodetic_height(states[0, k], states[1, k], states[2, k])
+    return heights
+
+
+def geodetic_heights(states: np.ndarray) -> np.ndarray:
+    """Heights above the WGS 84 ellipsoid of states or positions, shape (>=3, k) [m]."""
+    return _heights(np.ascontiguousarray(states, dtype=np.float64))
+
+
+@numba.njit(cache=True)
+def _rates(states, params, log_rho, temperature, wind):
+    """Time derivatives of the states (columns of ``states``, shape (7, k))."""
+    rates = np.zeros_like(states)
+    y = np.zeros(states.shape[0])
+    out = np.zeros(states.shape[0])
+    for k in range(states.shape[1]):
+        for j in range(states.shape[0]):
+            y[j] = states[j, k]
+        _rhs(y, out, params, log_rho, temperature, wind)
+        for j in range(states.shape[0]):
+            rates[j, k] = out[j]
+    return rates
 
 
 @dataclass(frozen=True)
@@ -444,6 +542,23 @@ class CompiledFragmentModel:
     max_flight_time_s: float
 
     @classmethod
+    def from_dynamics(cls, dynamics: "FragmentDynamics") -> "CompiledFragmentModel":
+        """The compiled model of the same equations as ``dynamics``."""
+        settings = dynamics.settings
+        return cls.build(
+            dynamics.properties,
+            dynamics.atmosphere,
+            dynamics.wind,
+            dynamics.ground_height_m,
+            settings.relative_tolerance,
+            settings.absolute_tolerance,
+            settings.max_flight_time_s,
+            settings.min_fragment_mass_kg,
+            dynamics.terrain,
+            settings.luminous_speed_m_s,
+        )
+
+    @classmethod
     def build(
         cls,
         properties: MeteoroidProperties,
@@ -455,10 +570,12 @@ class CompiledFragmentModel:
         max_flight_time_s: float,
         min_fragment_mass_kg: float,
         terrain: "TerrainGrid | None" = None,
+        luminous_speed_m_s: float = 3000.0,
     ) -> "CompiledFragmentModel":
         """Pack the model into arrays for the compiled integrator (flat ground without ``terrain``)."""
         altitude = np.asarray(wind.altitude_m, dtype=np.float64)
-        params = np.zeros(16)
+        params = np.zeros(_N_PARAMS)
+        params[_LUMINOUS] = luminous_speed_m_s
         params[_H0] = atmosphere.h0
         params[_DH] = atmosphere.dh
         params[_Z0] = altitude[0]
@@ -491,7 +608,8 @@ class CompiledFragmentModel:
         strength_pa: float,
         drag_factor: float = 1.0,
         trigger_height_m: float = -math.inf,
-    ) -> tuple[int, float, np.ndarray, int]:
+        record_track: bool = False,
+    ) -> "Integration":
         """Integrate one fragment until its first terminal event.
 
         Args:
@@ -501,16 +619,17 @@ class CompiledFragmentModel:
             drag_factor (float): Factor on K for this fragment (shape).
             trigger_height_m (float): Height below which the fragment breaks up
                 whatever its dynamic pressure [m] (-inf: no height trigger).
+            record_track (bool): Keep the dense output of the steps taken while
+                the fragment is faster than the luminous speed.
 
         Returns:
-            tuple[int, float, np.ndarray, int]: Outcome code (GROUND, ABLATED,
-            BREAKUP, TIMEOUT or STEP_TOO_SMALL), end time, end state, accepted steps.
+            Integration: Outcome, end, luminous-speed crossing and track.
         """
         params = self.params.copy()
         params[_STRENGTH] = strength_pa
         params[_K] *= drag_factor
         params[_TRIGGER] = trigger_height_m
-        return _integrate(
+        outcome, t_end, y_end, n_steps, t_luminous, y_luminous, *track = _integrate(
             float(time_s),
             np.ascontiguousarray(state, dtype=np.float64),
             float(time_s) + self.max_flight_time_s,
@@ -521,4 +640,80 @@ class CompiledFragmentModel:
             self.temperature,
             self.wind,
             self.terrain,
+            record_track,
         )
+        crossed = not math.isnan(t_luminous)
+        return Integration(
+            outcome=int(outcome),
+            end_time_s=float(t_end),
+            end_state=y_end,
+            n_steps=int(n_steps),
+            luminous_end_time_s=float(t_luminous),
+            luminous_end_state=y_luminous if crossed else None,
+            track=Track(*track) if record_track and len(track[0]) else None,
+        )
+
+    def rates(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
+        """Time derivatives of states, shape (7, k), for a fragment with a factor on K."""
+        params = self.params.copy()
+        params[_K] *= drag_factor
+        states = np.ascontiguousarray(states, dtype=np.float64)
+        return _rates(states, params, self.log_rho, self.temperature, self.wind)
+
+
+@dataclass(frozen=True)
+class Track:
+    """Dense output of the solver steps of one fragment while it was faster than the luminous speed.
+
+    Each step is SciPy's 4th-order RK45 interpolant: y(t) = y0 + h * Q @ [x, x^2, x^3, x^4], x = (t - t0) / h.
+
+    Attributes:
+        step_start_s (np.ndarray): Start time of each step, t0 [s], shape (n,).
+        step_length_s (np.ndarray): Length of each step, h [s], shape (n,).
+        step_state (np.ndarray): State at the start of each step, y0, shape (n, 7).
+        coefficients (np.ndarray): Interpolation coefficients Q, shape (n, 7, 4).
+    """
+
+    step_start_s: np.ndarray
+    step_length_s: np.ndarray
+    step_state: np.ndarray
+    coefficients: np.ndarray
+
+    @property
+    def end_s(self) -> float:
+        """End time of the last step [s] (may extend past the fragment's end)."""
+        return float(self.step_start_s[-1] + self.step_length_s[-1])
+
+    def states(self, times: np.ndarray) -> np.ndarray:
+        """States at the given times, shape (7, k); times within the track."""
+        times = np.asarray(times, dtype=float)
+        step = np.clip(np.searchsorted(self.step_start_s, times, side="right") - 1, 0, len(self.step_start_s) - 1)
+        h = self.step_length_s[step]
+        x = (times - self.step_start_s[step]) / h
+        powers = np.stack([x, x * x, x**3, x**4], axis=-1)  # (k, 4)
+        increments = np.einsum("kjc,kc->kj", self.coefficients[step], powers)
+        return (self.step_state[step] + h[:, None] * increments).T
+
+
+@dataclass(frozen=True)
+class Integration:
+    """Result of one fragment integration.
+
+    Attributes:
+        outcome (int): GROUND, ABLATED, BREAKUP, TIMEOUT or STEP_TOO_SMALL.
+        end_time_s (float): End time [s].
+        end_state (np.ndarray): End state, ECEF.
+        n_steps (int): Accepted solver steps.
+        luminous_end_time_s (float): When the speed dropped below the luminous
+            speed [s]; NaN if it did not before the end.
+        luminous_end_state (np.ndarray | None): State then.
+        track (Track | None): Dense output while luminous, when recorded.
+    """
+
+    outcome: int
+    end_time_s: float
+    end_state: np.ndarray
+    n_steps: int
+    luminous_end_time_s: float = math.nan
+    luminous_end_state: np.ndarray | None = None
+    track: Track | None = None

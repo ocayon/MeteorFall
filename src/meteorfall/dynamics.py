@@ -68,6 +68,10 @@ class IntegrationSettings:
         solver (str): ``"numba"`` for the compiled integrator
             (:mod:`meteorfall.integrator`), ``"scipy"`` for ``solve_ivp`` with
             :class:`FragmentDynamics`. Both run the same RK45 algorithm.
+        luminous_speed_m_s (float): Speed below which a fragment stops glowing
+            [m/s]; each fragment records where it drops below it.
+        record_tracks (bool): Keep the dense output of each fragment while it
+            is faster than the luminous speed (needed for the light curve).
     """
 
     relative_tolerance: float = 1e-8
@@ -75,6 +79,8 @@ class IntegrationSettings:
     max_flight_time_s: float = 3600.0
     min_fragment_mass_kg: float = 1e-3
     solver: str = "numba"
+    luminous_speed_m_s: float = 3000.0
+    record_tracks: bool = False
 
     def __post_init__(self) -> None:
         if self.solver not in ("numba", "scipy"):
@@ -187,3 +193,13 @@ class FragmentDynamics:
         for event in events:
             event.terminal = True
         return events
+
+    def luminous_event(self):
+        """Non-terminal event: the ground-relative speed drops below the luminous speed."""
+
+        def slowed(t, y):
+            return math.sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]) - self.settings.luminous_speed_m_s
+
+        slowed.terminal = False
+        slowed.direction = -1.0
+        return slowed

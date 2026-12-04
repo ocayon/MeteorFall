@@ -22,10 +22,8 @@ finds themselves.
 """
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import math
-import os
 import sys
 import time
 
@@ -34,7 +32,6 @@ import numpy as np
 import meteorfall as mf
 from meteorfall.case import GENERIC_DEFAULTS
 from meteorfall.diagnostics import luminous_end
-from meteorfall.dynamics import FragmentDynamics
 from meteorfall.strewn_field import MassRange, compare_finds
 
 FALLS = ("hamburg_2018", "kosice_2010", "zdar_nad_sazavou_2014")
@@ -54,31 +51,6 @@ def wide_meteoroid(published: mf.MeteoroidProperties) -> mf.MeteoroidProperties:
         strength_pa=math.sqrt(STRENGTH_PA[0] * STRENGTH_PA[1]),
         strength_scaling_exponent=0.25,
     )
-
-
-def end_heights(results, properties, atmosphere, winds, case) -> np.ndarray:
-    """Model luminous end height of each run [m] (NaN when no fragment of 5 g reaches the ground), in parallel."""
-    init = (properties, atmosphere, winds, case.observation.ground_height_m, case.terrain)
-    workers = max(1, (os.cpu_count() or 2) - 1)
-    with ProcessPoolExecutor(workers, initializer=_init_end, initargs=init) as pool:
-        return np.array(list(pool.map(_end_height, results, chunksize=8)))
-
-
-_END: dict = {}
-
-
-def _init_end(properties, atmosphere, winds, ground_height_m, terrain) -> None:
-    _END.update(properties=properties, atmosphere=atmosphere, winds=winds, ground=ground_height_m, terrain=terrain)
-
-
-def _end_height(run) -> float:
-    """Luminous end of one run, re-flying its ground fragments with the run's drawn mass and strength."""
-    properties = _END["properties"]
-    drawn = replace(properties, mass_kg=properties.mass_kg * run.inputs.get("mass_factor", 1.0),
-                    strength_pa=properties.strength_pa * run.inputs.get("strength_factor", 1.0))  # fmt: skip
-    wind = _END["winds"][run.inputs.get("wind_index", 0)]
-    dynamics = FragmentDynamics(drawn, _END["atmosphere"], wind, _END["ground"], terrain=_END["terrain"])
-    return luminous_end(run, dynamics).height_m
 
 
 def score(results, case, frame, mass_range) -> dict:
@@ -141,7 +113,7 @@ def main() -> None:
                                                                              STRENGTH_PA[1] / wide.strength_pa))  # fmt: skip
         wide_runs = mf.run_monte_carlo(observation, wide, atmosphere, winds[0], args.runs, seed=args.seed,
                                        uncertainty=wide_uncertainty, terrain=case.terrain)  # fmt: skip
-        ends = end_heights(wide_runs, wide, atmosphere, winds, case)
+        ends = np.array([luminous_end(run).height_m for run in wide_runs])  # recorded during the runs
         observed_end = observation.end_height_m
         consistent = [r for r, h in zip(wide_runs, ends, strict=True) if abs(h - observed_end) <= args.tolerance * 1e3]
 

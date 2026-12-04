@@ -68,8 +68,7 @@ def test_calibrated_hamburg_fragments_where_brown_et_al_saw_the_flares(observati
     budget = result.mass_budget()
     assert 0.3 < budget.ground < 8.0  # Brown et al.: about 1 kg end mass
     assert abs(budget.residual) < 1e-9
-    dynamics = mf.FragmentDynamics(properties, atmosphere, wind, observation.ground_height_m)
-    assert 18.5e3 < luminous_end(result, dynamics).height_m < 21.0e3  # observed: 19.73 km
+    assert 18.5e3 < luminous_end(result).height_m < 21.0e3  # observed: 19.73 km
 
 
 @pytest.mark.parametrize("solver", ["numba", "scipy"])
