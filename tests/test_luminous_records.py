@@ -106,7 +106,8 @@ def reference_light_curve(result, dynamics, times, luminous_speed_m_s=LUMINOUS_S
         states = solution.sol(t)
         rates = np.array([record_dynamics.rhs(tk, states[:, k]) for k, tk in enumerate(t)]).T
         speed = np.linalg.norm(states[3:6], axis=0)
-        energy_rate = 0.5 * speed**2 * rates[6] + states[6] * np.einsum("ij,ij->j", states[3:6], rates[3:6])
+        drag = np.array([record_dynamics.drag_acceleration(states[:, k]) for k in range(len(t))]).T  # issue #10
+        energy_rate = 0.5 * speed**2 * rates[6] + states[6] * np.einsum("ij,ij->j", states[3:6], drag)
         tau = luminous_efficiency(speed, states[6])
         bodies[inside] += np.maximum(np.where(speed > luminous_speed_m_s, -tau * energy_rate, 0.0), 0.0)
     return bodies
