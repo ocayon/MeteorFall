@@ -1,0 +1,232 @@
+{
+  "title": "Košice (Slovakia) 2010",
+  "short_reference": "Borovička et al. (2013), Tóth et al. (2015)",
+  "animation_title": "Košice meteorite fall, 28 February 2010",
+  "site": "Slovakia",
+  "description": "H5 chondrite fall of 2010-02-28, 22:24:47 UTC, near Košice, eastern Slovakia, under cloud. Trajectory from three casual security-camera videos in Hungary, light curve from European Fireball Network radiometers; a 3500 kg meteoroid that fragmented heavily under 1-6 MPa. 218 meteorites (11.3 kg) found over 5 x 3 km, 78 of them catalogued with positions and masses.",
+  "references": [
+    "Borovička, J., Tóth, J., Igaz, A., et al. (2013). The Košice meteorite fall: Atmospheric trajectory, fragmentation, and orbit. MAPS 48, 1757-1779. doi:10.1111/maps.12078 (Early View pagination 1-23 read here)",
+    "Tóth, J., Svoreň, J., Borovička, J., et al. (2015). The Košice meteorite fall: Recovery and strewn field. MAPS 50, 853-863. doi:10.1111/maps.12447",
+    "University of Wyoming upper-air archive: Poprad-Ganovce (11952) sounding, 2010-03-01 00 UT (the radiosonde of the published dark flight)"
+  ],
+  "material": {
+    "class": "H5 ordinary chondrite",
+    "bulk_density_kg_m3": 3420,
+    "notes": "Shock stage S3, weathering grade W0 (piece no. 15). Bulk density 3420 kg/m3: the average measured by Kohout et al. (as cited, then forthcoming); the fragmentation model used 3400 kg/m3. Initial mass 3500 kg (uncertain by a factor of 3; 3000-4500 kg for other model parameters), diameter 1.25 m. 218 meteorites, 11.3 kg, found (78 official finds, 4.3 kg, catalogued; largest 2.374 kg, privately found and not catalogued; largest catalogued 2.167 kg).",
+    "source": "Borovička et al. (2013): 'Petrography, Texture, Mineral Chemistry, and Classification', 'Application to Košice', 'Discussion of Model Parameters'; Tóth et al. (2015): abstract, 'Expeditions and Recovery of Meteorites', Table 1"
+  },
+  "observation": {
+    "source": "Borovička et al. (2013), Table 4: first point (where the bolide entered the field of view of the Budapest camera; the beginning was not observed) and terminal point (where the largest fragment fell below the sensitivity of the Örkény camera). Entry speed 15.0 +- 0.3 km/s from the linear fit of the lengths until 3.2 s ('Velocity').",
+    "epoch_utc": "2010-02-28T22:24:47.17",
+    "epoch_note": "The time of the first point is not printed. 22:24:47.17 follows from Table 5: the first fragmentation at 56.8 km is at 3.06 s after 22:24:45 UT, and the first point lies (68.3 - 56.8) km / sin(59.8 deg) = 13.3 km before it, 0.89 s at 15.0 km/s; Fig. 12 shows the first length measurement at about 2.1-2.2 s. With this epoch the model reaches the event heights within 0.05 s of the times of Table 5.",
+    "start": {
+      "lat_deg": 48.667,
+      "lon_deg": 20.705,
+      "height_m": 68342.08
+    },
+    "end": {
+      "lat_deg": 48.746,
+      "lon_deg": 21.083,
+      "height_m": 17441.02
+    },
+    "entry_speed_m_s": 15000.0,
+    "ground_height_m": 484.0,
+    "height_note": "Table 4 gives 68.3 +- 1.4 km and 17.4 +- 0.6 km; the datum is not stated. The trajectory was computed with the method and software of the European Fireball Network (Borovička 1990), whose heights are above the geoid (Borovička et al. 2022, A&A 667, A157, Sect. 3.3.2), so the EGM96 geoid height (+42.08 m at the first point, +41.02 m at the terminal point) is added. The offset is far below the published errors.",
+    "position_errors_note": "Table 4, one sigma: first point lon +-0.011 deg, lat +-0.021 deg, height +-1.4 km; terminal point lon +-0.005 deg, lat +-0.010 deg (about 1 km in the SSW-NNE direction), height +-0.6 km. meteorfall's Monte Carlo turns the trajectory about the terminal point but does not move the terminal point itself.",
+    "ground_height_note": "Flat-ground fallback only: the median of terrain.npz at the 78 finds (484 m above the ellipsoid; 355-619 m; the strewn field lies at 300-600 m above sea level, Tóth et al. 2015). The terrain grid replaces it.",
+    "geometry_note": "Radiant azimuth (counted from north, as stated in the paper) 252.6 +- 4 deg and zenith distance 30.2 +- 2 deg (slope 59.8 deg); the chord between the two points of Table 4 has its radiant at az 252.62 deg, el 59.88 deg at the end point. The paper gives no apparent right ascension and declination, so observation.radiant is not used."
+  },
+  "trajectory_uncertainty": {
+    "source": "Borovička et al. (2013), 'Trajectory' and 'Velocity': radiant azimuth +-4 deg, zenith distance +-2 deg, entry speed +-0.3 km/s",
+    "slope_deg": 2.0,
+    "azimuth_deg": 4.0,
+    "speed_m_s": 300.0
+  },
+  "reference_orbit": {
+    "source": "Borovička et al. (2013), Table 7 (J2000.0, method of Ceplecha 1987). Geocentric radiant 114.3 +- 1.7 deg, +29.0 +- 3.0 deg, v_g 10.3 +- 0.5 km/s.",
+    "a": [
+      2.71,
+      0.24
+    ],
+    "e": [
+      0.647,
+      0.032
+    ],
+    "i": [
+      2.0,
+      0.8
+    ],
+    "raan": [
+      340.072,
+      0.004
+    ],
+    "argp": [
+      204.2,
+      1.2
+    ],
+    "q": [
+      0.957,
+      0.004
+    ],
+    "Q": [
+      4.5,
+      0.5
+    ]
+  },
+  "meteoroid": {
+    "published": {
+      "source": "Borovička et al. (2013), Table 5 and Fig. 16 ('Parameters of the Model', 'Application to Košice'). Entry mass 3500 kg (Table 5: 3496 kg at 56.8 km). Density 3400 kg/m3 and ablation coefficient 0.005 s2/km2 = 5e-9 s2/m2 for all fragments, as in the paper. K = Gamma*A * 3400^(-2/3) with Gamma*A = 0.8, the paper's value for fragments born at 60-30 km (it used 1.0 for the initial body and 0.7 for fragments born lower); 0.8 reproduces the observed end speed best (variant 'gamma_a_0.7' has the lower value). Mapping of the paper's fragment tree onto meteorfall's single main body, whose shed fragments do not break again: the main body follows MAIN -> 1 -> 11; from 38.7 km it stands for the three survivor fragments 111, 112 and 113 together (100 + 50 + 20 kg), and each later event removes from it what the paper's fragments 111, 112, 113, 1111 and A1 lose, at the paper's heights; from 21.6 km it is A11. The mass fractions are the paper's masses divided by the mass of that lump. Eroding fragments and dust are dust here; their small meteorites (the 'Meteorites' column of Table 5) are shed as stones on meteorfall's power law (cumulative index 1 = the paper's differential index s = 2), with the shed mass set so that the largest stone is about the paper's upper limit. Check with this model (calm air, epoch of the observation): the events fall within 0.05 s of the times of Table 5 under 0.09, 0.12, 0.93, 3.6, 4.4, 5.9, 6.1 and 6.1 MPa (Table 5: 0.09, 0.11, 0.97, 3.6, 4.0, 5.6, 4.4, 5.9); at 17.4 km the main body has 4.3 km/s (observed 4.5 km/s) and 6.7 kg; on the ground 6.35 kg (A11, paper 6.5 kg), 1.91 kg (A12, paper 2.0 kg) and 0.33 kg (1121, paper 0.34 kg). Event heights are above the ellipsoid: the paper's heights plus the EGM96 geoid height (+41 m).",
+      "mass_kg": 3500.0,
+      "shape_density_coefficient": 0.003539,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 3400.0,
+      "events": [
+        {
+          "source": "Table 5, 3.06 s, 56.8 km, 0.09 MPa: MAIN (3496 kg) -> fragment 1 (3345 kg), eroding fragment 2 (150 kg, erosion coefficient 2.5 s2/km2, 1e-6 kg dust) and 1 kg dust: 151/3496 = 0.043 to dust; no stones.",
+          "height_m": 56841.0,
+          "dust_fraction": [
+            0.041,
+            0.045
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0
+        },
+        {
+          "source": "Table 5, 3.20 s, 55.0 km, 0.11 MPa: 1 (3344 kg) -> fragment 11 (2030 kg), groups of fragments 12 (120 x 5 kg), 13 (30 x 10 kg), 14 (40 x 10 kg) and 14 kg dust. The groups were 'destroyed at heights 36.5-34 km and converted completely into particles of 1e-4 to 1e-5 kg' and give no meteorites, so their 1300 kg are dust here: 1314/3344 = 0.393.",
+          "height_m": 55041.0,
+          "dust_fraction": [
+            0.38,
+            0.41
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0
+        },
+        {
+          "source": "Table 5, 4.46 s, 38.7 km, 0.97 MPa, the major fragmentation: 11 (2009 kg) -> survivor fragments 111 (100 kg), 112 (50 kg), 113 (20 kg), kept together as the main body (0.085), eroding fragment 114 (1740 kg, particles of 1e-2 to 1e-4 kg released over 39-32 km) and 99 kg of 10 g dust: 0.915 lost. Meteorites from both at most 6 g: 30 stones of 2.7e-5 of the mass (about 50 g in all, largest about 6 g).",
+          "height_m": 38741.0,
+          "dust_fraction": [
+            0.905,
+            0.925
+          ],
+          "fragment_fraction": [
+            1.5e-05,
+            4e-05
+          ],
+          "n_fragments": 30,
+          "mass_index": 1.0
+        },
+        {
+          "source": "Table 5, 5.22 s, 29.3 km, 3.6 MPa: 111 (91.7 kg) -> 1111 (30 kg), eroding fragment 1112 (60 kg, meteorites <= 8 g) and 1.7 kg dust. Lost from the main body (111 + 112 + 113, about 149 kg): 61.7 kg = 0.41; stones of at most 8 g: 30 stones of 4.7e-4 of the mass (about 70 g).",
+          "height_m": 29341.0,
+          "dust_fraction": [
+            0.39,
+            0.43
+          ],
+          "fragment_fraction": [
+            0.0003,
+            0.0006
+          ],
+          "n_fragments": 30,
+          "mass_index": 1.0
+        },
+        {
+          "source": "Table 5, 5.38 s, 27.6 km, 4.0 MPa: 112 (43 kg) -> fragment 1121 (0.5 kg; a 0.34 kg meteorite), eroding fragment 1122 (40 kg, meteorites <= 8 g, not shed here) and 2.5 kg dust. Lost from the main body (about 88 kg): 43 kg = 0.49, of which 1121 is one stone of 0.0057 (0.5 kg). Fragment 1121 was needed to explain the second fragment seen 3 km behind the main body on the videos (Figs. 12-13).",
+          "height_m": 27641.0,
+          "dust_fraction": [
+            0.47,
+            0.5
+          ],
+          "fragment_fraction": [
+            0.005,
+            0.0065
+          ],
+          "n_fragments": 1
+        },
+        {
+          "source": "Table 5, 5.68 s, 24.2 km, 5.6 MPa: 1111 (26.1 kg) -> A1 (20 kg), eroding fragment A2 (5.5 kg, meteorites <= 0.08 kg) and 0.6 kg dust. Lost from the main body (1111 + 113, about 41 kg): 6.1 kg = 0.15; stones of at most 80 g: 30 stones of 0.017 (about 0.7 kg), dust the rest.",
+          "height_m": 24241.0,
+          "dust_fraction": [
+            0.12,
+            0.145
+          ],
+          "fragment_fraction": [
+            0.012,
+            0.022
+          ],
+          "n_fragments": 30,
+          "mass_index": 1.0
+        },
+        {
+          "source": "Table 5, 5.82 s, 23.6 km, 4.4 MPa: 113 (14.6 kg) -> eroding fragment 1131 (14.4 kg, meteorites <= 0.17 kg) and 0.2 kg dust. Lost from the main body (A1 + 113, about 35 kg): 14.6 kg = 0.42; stones of at most 0.17 kg: 30 stones of 0.043 (about 1.5 kg), dust the rest. In the paper fragment 113 flew separately and met lower pressure (4.4 MPa) than the lump here.",
+          "height_m": 23641.0,
+          "dust_fraction": [
+            0.36,
+            0.4
+          ],
+          "fragment_fraction": [
+            0.03,
+            0.055
+          ],
+          "n_fragments": 30,
+          "mass_index": 1.0
+        },
+        {
+          "source": "Table 5, 5.96 s, 21.6 km, 5.9 MPa, the last fragmentation: A1 (18.1 kg) -> A11 (8 kg; a 6.5 kg meteorite), the main body afterwards, A12 (2.4 kg; a 2.0 kg meteorite), one stone of 0.133, and eroding fragment A13 (7.7 kg, meteorites <= 0.3 kg), dust here (0.425): meteorfall sheds one mass distribution per event, and A12 is the better-constrained piece. Not terminal: A11 reaches the ground.",
+          "height_m": 21641.0,
+          "dust_fraction": [
+            0.4,
+            0.45
+          ],
+          "fragment_fraction": [
+            0.12,
+            0.145
+          ],
+          "n_fragments": 1
+        }
+      ]
+    },
+    "gamma_a_0.7": {
+      "source": "As 'published' with Gamma*A = 0.7, the paper's value for fragments born at low heights. In calm air the main body has 5.1 km/s at 17.4 km (observed 4.5 km/s).",
+      "mass_kg": 3500.0,
+      "shape_density_coefficient": 0.003097,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 3400.0,
+      "events": [
+        {"height_m": 56841.0, "dust_fraction": [0.041, 0.045], "fragment_fraction": [0.0, 0.0], "n_fragments": 0},
+        {"height_m": 55041.0, "dust_fraction": [0.38, 0.41], "fragment_fraction": [0.0, 0.0], "n_fragments": 0},
+        {"height_m": 38741.0, "dust_fraction": [0.905, 0.925], "fragment_fraction": [1.5e-05, 4e-05], "n_fragments": 30, "mass_index": 1.0},
+        {"height_m": 29341.0, "dust_fraction": [0.39, 0.43], "fragment_fraction": [0.0003, 0.0006], "n_fragments": 30, "mass_index": 1.0},
+        {"height_m": 27641.0, "dust_fraction": [0.47, 0.5], "fragment_fraction": [0.005, 0.0065], "n_fragments": 1},
+        {"height_m": 24241.0, "dust_fraction": [0.12, 0.145], "fragment_fraction": [0.012, 0.022], "n_fragments": 30, "mass_index": 1.0},
+        {"height_m": 23641.0, "dust_fraction": [0.36, 0.4], "fragment_fraction": [0.03, 0.055], "n_fragments": 30, "mass_index": 1.0},
+        {"height_m": 21641.0, "dust_fraction": [0.4, 0.45], "fragment_fraction": [0.12, 0.145], "n_fragments": 1}
+      ]
+    }
+  },
+  "monte_carlo": {
+    "source": "Event heights: +-500 m, from the height error of the terminal point (+-0.6 km, Table 4); the events are timed on the radiometric light curve to 5 ms. Fragment shapes: 0.67-1.33 times the fitted K of the main body, the project's standard range for a full flight (Hamburg); with Gamma*A = 0.8 this is Gamma*A 0.54-1.06 around a sphere's 0.70. Not fitted to these finds.",
+    "event_height_offset_m": [
+      -500.0,
+      500.0
+    ],
+    "fragment_drag_factor": [
+      0.67,
+      1.33
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2010-02-28T22:24:47.17"
+    ],
+    "sounding": "poprad_sounding_2010030100.txt",
+    "times_note": "The fall time (ERA5). The paper used the Poprad radiosonde of 1 March 00 UT, 70 km WNW of the strewn field (python scripts/analyse.py kosice_2010 --wind sounding), and preferred a version smoothed at 0-6 km (shown only in Fig. 19, not entered). It also shows UK Met Office model winds for 12 UT on 28 February and 1 March.",
+    "sounding_note": "poprad_sounding_2010030100.txt is the University of Wyoming listing of that sounding, with the wind speed converted from m/s to knots (the archive's current format gives m/s; meteorfall reads knots). It reaches 27.9 km (15.2 hPa); Fig. 19 of the paper shows Poprad data to about 33 km. Above the top meteorfall sets the wind to zero."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}
