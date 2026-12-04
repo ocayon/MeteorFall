@@ -5,9 +5,13 @@ For each fireball of the CNEOS database (NASA/JPL) in the period: the flags of `
 impact energy, and the orbit with its NEO group and Tisserand parameter. The table is printed and written to
 ``results/screening/<period>.md``.
 
+Independent observations of the same fireballs (``meteorfall.crosscheck``): the GOES satellites' GLM detections
+(NASA bolide site) for every located fireball, and the US NEXRAD weather radars within 300 km of each candidate.
+
 With ``--cases``, each candidate gets ``data/cneos_<date>_<time>/case.json``: the CNEOS trajectory through the
-point of peak brightness, assumed errors, and a meteoroid with wide priors (generic stony, the cascade, the
-mass within a factor 10 and the strength in 0.1-10 MPa, as in ``docs/wide_priors.md``). Then
+point of peak brightness, assumed errors, and a meteoroid with wide priors (generic stony, the cascade, the mass
+0.05 to 2 times the CNEOS mass and the strength 0.1-10 times the default, ``docs/screening.md``). The folder also
+gets the GLM light curves (``glm/``) and the radar scans of the dark flight (``radar.json``), if any. Then
 ``python scripts/analyse.py cneos_<date>_<time>`` fetches the winds and the terrain and gives the strewn field.
 
     python scripts/screen_fireballs.py --month 2026-11
@@ -18,13 +22,20 @@ mass within a factor 10 and the strength in 0.1-10 MPa, as in ``docs/wide_priors
 
 import argparse
 import calendar
+from dataclasses import dataclass, field
+from datetime import timedelta
 import json
 import math
 from pathlib import Path
 import sys
+import urllib.request
 
 import meteorfall as mf
 from meteorfall.cases import DATA_DIR
+from meteorfall.crosscheck import (
+    RADAR_RANGE_M, GlmBolide, NexradSite, fetch_glm_bolides, fetch_nexrad_sites, match_glm, nexrad_scans,
+    nexrad_sites_near,
+)
 from meteorfall.orbit import orbit_from_entry
 from meteorfall.screening import (
     CNEOS_SOURCE, LOW_PEAK_HEIGHT_M, SLOW_SPEED_M_S, CneosFireball, Screening, case_config, fetch_cneos, screen
@@ -34,6 +45,8 @@ from meteorfall.source_region import neo_group, tisserand_jupiter
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "screening"
 FIGURE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "fireball_screen.png"
 AU_KM = 149_597_870.7
+RADAR_BEFORE_MIN = 10  # radar scans from this long before the peak (the weather before the fall) ...
+RADAR_AFTER_MIN = 30  # ... to this long after it (small stones take tens of minutes to fall)
 KNOWN_FALLS = {
     "cneos_20100228_222450": "Košice",
     "cneos_20130215_032026": "Chelyabinsk",
@@ -61,13 +74,31 @@ def orbit_columns(fireball: CneosFireball, ephemeris) -> str:
             f"{float(tisserand_jupiter(a, e, i)):.2f}")  # fmt: skip
 
 
-def table(screenings: list[Screening], ephemeris) -> list[str]:
+@dataclass
+class Checks:
+    """Independent observations found for one fireball."""
+
+    glm: list[GlmBolide] = field(default_factory=list)
+    radars: list[tuple[NexradSite, float]] = field(default_factory=list)
+
+
+def find_checks(screening: Screening, bolides: list[GlmBolide] | None, sites: list[NexradSite] | None) -> Checks:
+    """GLM detections of a located fireball, and for a candidate the NEXRAD radars within range."""
+    fireball = screening.fireball
+    if not fireball.located:
+        return Checks()
+    glm = match_glm(fireball.time_utc, fireball.lat_deg, fireball.lon_deg, bolides) if bolides is not None else []
+    radars = nexrad_sites_near(fireball.lat_deg, fireball.lon_deg, sites) if sites and screening.candidate else []
+    return Checks(glm, radars)
+
+
+def table(screenings: list[Screening], checks: list[Checks], ephemeris) -> list[str]:
     lines = [
         "| Time (UTC) | Lat | Lon | Peak height [km] | Speed [km/s] | Radiant az / el [deg] | Impact energy [kt] "
-        "| Mass, order [t] | Land | a [AU] | e | i [deg] | Group | T_J | Flags |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| CNEOS mass [t] | Land | a [AU] | e | i [deg] | Group | T_J | GLM | NEXRAD ≤ 300 km | Flags |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for s in screenings:
+    for s, c in zip(screenings, checks, strict=True):
         f = s.fireball
         az, el = f.radiant
         cells = [
@@ -81,6 +112,8 @@ def table(screenings: list[Screening], ephemeris) -> list[str]:
             f"{f.mass_kg / 1e3:.2g}" if math.isfinite(f.mass_kg) else "-",
             f"{100 * s.land:.0f} %" if math.isfinite(s.land) else "-",
             orbit_columns(f, ephemeris),
+            c.glm[0].detected_by if c.glm else "-",
+            ", ".join(f"{site.icao} ({d / 1e3:.0f} km)" for site, d in c.radars) or "-",
             f"**{s.reasons}**" if s.candidate else s.reasons,
         ]
         lines.append("| " + " | ".join(cells) + " |")
@@ -95,6 +128,40 @@ def write_case(fireball: CneosFireball) -> Path:
         path.write_text(json.dumps(case_config(fireball), indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
                         newline="\n")  # fmt: skip
     return path
+
+
+def write_checks(fireball: CneosFireball, checks: Checks) -> list[str]:
+    """The GLM light curves (``data/<label>/glm/``) and the radar scans of the dark flight (``radar.json``).
+
+    Returns the lines that describe them for the table's notes.
+    """
+    folder = DATA_DIR / fireball.label
+    notes = []
+    for bolide in checks.glm[:1]:
+        (folder / "glm").mkdir(parents=True, exist_ok=True)
+        for path, url in zip(bolide.light_curves, bolide.light_curve_urls, strict=True):
+            target = folder / "glm" / path.rsplit("/", 1)[-1]
+            if not target.exists():
+                request = urllib.request.Request(url, headers={"User-Agent": "meteorfall"})
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    target.write_bytes(response.read())
+        notes.append(f"GLM light curves ({bolide.detected_by}) in `glm/`")
+    if checks.radars:
+        start = fireball.time_utc - timedelta(minutes=RADAR_BEFORE_MIN)
+        end = fireball.time_utc + timedelta(minutes=RADAR_AFTER_MIN)
+        radar = {
+            "source": "NEXRAD Level II volume scans (NOAA, unidata-nexrad-level2 on AWS) of the radars within "
+            f"{RADAR_RANGE_M / 1e3:.0f} km of the CNEOS peak point, from {RADAR_BEFORE_MIN} min before to "
+            f"{RADAR_AFTER_MIN} min after it: the scans before show the weather, those after may show falling stones "
+            "(to be checked by a person, docs/screening.md)",
+            "radars": [{"icao": site.icao, "name": site.name, "lat_deg": site.lat_deg, "lon_deg": site.lon_deg,
+                        "distance_km": round(d / 1e3, 1), "scans": nexrad_scans(site.icao, start, end)}
+                       for site, d in checks.radars],  # fmt: skip
+        }
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "radar.json").write_text(json.dumps(radar, indent=2) + "\n", encoding="utf-8", newline="\n")
+        notes.append(f"{sum(len(r['scans']) for r in radar['radars'])} radar scans in `radar.json`")
+    return notes
 
 
 def figure(screenings: list[Screening], period: str) -> None:
@@ -144,6 +211,8 @@ def main() -> None:
     parser.add_argument("--no-land", action="store_true", help="skip the land check (no terrain downloads)")
     parser.add_argument("--cases", action="store_true", help="write data/<label>/case.json for each candidate")
     parser.add_argument("--figure", action="store_true", help="draw docs/figures/fireball_screen.png")
+    parser.add_argument("--no-glm", action="store_true", help="skip the GLM bolides (a 30 MB download)")
+    parser.add_argument("--no-radar", action="store_true", help="skip the NEXRAD radars")
     args = parser.parse_args()
     if args.month:
         year, month = (int(v) for v in args.month.split("-"))
@@ -158,19 +227,33 @@ def main() -> None:
     screenings = [screen(f, check_land=not args.no_land) for f in fireballs]
     ephemeris = mf.EarthEphemeris.default()
     candidates = [s for s in screenings if s.candidate]
+    bolides = None if args.no_glm else fetch_glm_bolides()
+    sites = None if args.no_radar or not candidates else fetch_nexrad_sites()
+    checks = [find_checks(s, bolides, sites) for s in screenings]
     lines = [
         f"# Fireball screen {period}",
         "",
         f"{CNEOS_SOURCE}, {date_min} to {date_max}: {len(fireballs)} fireballs, {len(candidates)} candidates (located, with a "
         f"velocity, peak at or below {LOW_PEAK_HEIGHT_M / 1e3:.0f} km, at or below {SLOW_SPEED_M_S / 1e3:.0f} km/s, "
-        "over land). Mass: from the impact energy, an order of magnitude. Orbit: analytic, from the CNEOS velocity "
-        "(no errors given).",
+        "over land).",
         "",
-        *table(screenings, ephemeris),
+        "- **CNEOS mass:** m = 2E/v² from the impact energy. Below about 1 kt it is 4.5 to 6 times the independent "
+        "masses of three falls, so the cases vary it from 0.05 to 2 times (docs/screening.md).",
+        "- **Orbit:** analytic, from the CNEOS velocity (no errors given).",
+        "- **GLM:** the GOES satellites that detected the same fireball (NASA bolide site, from mid-2017, the Americas "
+        "and the Pacific)" + (": not checked." if bolides is None else "."),
+        f"- **NEXRAD:** US weather radars within {RADAR_RANGE_M / 1e3:.0f} km of a candidate"
+        + (": not checked." if sites is None and candidates else "."),
+        "",
+        *table(screenings, checks, ephemeris),
     ]
     if args.cases:
         lines += ["", "Cases written:", ""]
-        lines += [f"- `{write_case(s.fireball).parent.name}`: `python scripts/analyse.py {s.fireball.label}`" for s in candidates]
+        for s, c in zip(screenings, checks, strict=True):
+            if s.candidate:
+                folder = write_case(s.fireball).parent.name
+                notes = write_checks(s.fireball, c)
+                lines.append(f"- `{folder}`: `python scripts/analyse.py {folder}`" + (f"; {', '.join(notes)}" if notes else ""))
     text = "\n".join(lines) + "\n"
     print(text)
     RESULTS.mkdir(parents=True, exist_ok=True)

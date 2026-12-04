@@ -85,4 +85,5 @@ def test_case_from_a_record(fireballs):
     assert observation.entry_speed_m_s == pytest.approx(fireball.speed_m_s, abs=0.1)
     assert case.meteoroid("wide").mass_kg == pytest.approx(fireball.mass_kg, abs=0.1)
     assert case.trajectory_uncertainty is not None
+    assert case.config["monte_carlo"]["mass_factor"] == [0.05, 2.0]  # the range of the five calibration falls
     assert case.wind_times_utc == [fireball.time_utc]

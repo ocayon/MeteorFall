@@ -1,10 +1,10 @@
 # Screening Fireballs for Possible Meteorite Falls
 
-Issue #21: find new fireballs that may have dropped meteorites, and give each a first strewn field. The screen reads the CNEOS fireball database (NASA/JPL) and flags the fireballs that peaked low and slowly over land. For those candidates it writes a case with wide priors, ready for `scripts/analyse.py`.
+Issue #21: find new fireballs that may have dropped meteorites, and give each a first strewn field. The screen reads the CNEOS fireball database (NASA/JPL) and flags the fireballs that peaked low and slowly over land. It looks each one up in two independent sources: the GOES satellites' bolide detections (GLM), and, for the candidates, the US weather radars. For the candidates it writes a case with wide priors, ready for `scripts/analyse.py`, together with the GLM light curves and the radar scans of the dark flight.
 
 ```bash
 python scripts/screen_fireballs.py --month 2026-11            # table -> results/screening/2026-11.md
-python scripts/screen_fireballs.py --month 2026-11 --cases    # also data/cneos_<date>_<time>/case.json per candidate
+python scripts/screen_fireballs.py --month 2026-11 --cases    # also data/cneos_<date>_<time>/ per candidate: case, GLM, radar
 python scripts/analyse.py cneos_20200228_093034               # strewn field, orbit, source region of one candidate
 ```
 
@@ -51,7 +51,38 @@ Košice and Novo Mesto are in both CNEOS and this repository:
 
 - **The direction and the speed are good** to a few degrees and 0.6 km/s, enough for the orbit and its source region.
 - **The peak point is off by about 5 km.** CNEOS gives it to 0.1°, about 10 km.
-- **The mass is high by a factor 3 to 6.** CNEOS derives the impact energy from the radiated energy through an empirical efficiency, so this mass is an order of magnitude only.
+- **The mass is high by a factor 3 to 6** for these two. CNEOS derives the impact energy from the radiated energy through an empirical efficiency ([below](#the-cneos-mass)).
+
+## The CNEOS Mass
+
+The mass m = 2E/v² from CNEOS's impact energy, against the independent masses of the five candidates that are known falls:
+
+| Fall | Impact energy | CNEOS mass | Independent mass | CNEOS / independent | How independent |
+|---|---|---|---|---|---|
+| Novo Mesto (2020) | 0.31 kt | 5.6 t | 0.93 ± 0.23 t, radionuclides (Vida et al., data record, Table 7) | 6.0 | fully: no flight model |
+| Košice (2010) | 0.43 kt | 15.9 t | 3.5 t, fragmentation model of the fireball (Borovička et al. 2013) | 4.5 | partly: a luminous efficiency |
+| 2018 LA / Motopi Pan (2018) | 0.91 kt | 26.7 t | 5.7 t, 1.56 m seen by telescopes before impact, 2.85 g/cm³ (Jenniskens et al. 2021) | 4.7 | fully: size before entry |
+| Ozerki (2018) | 2.8 kt | 113 t | 94 ± 20 t, from the fireball (Kartashova et al. 2020) | 1.2 | partly: from its energy |
+| Chelyabinsk (2013) | 441 kt | 10 650 t | 13 000 t, from the energy, factor 2 (Popova et al. 2013) | 0.8 | partly: from the energy |
+
+**Below about 1 kt, CNEOS gives 4.5 to 6 times the independent mass**, and the two fully independent estimates are both in that group. Above, it agrees, but those references come from the energy too. That is where most candidates are: 75 of the 84 are below 1 kt (median 0.2 kt). Five falls are too few for a correction formula, so the cases vary the entry mass from 0.05 to 2 times the CNEOS mass (`screening.CNEOS_MASS_RANGE`), which covers all five (0.17 to 1.25) with a margin. The mass on the ground of a CNEOS case is correspondingly uncertain.
+
+## Independent Observations
+
+Each source is searched automatically by `meteorfall.crosscheck`.
+
+| Source | What it gives | Coverage | In the screen | Automated |
+|---|---|---|---|---|
+| **GLM** on the GOES weather satellites (NASA bolide site, `neo-bolide.ndc.nasa.gov`) | Time, ground track and a light curve (energy received at the satellite, 2 ms steps), per satellite | The Americas and the Pacific, from July 2017; about 11 600 published bolides | GLM column for every located fireball; `--cases` downloads the light curves into `glm/` | Yes: one 30 MB download, matched within 60 s and 300 km |
+| **NEXRAD** weather radar (NOAA Level II, open on AWS, `unidata-nexrad-level2`) | Volume scans every 4–10 min: falling meteorites show in the dark flight | The US, about 160 radars | Radars within 300 km of each candidate; `--cases` lists their scans from 10 min before to 30 min after the peak in `radar.json` | Finding the radars and scans: yes. Finding the meteorites in them: not yet, by a person |
+| NASA All-Sky Fireball Network (Meteoroid Environment Office) | Camera trajectories, speeds, orbits | The US, from 2008 | Not used | No: only a 2013–2019 bulk file is downloadable; the daily results are web pages |
+
+**GLM found all of the 11 candidates since mid-2017 that were in the satellites' view** (Viñales among them). The other 44 were outside it. **NEXRAD covers few candidates:** 2 of the 84 have a radar within 300 km (2017-09-05 and 2026-08-14, both in the US Northwest). Weather radar has seen 34 recovered falls and 33 probable ones in the US since the late 1990s (Fries 2024). The automated pipeline of the American Meteor Society (AMSNEXRAD, 2017) shows that the next step, scanning the volumes for meteorites, can be automated too. It needs a Level II reader (e.g. Py-ART) and care with weather, birds and insects.
+
+**What each source tests:**
+- **Whether anything fell:** the radar, independently of any mass or efficiency model.
+- **The CNEOS position and direction:** the GLM ground track, and a second light curve for the flares.
+- **The mass:** neither, directly. The GLM light curve gives one through a luminous efficiency, the same weak point as CNEOS's.
 
 ## Cases for the Candidates
 
@@ -60,14 +91,15 @@ Košice and Novo Mesto are in both CNEOS and this repository:
 - **Trajectory:** the straight line along the CNEOS velocity through the peak point, from 100 km. CNEOS gives no end of the luminous flight, so the case "ends" at the peak.
 - **Assumed errors:** radiant 3° and speed 1 km/s, one sigma. These are wider than the two checks above, because other events may be worse.
 - **Meteoroid:** generic stony (density 3400 kg/m³, sphere drag, the thesis cascade), its mass from the impact energy.
-- **Monte Carlo:** wide priors as in [wide_priors.md](wide_priors.md). The entry mass varies within a factor 10 and the strength from 0.1 to 10 times the default, both log-uniform. The factor 10 covers the factor 3 to 6 above.
+- **Monte Carlo:** wide priors as in [wide_priors.md](wide_priors.md). The entry mass varies from 0.05 to 2 times the CNEOS mass ([above](#the-cneos-mass)), and the strength from 0.1 to 10 times the default, both log-uniform.
+- **Independent observations:** the GLM light curves (`glm/`) and the radar scans (`radar.json`), if there are any.
 - **Wind:** ERA5 at the time of the peak, fetched by `analyse.py`, together with the terrain.
 
-**Check on Novo Mesto.** From its CNEOS record alone, a 4-run `analyse.py --quick` put model stones of each find's mass 4–6 km from that find. The camera-based case gives about 1 km ([novo_mesto.md](novo_mesto.md)). The finds are used only for this check, not in the case. So a CNEOS case gives a first search area some kilometres wide, and a camera trajectory narrows it.
+**Check on Novo Mesto.** From its CNEOS record alone, a 4-run `analyse.py --quick` put model stones of each find's mass 4–6 km from that find. The camera-based case gives about 1 km ([novo_mesto.md](novo_mesto.md)). The finds are used only for this check, not in the case. So a CNEOS case gives a first search area some kilometres wide, and a camera trajectory narrows it. The offset comes from the CNEOS position: with the mass varied over 0.1–10 times instead of 0.05–2 times, the distances are the same. The mass on the ground is not: 537 kg per run (largest stone 3.4 kg) with the old range, 180 kg (2.1 kg) with the new one. Only four runs, so take these as indicative.
 
 ## Limits
 
-- **No errors:** CNEOS gives none. The case's errors are assumed from two events.
+- **No errors:** CNEOS gives none. The case's errors are assumed from two events, its mass range from five.
 - **Height datum:** not stated by CNEOS. The heights are used as above the ellipsoid; the geoid is within about 100 m of it, small next to the 5 km offset.
 - **Only the peak:** there is no end height and no light curve. So the PE criterion and a photometric mass (issue #21) cannot be computed, and the fragmentation comes from the wide priors, not from the event.
 - **Over land:** the land check is coarse (about 5 km pixels, a 0.5° box). It does not say whether anyone could search there.

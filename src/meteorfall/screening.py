@@ -45,6 +45,13 @@ trajectories by 3.8 and 0.8 deg (docs/screening.md); other events may be worse."
 SPEED_SIGMA_M_S = 1000.0
 """Assumed one-sigma error of a CNEOS speed [m/s] (Košice and Novo Mesto: 0.1 and 0.6 km/s off)."""
 
+CNEOS_MASS_RANGE = (0.05, 2.0)
+"""Range of the entry mass in a candidate's Monte Carlo, as factors on the CNEOS mass (log-uniform).
+
+Five falls with an independent mass (docs/screening.md) lie at 0.17 to 1.25 times the CNEOS mass: below about
+1 kt (Novo Mesto, Košice, 2018 LA) CNEOS gives 4.5 to 6 times the independent mass, above (Ozerki, Chelyabinsk)
+about the same. Five are too few for a correction; the range covers them all, with a margin."""
+
 
 @dataclass(frozen=True)
 class CneosFireball:
@@ -82,8 +89,8 @@ class CneosFireball:
     def mass_kg(self) -> float:
         """Mass from the impact energy and the speed, m = 2 E / v^2 [kg] (NaN without a speed).
 
-        CNEOS's impact energy comes from the radiated energy through an empirical efficiency; for Košice it gives
-        about 16 t against 3.5 t from its fragmentation model, so take it as an order of magnitude.
+        CNEOS's impact energy comes from the radiated energy through an empirical efficiency. For falls below
+        about 1 kt this mass is 4.5 to 6 times the independent estimates (:data:`CNEOS_MASS_RANGE`).
         """
         return 2.0 * self.impact_energy_kt * KILOTON_J / self.speed_m_s**2
 
@@ -288,7 +295,8 @@ def case_config(fireball: CneosFireball) -> dict:
     The trajectory is the straight line along the CNEOS velocity through the point of peak brightness (CNEOS
     gives no end of the luminous flight), with assumed errors (:data:`RADIANT_SIGMA_DEG`, :data:`SPEED_SIGMA_M_S`).
     The meteoroid is a generic stony one with the thesis cascade, its mass from the impact energy, and the Monte
-    Carlo varies the mass within a factor 10 and the strength from 0.1 to 10 times the default (docs/wide_priors.md).
+    Carlo varies the mass over :data:`CNEOS_MASS_RANGE` and the strength from 0.1 to 10 times the default
+    (docs/wide_priors.md).
 
     Args:
         fireball (CneosFireball): A located record with a velocity.
@@ -328,14 +336,16 @@ def case_config(fireball: CneosFireball) -> dict:
         "meteoroid": {
             "wide": {
                 "source": f"mass from the CNEOS impact energy ({fireball.impact_energy_kt:g} kt) and speed, "
-                "m = 2E/v^2, an order of magnitude; generic stony meteoroid, sphere drag, the thesis cascade",
+                "m = 2E/v^2: for falls below about 1 kt 4.5 to 6 times the independent estimates "
+                "(docs/screening.md); generic stony meteoroid, sphere drag, the thesis cascade",
                 "mass_kg": round(fireball.mass_kg, 1),
             }
         },
         "monte_carlo": {
-            "source": "wide priors (docs/wide_priors.md): entry mass within a factor 10, strength 0.1-10 times the "
-            "default, both log-uniform; fragment shapes",
-            "mass_factor": [0.1, 10.0],
+            "source": f"wide priors (docs/wide_priors.md): entry mass {CNEOS_MASS_RANGE[0]:g} to "
+            f"{CNEOS_MASS_RANGE[1]:g} times the CNEOS mass (the range of five falls with independent masses, "
+            "docs/screening.md), strength 0.1-10 times the default, both log-uniform; fragment shapes",
+            "mass_factor": list(CNEOS_MASS_RANGE),
             "strength_factor": [0.1, 10.0],
             "fragment_drag_factor": [0.67, 1.33],
         },
