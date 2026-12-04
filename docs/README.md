@@ -39,13 +39,14 @@
 
 ## Review and Validation
 
-9. **[review.md](review.md)** - Review of the thesis model and code, the fix log, and where the strewn field stands
+9. **[status.md](status.md)** - Where MeteorFall stands: accuracy on the five falls and the known gaps, ranked
+10. **[review.md](review.md)** - Review of the thesis model and code, the fix log, and where the strewn field stands
    - Findings R1-R17 and their effect on the results
    - Calibrated fragmentation, the comparison at the finds, the Monte Carlo with sampled inputs
-10. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
-11. **[novo_mesto.md](novo_mesto.md)** - Novo Mesto (2020): an independent test of the dark flight
+11. **[reproduction.md](reproduction.md)** - Verification of the Python port against the original MATLAB code
+12. **[novo_mesto.md](novo_mesto.md)** - Novo Mesto (2020): an independent test of the dark flight
     - MeteorFall against WMPL for the same release and wind (agreement within 300 m)
     - Release points matter more than shape or material; why drag does not explain Hamburg's offset
     - Light curve: MeteorFall's brightness model against the observed curve and MetSim (0.5 mag)
-12. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
+13. **[validation_data.md](validation_data.md)** - Public data of other meteorite falls for cross-checking
     - Ranked falls, asteroids observed before impact, databases and APIs, recommended next falls

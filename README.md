@@ -13,15 +13,21 @@ This repository ports and extends the MATLAB model from the bachelor thesis *Num
 - [x] Fragmentation calibrated on the flares Brown et al. observed; comparison with each recovered meteorite ([review](docs/review.md))
 - [x] ERA5 winds and terrain, fetched automatically ([wind](docs/wind.md), [terrain](docs/terrain.md))
 - [x] Orbit Monte Carlo with NEO group, Tisserand parameter, belt zone and resonances ([origin](docs/origin.md))
-- [x] Falls as data and one script per fall, with a report ([cases](docs/cases.md)); Hamburg and Novo Mesto ([dark-flight test](docs/novo_mesto.md))
+- [x] Falls as data and one script per fall, with a report ([cases](docs/cases.md))
+- [x] Five falls: Hamburg, Košice, Žďár nad Sázavou, Novo Mesto ([dark-flight test](docs/novo_mesto.md)), Saint-Pierre-le-Viger (2023 CX1); accuracy per fall in [status](docs/status.md)
+- [x] Material defaults by meteorite class, with sources ([materials](docs/materials.md))
+- [x] Import from a WMPL trajectory report (`scripts/import_wmpl.py`)
+- [x] Light curve of a simulated fall, tested on Novo Mesto ([light curve](docs/novo_mesto.md#light-curve))
+- [ ] Fit the fragmentation events to an observed light curve
 - [ ] Orbit determination by backward N-body integration with uncertainties
 - [ ] Escape-route probabilities from a NEO population model
-- [ ] More falls from [validation_data.md](docs/validation_data.md), starting with Saint-Pierre-le-Viger (2023 CX1)
+- [ ] Sideways ejection of fragments; separate mass ranges per fragmentation event
 
 ## Documentation
 
 See the [documentation index](docs/README.md). The main pages:
 
+- [Status](docs/status.md): what is validated on the five falls, how well, and the known gaps
 - [Falls as Data and the Analysis of a Fall](docs/cases.md): inputs, `scripts/analyse.py`, the report
 - [Where a Meteoroid Came From](docs/origin.md): how the origin is estimated and for which meteoroids it works
 - [Review and Fix Log](docs/review.md): the thesis model, every fix and where the strewn field stands
@@ -47,6 +53,7 @@ Each fall is a folder `data/<fall>/` with a `case.json` (trajectory, uncertainti
 ```bash
 python scripts/analyse.py hamburg_2018      # downloads missing winds and terrain, runs, writes results/hamburg_2018/
 python scripts/analyse.py novo_mesto_2020
+python scripts/import_wmpl.py <WMPL report> my_fall_2025 --title "My fall (Country) 2025"   # start a new fall
 ```
 
 `results/<fall>/` then holds `report.md` (strewn field, orbit, origin, material, finds; from the template `src/meteorfall/templates/report.md`), `figures/` (strewn field on the terrain, atmospheric flight, orbit, source region, approach animation), `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
@@ -73,7 +80,7 @@ orbit = mf.orbit_from_entry(observation, mf.EarthEphemeris.default())
 print(orbit.as_degrees())
 ```
 
-Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
+Study scripts: `scripts/hamburg_summary.py` (Hamburg against the thesis and Brown et al., the record of each fix), `scripts/novo_mesto_dark_flight.py` (the dark-flight test, [docs/novo_mesto.md](docs/novo_mesto.md)), `scripts/novo_mesto_light_curve.py` (the light-curve test) and `scripts/fetch_era5.py` (ERA5 for any time and place, compared with GFS).
 
 ## License
 
