@@ -68,7 +68,7 @@ So Hamburg's remaining offset comes from something the two falls do not share: t
 
 ## Light Curve
 
-`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $\tau$ of the kinetic energy it loses; the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
+`scripts/novo_mesto_light_curve.py` flies the meteoroid with the authors' nominal MetSim solution (2100 kg at 72 km, ten fragmentation events anchored at their heights) and computes its light curve with `meteorfall.lightcurve`, from the track of each fragment recorded during the integration (`IntegrationSettings(record_tracks=True)`). Each body radiates a fraction $\tau$ of the kinetic energy it loses to the air (the work of the drag and the ablation; gravity's work is not light, issue #10: counted before, it made the top of the curve up to 0.75 mag too faint, and Hamburg's dark above 75 km); the dust of each breakup radiates its kinetic energy in a flare that decays in 0.05 s. The fragmentation is the authors', so this tests the conversion of mass loss into light, not the fragmentation. Heights are above the WGS84 ellipsoid: the data record's (above the geoid) plus N = 46.8 m.
 
 ![Novo Mesto light curve](figures/novo_mesto_light_curve.png)
 
@@ -94,21 +94,21 @@ The light curve is the basis for fitting the fragmentation events of a fall to i
 
 ![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
 
-**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 2 % (2144 kg against 2100 kg), at 0.01 mag rms. This curve is noise-free and made by the same model, so the 2 % tests the method; it is not the uncertainty of a fitted mass (below).
+**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.05 in fraction, and the entry mass within 3 % (2167 kg against 2100 kg), at 0.01 mag rms. This curve is noise-free and made by the same model, so the 3 % tests the method; it is not the uncertainty of a fitted mass (below).
 
 **On the observed curve** (rms 0.30 mag, from 70.6 to 17.8 km):
 
 | | MetSim (the authors' nominal solution) | MeteorFall fit |
 |---|---|---|
-| Entry mass | 2100 kg | 2930 kg |
+| Entry mass | 2100 kg | 2920 kg |
 | Main flare | 35.15 km (96.5 % of the main body), 35.55 km (25 %), 36.85 km (15 %) | 35.10 km (91 %), 35.58 km (46 %), 36.27 km (3 %) |
 | Mass released above 37 km | 9 %, in five events | 6 %, spread over the grid |
-| Lower flares | 29.05 km (25 %), 23.55 km (60 %) | 30.5, 29.5, 28.6 km (5 %, 5 %, 3 %); 23.8 km (19 %); 20.7, 19.5 km (20 %, 16 %) |
+| Lower flares | 29.05 km (25 %), 23.55 km (60 %) | 30.5, 29.5, 28.6 km (5 %, 5 %, 3 %); 23.8 km (19 %); 20.7, 19.5 km (21 %, 15 %) |
 
 - **The main flare is placed where the authors put it**, to 0.05 km, from the light curve alone.
 - **The lower flares are found at about the same heights**, but with smaller fractions, and two more appear at 19.5–20.7 km, where the observed curve stays brighter than MetSim's.
 - **The entry mass is 40 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record), which do not depend on the flight. The light gives about the mass times the luminous efficiency, uncertain by a factor 2 or more, so the fitted mass is uncertain by as much. The ablation coefficient matters less: the releases take up most of a change in it (tests in issue #1).
-- **The end of the light agrees with the observed end.** Below 17.1 km, where the cameras lost the fireball, the fitted model is at most −9.78 mag, 0.75 mag fainter than the last observed points (−10.53 mag). It slows below 3 km/s only at 14.3 km, but that is not what the cameras see.
+- **The end of the light agrees with the observed end.** Below 17.1 km, where the cameras lost the fireball, the fitted model is at most −9.80 mag, 0.73 mag fainter than the last observed points (−10.53 mag). It slows below 3 km/s only at 14.3 km, but that is not what the cameras see.
 - **The mass on the ground is not constrained.** The fitted main body ends with 18 kg, as one body because the fit releases only dust. That end state depends on the assumed luminous efficiency, drag and ablation, which the faint, slow end of the light hardly tests. The recovered stones (48–469 g) stay an independent check and are not fitted.
 - **The deceleration is not fitted.** The WMPL report lists the measured positions along the track, and the fitted body runs ahead of them, by about 2 km at the end. Freeing the drag or the luminous efficiency would absorb that, but either one fits, with very different masses, so the data would not choose between them. The positions come from casual videos, whose timing errors are also possible. Tests and numbers are in issue #1.
 

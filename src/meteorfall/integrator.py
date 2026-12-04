@@ -653,6 +653,19 @@ class CompiledFragmentModel:
             track=Track(*track) if record_track and len(track[0]) else None,
         )
 
+    def drag_accelerations(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
+        """Acceleration by the air alone, shape (3, k) [m/s^2]: the rates without gravity, Coriolis and centrifugal
+        terms. Its work is what the meteor radiates (Ceplecha & ReVelle 2005); gravity's is not (issue #10)."""
+        states = np.ascontiguousarray(states, dtype=np.float64)
+        x, y, z, vx, vy, vz = states[:6]
+        gravity = GM_EARTH / np.sqrt(x * x + y * y + z * z) ** 3
+        other = np.array([
+            -gravity * x + 2.0 * OMEGA_EARTH * vy + OMEGA_EARTH**2 * x,
+            -gravity * y - 2.0 * OMEGA_EARTH * vx + OMEGA_EARTH**2 * y,
+            -gravity * z,
+        ])  # as in _rhs
+        return self.rates(states, drag_factor)[3:6] - other
+
     def rates(self, states: np.ndarray, drag_factor: float = 1.0) -> np.ndarray:
         """Time derivatives of states, shape (7, k), for a fragment with a factor on K."""
         params = self.params.copy()

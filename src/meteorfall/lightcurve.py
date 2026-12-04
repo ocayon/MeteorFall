@@ -185,7 +185,8 @@ def model_light_curve(
         rates = model.rates(states, record.drag_factor)
         velocity, mass = states[3:6], states[6]
         speed = np.linalg.norm(velocity, axis=0)
-        energy_rate = 0.5 * speed**2 * rates[6] + mass * np.einsum("ij,ij->j", velocity, rates[3:6])
+        drag = model.drag_accelerations(states, record.drag_factor)  # gravity's work is not light (#10)
+        energy_rate = 0.5 * speed**2 * rates[6] + mass * np.einsum("ij,ij->j", velocity, drag)
         heights = geodetic_heights(states)
         samples.append((np.flatnonzero(inside), speed, mass, energy_rate, heights))
         weighted_height[inside] += mass * heights
