@@ -103,7 +103,31 @@ class FallObservation:
 
         ra, dec = math.radians(ra_deg), math.radians(dec_deg)
         radiant_gcrs = np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
-        radiant_ecef = ecef_to_gcrs_matrix(self.epoch_utc).T @ radiant_gcrs
+        return self._with_radiant_ecef(ecef_to_gcrs_matrix(self.epoch_utc).T @ radiant_gcrs)
+
+    def with_radiant_azimuth_elevation(self, azimuth_deg: float, elevation_deg: float, at: str = "start") -> "FallObservation":
+        """The same fall on a radiant given as azimuth and elevation (apparent, ground-fixed) at one of its points.
+
+        This is the form of WMPL's reports (radiant at the begin point). The end point stays fixed, as in
+        :meth:`with_apparent_radiant`.
+
+        Args:
+            azimuth_deg (float): Radiant azimuth from north through east [deg].
+            elevation_deg (float): Radiant elevation [deg].
+            at (str): "start" or "end": the point whose local horizon the angles refer to.
+
+        Returns:
+            FallObservation: The observation on the radiant line.
+        """
+        if at not in ("start", "end"):
+            raise ValueError(f"at must be 'start' or 'end', not {at!r}")
+        lat, lon = (self.start_lat_deg, self.start_lon_deg) if at == "start" else (self.end_lat_deg, self.end_lon_deg)
+        az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
+        return self._with_radiant_ecef(
+            enu_to_ecef_vector(math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), math.sin(el), lat, lon)
+        )
+
+    def _with_radiant_ecef(self, radiant_ecef: np.ndarray) -> "FallObservation":
         east, north, up = ecef_to_enu_vector(radiant_ecef, self.end_lat_deg, self.end_lon_deg)
         slope = math.degrees(math.asin(up))
         azimuth = math.degrees(math.atan2(east, north)) % 360.0

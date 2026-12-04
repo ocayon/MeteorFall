@@ -125,7 +125,12 @@ class Case:
 
     @cached_property
     def observation(self) -> FallObservation:
-        """Observed luminous trajectory (on the published apparent radiant, if ``observation.radiant`` is given)."""
+        """Observed luminous trajectory, on the published radiant if ``observation.radiant`` is given.
+
+        The radiant is either the apparent J2000 right ascension and declination (``apparent_ra_deg``,
+        ``apparent_dec_deg``) or the apparent ground-fixed azimuth and elevation at the start or end point
+        (``azimuth_deg``, ``elevation_deg``, ``at``), as in WMPL's reports.
+        """
         entry = self.config["observation"]
         observation = FallObservation(
             name=self.title,
@@ -140,8 +145,12 @@ class Case:
             ground_height_m=entry["ground_height_m"],
         )
         radiant = entry.get("radiant")
-        if radiant is not None:
+        if radiant is not None and "apparent_ra_deg" in radiant:
             observation = observation.with_apparent_radiant(radiant["apparent_ra_deg"], radiant["apparent_dec_deg"])
+        elif radiant is not None:
+            observation = observation.with_radiant_azimuth_elevation(
+                radiant["azimuth_deg"], radiant["elevation_deg"], radiant.get("at", "start")
+            )
         return observation
 
     @property

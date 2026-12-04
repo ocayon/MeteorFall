@@ -59,7 +59,7 @@ ERA5 subsets are matched to the wind times by their hours; a wind time not cover
 |---|---|
 | `title`, `short_reference`, `animation_title`, `site` | Labels for tables, legends and the animation |
 | `description`, `references` | What the fall is, and where the data come from |
-| `observation` | `epoch_utc`, `start` and `end` (`lat_deg`, `lon_deg`, `height_m` above the WGS84 ellipsoid), `entry_speed_m_s`, `ground_height_m` (flat ground where there is no terrain); optional `radiant` (`apparent_ra_deg`, `apparent_dec_deg`, J2000) when the published trajectory is curved: the trajectory is then put on that radiant through the end point, instead of the chord between the two points |
+| `observation` | `epoch_utc`, `start` and `end` (`lat_deg`, `lon_deg`, `height_m` above the WGS84 ellipsoid), `entry_speed_m_s`, `ground_height_m` (flat ground where there is no terrain); optional `radiant`, either `apparent_ra_deg`, `apparent_dec_deg` (J2000) or `azimuth_deg`, `elevation_deg` (apparent, ground-fixed) with `at` (`start` or `end`, the point whose horizon they refer to; WMPL's reports give them at the start): the trajectory is then put on that radiant through the end point, instead of the chord between the two points, which is off the radiant when the published trajectory is curved |
 | `trajectory_uncertainty` | One-sigma `slope_deg`, `azimuth_deg` (of the radiant) and `speed_m_s` |
 | `reference_orbit` (optional) | Published elements as `[value, sigma]`: `a`, `e`, `i`, `raan`, `argp`, `q`, `Q`, `T_J` |
 | `meteoroid` (optional) | Named variants: `mass_kg`, `shape_density_coefficient`, `ablation_coefficient`, `bulk_density_kg_m3`, `strength_pa`, `strength_scaling_exponent`, and `events`. Each event has `height_m` and/or `dynamic_pressure_pa`, `dust_fraction` and `fragment_fraction` ranges, `n_fragments`, optionally `mass_index` and `terminal`. Without events the thesis cascade runs. |
@@ -72,7 +72,7 @@ Every block has a `source` entry, and notes where a value needs explaining.
 
 ## Adding a Fall
 
-1. Create `data/<fall>/case.json`, starting from `hamburg_2018` or `novo_mesto_2020`, with the trajectory and its uncertainties from the paper. Add the fragmentation events of the light curve if they are published.
+1. Create `data/<fall>/case.json`, starting from `hamburg_2018` or `novo_mesto_2020`, with the trajectory and its uncertainties from the paper. Add the fragmentation events of the light curve if they are published. If the fall has a WMPL trajectory report (`*_report.txt`, published by networks such as GMN and in many fall papers), `python scripts/import_wmpl.py <report> <fall> --title "..."` writes the trajectory, the radiant, their errors and WMPL's orbit into the case and copies the report as its source.
 2. Write the finds to `recovered_meteorites.csv` (dates, coordinates and masses only).
 3. Fetch the winds: `python scripts/fetch_era5.py --time <ISO time> --lat <deg> --lon <deg> --output data/<fall>/era5_wind_subset_<date>.npz`. Save the matching near-surface fields with `mf.fetch_arco_era5_surface(...).save(...)`. Fetch one pair of files per pair of hours spanned by the wind times.
 4. Fetch the terrain over the strewn field: `mf.fetch_terrain((lat_s, lat_n), (lon_w, lon_e), geoid_height_m).save("data/<fall>/terrain.npz")`, with the EGM96 geoid height of the site from GeographicLib's GeoidEval.
