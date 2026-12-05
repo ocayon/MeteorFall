@@ -1,9 +1,10 @@
 # The Falls as a Dataset
 
-Five meteorite falls, each with a camera trajectory, published fragmentation or release points, and recovered
+Nine meteorite falls, each with a trajectory, published fragmentation or release points, and recovered
 meteorites with their positions and masses. Each fall is one folder, as JSON and CSV, with the source of every
 value. The files can be used without MeteorFall, for example to test another dark-flight model against the same
-inputs and finds.
+inputs and finds. The first five were used while MeteorFall was built; the last four were added after the model
+was frozen (tag `freeze-2026-12`).
 
 | Fall | Date (UTC) | Meteorite | Finds with positions | Fragmentation | Wind data | Main references | Licence of the data |
 |---|---|---|---|---|---|---|---|
@@ -12,8 +13,12 @@ inputs and finds.
 | [`zdar_nad_sazavou_2014`](zdar_nad_sazavou_2014/README.md) | 2014-12-09 16:16 | L3.9 | 3 | 4 published events | ERA5 | Spurný et al. (2020) | Numbers from the paper |
 | [`novo_mesto_2020`](novo_mesto_2020/README.md) | 2020-02-28 09:30 | L5 | 3 | 4 published release points; light curve | ERA5, WRF profile | Vida et al. (2026) and data record | CC BY 4.0 |
 | [`saint_pierre_le_viger_2023`](saint_pierre_le_viger_2023/README.md) | 2023-02-13 02:59 | L5-6 (asteroid 2023 CX1) | 94 | 2 published release points | ERA5 | Egal et al. (2025) and data record | CC BY 4.0 |
+| [`almahata_sitta_2008`](almahata_sitta_2008/README.md) | 2008-10-07 02:45 | Polymict ureilite (asteroid 2008 TC3) | 623 (9.3 kg) | 3 events at the published heights; trajectory from the asteroid's orbit | ERA5 | Shaddad et al. (2010), Farnocchia et al. (2017), Jenniskens et al. (2009) | Numbers from the papers |
+| [`motopi_pan_2018`](motopi_pan_2018/README.md) | 2018-06-02 16:44 | Howardite (asteroid 2018 LA) | 23 (0.12 kg) | 1 flare at the observed height; stone share assumed | ERA5 | Jenniskens et al. (2021) | Numbers from the paper |
+| [`winchcombe_2021`](winchcombe_2021/README.md) | 2021-02-28 21:54 | CM2 | 10 (0.60 kg) | 11 published events | ERA5 | McMullan et al. (2024) and data record, Russell et al. (2024) | CC BY 4.0 |
+| [`murrili_2015`](murrili_2015/README.md) | 2015-11-27 10:43 | H5 | 1 (1.68 kg) | None: published single body | ERA5 | Sansom et al. (2020), Towner et al. (2022) | Numbers from the papers; Towner et al. CC BY 4.0 |
 
-Full citations: [docs/sources.md](../docs/sources.md#the-five-falls). Cite the fall's papers and data records
+Full citations: [docs/sources.md](../docs/sources.md#the-falls). Cite the fall's papers and data records
 when you use its folder. Finder names are left out of every list of finds.
 
 ## A Fall's Folder
