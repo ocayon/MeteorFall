@@ -1,0 +1,540 @@
+{
+  "title": "Winchcombe (UK) 2021",
+  "short_reference": "McMullan et al. (2024), Russell et al. (2023)",
+  "animation_title": "Winchcombe meteorite fall, 28 February 2021",
+  "site": "Gloucestershire, UK",
+  "description": "CM2 carbonaceous chondrite fall of 2021-02-28, 21:54:15.88 UTC, over Gloucestershire, UK. Seen by 16 cameras of five UK networks (seven used in the trajectory); 13.9 km/s at 41.9 deg slope from 90.6 km to 27.6 km. A 12.5 kg meteoroid that lost most of its mass in eroding fragments at 0.08-0.1 MPa and peaked at 0.59 MPa near 35 km. 602 g recovered at ten sites over an 8.5 km x 0.6 km east-west strip.",
+  "references": [
+    "McMullan, S., Vida, D., Devillepoix, H. A. R., et al. (2024). The Winchcombe fireball - That lucky survivor. MAPS 59, 927-947. doi:10.1111/maps.13977 (CC BY; arXiv:2303.12126, the version read here)",
+    "Devillepoix, H. A. R., McMullan, S., & Vida, D. (2022). Fireball data for the Winchcombe meteorite. Zenodo, doi:10.5281/zenodo.6685719 (CC BY 4.0): WMPL trajectory reports in trajectory.tar",
+    "Russell, S. S., King, A. J., Bates, H. C., et al. (2024, online 2023). Recovery and curation of the Winchcombe (CM2) meteorite. MAPS 59, 973-987. doi:10.1111/maps.13956 (CC BY; open copy eprints.gla.ac.uk/292912 read here)",
+    "King, A. J., et al. (2022). The Winchcombe meteorite, a unique and pristine witness from the outer solar system. Science Advances 8, eabq3925. doi:10.1126/sciadv.abq3925 (cited through McMullan et al.; not opened)"
+  ],
+  "material": {
+    "class": "CM2 carbonaceous chondrite",
+    "cosmic_ray_exposure_age_myr": 0.3,
+    "bulk_density_kg_m3": 2100,
+    "notes": "The model uses the paper's bulk density 2100 kg/m3, chosen from the ablation behaviour; the recovered stones have 2090 kg/m3 from micro-CT (King et al. 2022), the CM class mean is 2180 +- 180 kg/m3 (data/materials.json). Exposure age 0.3 Myr (21Ne) and 0.27 +- 0.08 Myr (26Al), King et al. (2022) as quoted by McMullan et al. The CM class strengths in data/materials.json come partly from this fall's own fragmentation model; they are not used here, because the published events are.",
+    "source": "McMullan et al. (2024), Sects. 3.3 and 4.2, Table 3"
+  },
+  "observation": {
+    "source": "McMullan et al. (2024), Table 2 and the WMPL reports of the Zenodo record (trajectory.tar). Begin and end points: Table 2 = 20210228_215416_trajectory_report_all.txt (all points, including the Hullavington end; 'should be used to determine the final point', README of the record). Radiant and entry speed: 20210228_215416_trajectory_report_initial.txt (points above 35 km, before the end fragments deviated), from which the paper took the radiant of Table 2 and its orbit (Table 5).",
+    "epoch_utc": "2021-02-28T21:54:15.883",
+    "start": {
+      "lat_deg": 51.87097,
+      "lon_deg": -3.109378,
+      "height_m": 90650.63
+    },
+    "end": {
+      "lat_deg": 51.940114,
+      "lon_deg": -2.096335,
+      "height_m": 27603.47
+    },
+    "entry_speed_m_s": 13547.43,
+    "radiant": {
+      "source": "WMPL report _initial, 'Radiant (apparent ground-fixed, epoch of date)': azimuth 263.34209 +- 0.04547 deg (from north through east), elevation 41.91855 +- 0.02881 deg, at the begin point; Table 2 prints 263.342 +- 0.046 and 41.919 +- 0.029. The radiant is the bolide's direction of arrival from the west: it flew east (Table 2's end azimuth 263.906 deg is the same radiant at the end point).",
+      "azimuth_deg": 263.34209,
+      "elevation_deg": 41.91855,
+      "at": "start"
+    },
+    "speed_note": "13547.43 m/s is Vinit of the _initial report in the ground-fixed frame (13.54743 +- 0.00763 km/s), the frame MeteorFall expects. Table 2 prints 13.86 +- 0.01 km/s; that is the dynamic model's initial speed at 180 km (Table 3), not the trajectory's ground-fixed speed (inertial Vinit 13.76453 km/s; _all report ground-fixed 13.61009 km/s). With 13547 m/s the model's geocentric speed can be checked against Table 5 (8123 +- 13 m/s).",
+    "height_note": "The reports' heights are above the EGM96 geoid (their Notes: 'Height (m) is in the EGM96 datum'); the geoid height N is added: +51.94 m at the begin point (90598.69 m in the report), +49.27 m at the end point (27554.20 m) (GeographicLib GeoidEval). The event heights below get N at their place on the track (+49.5 to +50.8 m).",
+    "frame_note": "Checked before any run: Table 2's azimuth and elevation are ground-fixed (caption: 'All values are given in the Earth-fixed system ... recomputed to ground-fixed values'), the case's frame for azimuth/elevation (docs/cases.md). On this radiant through the end point the model's line starts 213 m west of the published begin point (0.09 deg from the chord of the two points, which WMPL fits as a straight line in an inertial frame). At the end point the line comes in from azimuth 264.139 deg, elevation 41.290 deg; the paper's own dark-flight configuration (trajectory.tar) starts from 264.143 deg and 41.296 deg (zenith angle 48.704 deg, azimuth of motion 84.143 deg). Table 2's end values (263.906, 41.530 deg) differ by 0.3 deg from both.",
+    "position_errors_note": "Table 2, one sigma: begin 15.3 m (lat), 8.8 m (lon), 20 m (height); end 16.2 m, 5.6 m, 15 m. MeteorFall does not move the end point in its Monte Carlo.",
+    "ground_height_m": 349.27,
+    "ground_height_note": "Flat-ground fallback only: 300 m, the ground level of the paper's dark-flight configuration (darkflight_config...cfg in trajectory.tar), taken as above the geoid, plus N = +49.27 m. The terrain grid replaces it."
+  },
+  "trajectory_uncertainty": {
+    "source": "McMullan et al. (2024), Table 2, one sigma: radiant azimuth 0.046 deg, altitude 0.029 deg, speed 0.01 km/s",
+    "slope_deg": 0.029,
+    "azimuth_deg": 0.046,
+    "speed_m_s": 10.0
+  },
+  "reference_orbit": {
+    "source": "McMullan et al. (2024), Table 5: pre-encounter elements, heliocentric ecliptic J2000, 1 sigma formal (the same as the WMPL _initial report). Geocentric radiant 56.638 +- 0.017 deg, +17.713 +- 0.069 deg; v_g 8123 +- 13 m/s; last perihelion 2021 Feb 22.446 +- 0.015.",
+    "a": [
+      2.5855,
+      0.0077
+    ],
+    "e": [
+      0.6183,
+      0.0011
+    ],
+    "i": [
+      0.46,
+      0.014
+    ],
+    "raan": [
+      160.1955,
+      0.0014
+    ],
+    "argp": [
+      351.798,
+      0.018
+    ],
+    "q": [
+      0.986839,
+      1.2e-05
+    ],
+    "Q": [
+      4.184,
+      0.015
+    ],
+    "T_J": [
+      3.1207,
+      0.0056
+    ]
+  },
+  "meteoroid": {
+    "published": {
+      "source": "McMullan et al. (2024), Tables 3 and 4 (semi-empirical fragmentation model of Borovicka et al. 2013, fitted to the light curve and the lag). Entry mass 12.5 kg; bulk density 2100 kg/m3; ablation coefficient 0.005 kg/MJ = 5e-9 s2/m2 (the paper uses < 0.0001 kg/MJ above 66 km, which meteorfall cannot represent; the mass lost there is small either way). K = Gamma A rho^(-2/3) with A = 1.21 and Gamma = 0.8, the paper's drag factor for 66-35 km where all events lie: 0.8 x 1.21 x 2100^(-2/3) = 0.005903 (1.38 x a sphere's K at 2100 kg/m3 in meteorfall's units). The paper uses Gamma = 1.0 above 66 km and 0.55 below 35.1 km; meteorfall has one K per body, so the main body keeps Gamma = 0.8 through the rest of its flight and its dark flight. Events at the paper's heights (+ N). The nine eroding fragments (EF) are meteorfall eroding fragments with the paper's erosion coefficients and the apparent ablation coefficient 0.04 kg/MJ the paper gave released fragments (Sect. 3.4); their grains (<= 1 g) are not flown as stones. The three single-body fragments (F) of the last event keep the meteoroid's 5e-9 s2/m2: meteorfall has no separate ablation coefficient for shed fragments (the paper: 0.04 kg/MJ). Not fitted to the finds.",
+      "mass_kg": 12.5,
+      "shape_density_coefficient": 0.005903,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 2100.0,
+      "events": [
+        {
+          "source": "Table 4, 2.71 s, 65.30 km, 13.80 km/s, 0.025 MPa: main 12.50 kg -> new eroding fragment (EF) of 0.2 % (0.025 kg), erosion coefficient 1.5 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.83 m.",
+          "height_m": 65350.8,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.002,
+            0.002
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1.5e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.06 s, 62.00 km, 13.78 km/s, 0.040 MPa: main 12.45 kg -> new eroding fragment (EF) of 1 % (0.124 kg), erosion coefficient 1 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.68 m.",
+          "height_m": 62050.7,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.01,
+            0.01
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.39 s, 59.00 km, 13.73 km/s, 0.059 MPa: main 12.29 kg -> new eroding fragment (EF) of 1.5 % (0.184 kg), erosion coefficient 1 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.54 m.",
+          "height_m": 59050.5,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.015,
+            0.015
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.68 s, 56.25 km, 13.68 km/s, 0.083 MPa: main 12.06 kg -> new eroding fragment (EF) of 36 % (4.341 kg), erosion coefficient 0.1 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +50.42 m.",
+          "height_m": 56300.4,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.36,
+            0.36
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.69 s, 56.20 km, 13.68 km/s, 0.084 MPa: main 7.72 kg -> new eroding fragment (EF) of 46 % (3.55 kg), erosion coefficient 0.8 kg/MJ, grains 1e-5 to 1e-3 kg. Height + N = +50.41 m.",
+          "height_m": 56250.4,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.46,
+            0.46
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 8e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.58 s, 48.00 km, 13.22 km/s, 0.214 MPa: main 4.04 kg -> new eroding fragment (EF) of 20 % (0.808 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +50.05 m.",
+          "height_m": 48050.1,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.2,
+            0.2
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.81 s, 46.00 km, 13.00 km/s, 0.265 MPa: main 3.19 kg -> new eroding fragment (EF) of 30 % (0.956 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +49.97 m.",
+          "height_m": 46050.0,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.3,
+            0.3
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.98 s, 44.50 km, 12.78 km/s, 0.307 MPa: main 2.20 kg -> new eroding fragment (EF) of 30 % (0.66 kg), erosion coefficient 0.1 kg/MJ, grains 1e-6 to 1e-4 kg. Height + N = +49.90 m.",
+          "height_m": 44549.9,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.3,
+            0.3
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 5.42 s, 40.80 km, 11.94 km/s, 0.428 MPa: main 1.46 kg -> new eroding fragment (EF) of 37 % (0.541 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3; meteorites up to 1e-3 kg kg. Height + N = +49.75 m.",
+          "height_m": 40849.8,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.37,
+            0.37
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 6.19 s, 35.10 km, 9.45 km/s, 0.584 MPa: main 0.81 kg -> dust ejection (D) of 28.0 % (0.226 kg), grains 1e-5 to 1e-3 kg. Height + N = +49.53 m.",
+          "height_m": 35149.5,
+          "dust_fraction": [
+            0.28,
+            0.28
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0
+        },
+        {
+          "source": "Table 4, 6.23 s, 34.90 km, 9.35 km/s, 0.591 MPa: main 0.58 kg -> '3 x F', 25.0 %, 0.144 kg (three single-body fragments). Read as 0.144 kg for the three together, as the table's own mass bookkeeping requires: in every other row the kg column is the mass leaving the main body, the main column follows from it row by row, and the main body ends at 0.35 kg ('End', 25.31 km), which needs about 0.44 kg left after this event. The 'Meteorites' entry '3 x 0.12' kg and the text ('three ~100 g fragments') do not fit this reading (3 x 0.12 + 0.35 = 0.71 kg > 0.58 kg); variant 'three_fragments_each_25pct' takes the other reading. mass_index 20 makes the three fragments nearly equal (the table gives one mass for the three; meteorfall sheds them on a power law). Height + N = +49.52 m.",
+          "height_m": 34949.5,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.25,
+            0.25
+          ],
+          "n_fragments": 3,
+          "mass_index": 20.0
+        }
+      ]
+    },
+    "three_fragments_each_25pct": {
+      "source": "As 'published', but '3 x F, 25.0 %, 0.144 kg' read as three fragments of 0.144 kg each (75 % of the main body), which matches the 'Meteorites' entry '3 x 0.12' kg and the text, but leaves the main body 0.146 kg instead of the 0.44 kg needed for the 'End' mass of 0.35 kg. Decided before any comparison with the finds.",
+      "mass_kg": 12.5,
+      "shape_density_coefficient": 0.005903,
+      "ablation_coefficient": 5e-09,
+      "bulk_density_kg_m3": 2100.0,
+      "events": [
+        {
+          "source": "Table 4, 2.71 s, 65.30 km, 13.80 km/s, 0.025 MPa: main 12.50 kg -> new eroding fragment (EF) of 0.2 % (0.025 kg), erosion coefficient 1.5 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.83 m.",
+          "height_m": 65350.8,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.002,
+            0.002
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1.5e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.06 s, 62.00 km, 13.78 km/s, 0.040 MPa: main 12.45 kg -> new eroding fragment (EF) of 1 % (0.124 kg), erosion coefficient 1 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.68 m.",
+          "height_m": 62050.7,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.01,
+            0.01
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.39 s, 59.00 km, 13.73 km/s, 0.059 MPa: main 12.29 kg -> new eroding fragment (EF) of 1.5 % (0.184 kg), erosion coefficient 1 kg/MJ, grains 1e-9 to 1e-8 kg. Height + N = +50.54 m.",
+          "height_m": 59050.5,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.015,
+            0.015
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-06,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.68 s, 56.25 km, 13.68 km/s, 0.083 MPa: main 12.06 kg -> new eroding fragment (EF) of 36 % (4.341 kg), erosion coefficient 0.1 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +50.42 m.",
+          "height_m": 56300.4,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.36,
+            0.36
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 3.69 s, 56.20 km, 13.68 km/s, 0.084 MPa: main 7.72 kg -> new eroding fragment (EF) of 46 % (3.55 kg), erosion coefficient 0.8 kg/MJ, grains 1e-5 to 1e-3 kg. Height + N = +50.41 m.",
+          "height_m": 56250.4,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.46,
+            0.46
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 8e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.58 s, 48.00 km, 13.22 km/s, 0.214 MPa: main 4.04 kg -> new eroding fragment (EF) of 20 % (0.808 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +50.05 m.",
+          "height_m": 48050.1,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.2,
+            0.2
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.81 s, 46.00 km, 13.00 km/s, 0.265 MPa: main 3.19 kg -> new eroding fragment (EF) of 30 % (0.956 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3 kg. Height + N = +49.97 m.",
+          "height_m": 46050.0,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.3,
+            0.3
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 4.98 s, 44.50 km, 12.78 km/s, 0.307 MPa: main 2.20 kg -> new eroding fragment (EF) of 30 % (0.66 kg), erosion coefficient 0.1 kg/MJ, grains 1e-6 to 1e-4 kg. Height + N = +49.90 m.",
+          "height_m": 44549.9,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.3,
+            0.3
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 1e-07,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 5.42 s, 40.80 km, 11.94 km/s, 0.428 MPa: main 1.46 kg -> new eroding fragment (EF) of 37 % (0.541 kg), erosion coefficient 0.05 kg/MJ, grains 1e-4 to 1e-3; meteorites up to 1e-3 kg kg. Height + N = +49.75 m.",
+          "height_m": 40849.8,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0,
+          "eroding_fraction": [
+            0.37,
+            0.37
+          ],
+          "n_eroding": 1,
+          "erosion_coefficient": 5e-08,
+          "eroding_ablation_coefficient": 4e-08
+        },
+        {
+          "source": "Table 4, 6.19 s, 35.10 km, 9.45 km/s, 0.584 MPa: main 0.81 kg -> dust ejection (D) of 28.0 % (0.226 kg), grains 1e-5 to 1e-3 kg. Height + N = +49.53 m.",
+          "height_m": 35149.5,
+          "dust_fraction": [
+            0.28,
+            0.28
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 0
+        },
+        {
+          "source": "As 'published', but '3 x F, 25.0 %, 0.144 kg' read as three fragments of 0.144 kg each (75 % of the main body), which matches the 'Meteorites' entry '3 x 0.12' kg and the text, but leaves the main body 0.146 kg instead of the 0.44 kg needed for the 'End' mass of 0.35 kg. Decided before any comparison with the finds.",
+          "height_m": 34949.5,
+          "dust_fraction": [
+            0.0,
+            0.0
+          ],
+          "fragment_fraction": [
+            0.75,
+            0.75
+          ],
+          "n_fragments": 3,
+          "mass_index": 20.0
+        }
+      ]
+    }
+  },
+  "monte_carlo": {
+    "source": "Event heights: +-300 m, as for Hamburg and Zdar; the paper gives no error for its manual model (Sect. 3.4); its event times are printed to 0.01 s, i.e. about 90 m in height at 9 km/s vertical speed. Entry mass not drawn (no error published). Fragment shapes: 1.0-2.0 times a sphere's K, the project's standard range (issue #43). Wind error: the default. Not fitted to the finds.",
+    "event_height_offset_m": [
+      -300.0,
+      300.0
+    ],
+    "fragment_drag_factor_sphere": [
+      1.0,
+      2.0
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2021-02-28T21:54:15.883"
+    ],
+    "times_note": "The fall time (ERA5, the default). The paper used WRF v4.0 runs started at 06, 12 and 18 UTC (the 12 UTC profile at the end point for the dark flight, Sect. 5.1); the profile is in atmospheric_data.tar (677 MB) of the Zenodo record, not fetched. Winds were light: at most 10 m/s from the east near 0.4 km (Fig. 11)."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}

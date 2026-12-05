@@ -1,0 +1,14 @@
+# Winchcombe meteorite finds, Russell et al. (2024, online 2023), MAPS 59, 973-987, Table 1. doi:10.1111/maps.13956 (CC BY).
+# Finder names omitted. Coordinates as published, to 0.001 deg "to preserve privacy of homeowners" (about +-56 m north-south
+# and +-34 m east-west). Mass is the total recovered at the site (g). Date is the (first) recovery date; the fall was 2021-02-28.
+date,lat_deg,lon_deg,mass_g,note
+2021-03-01,51.951,-1.976,319.5,Winchcombe driveway/lawn: the main mass, shattered on impact; collected 1-7 March (206.5 + 49.7 + 39.5 + 23.0 + 0.8 g)
+2021-03-01,51.951,-1.976,20.6,Winchcombe neighbouring driveway: largest single stone 17.2 g; it bounced about 10 m from the main impact site
+2021-03-02,51.942,-2.047,11.2,Woodmancote lawn
+2021-03-05,51.945,-2.043,20.1,Woodmancote driveway: fragmented on impact (largest piece 13.7 g)
+2021-03-06,51.950,-2.012,160.1,Rushbury House field (largest piece 152.0 g)
+2021-03-16,51.941,-2.089,16.5,Solar farm field (largest piece 7.5 g)
+2021-03-21,51.941,-2.045,12.0,Woodmancote grass verge: half stone
+2021-03-23,51.942,-2.069,17.5,Bishop's Cleeve park: broken in two
+2021-03-25,51.943,-2.063,19.2,Bishop's Cleeve grass verge: driven over
+2021-04-01,51.943,-2.073,5.2,Bishop's Cleeve footpath
