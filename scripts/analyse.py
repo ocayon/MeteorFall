@@ -2,7 +2,7 @@
 
 Reads ``data/<fall>/case.json`` (see docs/cases.md for the inputs: the minimum
 is the observed trajectory), downloads the ERA5 winds and the terrain it does
-not have yet, runs the Monte Carlo and the orbit, and writes a clean folder:
+not have yet, runs the Monte Carlo and the orbit, and writes (replacing the files of an earlier analysis, keeping other files):
 
     results/<fall>/report.md         the report, from src/meteorfall/templates/report.md
     results/<fall>/figures/          strewn field on the terrain, atmospheric flight, orbit,
@@ -17,12 +17,11 @@ not have yet, runs the Monte Carlo and the orbit, and writes a clean folder:
 """
 
 import argparse
-import shutil
 import sys
 import time
 
 import meteorfall as mf
-from meteorfall.analysis import AnalysisOptions, make_figures, render_report, run_analysis, save_results
+from meteorfall.analysis import FIGURES, AnalysisOptions, make_figures, render_report, run_analysis, save_results
 from meteorfall.case import RESULTS_DIR
 
 
@@ -43,12 +42,16 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def clean(folder) -> None:
-    """Empty a results folder so it holds only this analysis (the folder itself may be open elsewhere)."""
-    if not folder.exists():
-        return
-    for path in folder.iterdir():
+    """Remove the files a previous analysis wrote, so stale figures do not linger.
+
+    Only the analysis's own outputs go: files other scripts keep in the folder (e.g. the
+    light-curve fit of Saint-Pierre-le-Viger) stay.
+    """
+    outputs = [folder / "report.md", folder / "results.npz", folder / "summary.json"]
+    outputs += [folder / "figures" / name for name in FIGURES.values()]
+    for path in outputs:
         try:
-            shutil.rmtree(path) if path.is_dir() else path.unlink()
+            path.unlink(missing_ok=True)
         except OSError as error:
             print(f"  could not remove {path.name}: {error}")
 

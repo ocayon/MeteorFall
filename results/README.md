@@ -7,15 +7,18 @@ how to read the numbers, and the known gaps, in [docs/status.md](../docs/status.
 
 ![The five strewn fields against the meteorites found](../docs/figures/readme_falls.png)
 
-| Fall | Meteorite | Strewn field from | Finds covered (within 250 m) | Orbit against the published one | Reference |
-|---|---|---|---|---|---|
-| [Košice (Slovakia) 2010](#kosice-2010) | H5 | full flight | 74 of 76 | a, e, i, ω within 0.1σ; Ω +0.006° | Borovička et al. (2013), Tóth et al. (2015) |
-| [Saint-Pierre-le-Viger (France) 2023](#saint-pierre-le-viger-2023) | L5-6 | dark flight from release | 61 of 93 | a, e, i, ω within 0.9σ; Ω -0.086° | Egal et al. (2025) |
-| [Hamburg (Michigan) 2018](#hamburg-2018) | H4 | full flight | 19 of 22 | a, e, i, ω within 0.1σ; Ω -0.008° | Brown et al. (2019) |
-| [Žďár nad Sázavou (Czech Republic) 2014](#zdar-nad-sazavou-2014) | L3.9 | full flight | 3 of 3 | a, e, i, ω within 1.1σ; Ω +0.004° | Spurný et al. (2020) |
-| [Novo Mesto (Slovenia) 2020](#novo-mesto-2020) | L5 | dark flight from release | 3 of 3 | a, e, i, ω within 2.0σ; Ω -0.014° | Vida et al. (2026) |
+| Fall | Meteorite | Strewn field from | Finds | Runs with a stone at a find | Orbit against the published one | Reference |
+|---|---|---|---|---|---|---|
+| [Košice (Slovakia) 2010](#kosice-2010) | H5 | full flight | 76 | 37 % | a, e, i, ω within 0.1σ; Ω +0.006° | Borovička et al. (2013), Tóth et al. (2015) |
+| [Saint-Pierre-le-Viger (France) 2023](#saint-pierre-le-viger-2023) | L5-6 | dark flight from release | 93 | 14 % | a, e, i, ω within 0.9σ; Ω -0.086° | Egal et al. (2025) |
+| [Hamburg (Michigan) 2018](#hamburg-2018) | H4 | full flight | 22 | 20 % | a, e, i, ω within 0.1σ; Ω -0.008° | Brown et al. (2019) |
+| [Žďár nad Sázavou (Czech Republic) 2014](#zdar-nad-sazavou-2014) | L3.9 | full flight | 3 | 10 % | a, e, i, ω within 1.1σ; Ω +0.004° | Spurný et al. (2020) |
+| [Novo Mesto (Slovenia) 2020](#novo-mesto-2020) | L5 | dark flight from release | 3 | 17 % | a, e, i, ω within 2.0σ; Ω -0.014° | Vida et al. (2026) |
 
-"Finds covered" counts the finds of 1 g or more that have a model stone of any mass within 250 m in some run.
+"Runs with a stone at a find" is the share of the 1000 runs that put a model stone of any mass within 250 m of a
+find of 1 g or more, averaged over the finds. It replaces the count of finds covered in some run: with the wind
+error drawn per run (#4) the runs together reach every find, so that count no longer separates a good field
+from a bad one.
 The orbit column gives the largest offset of a, e, i and ω from the published orbit, in sigmas of the model's orbit
 clones and the published orbit added in quadrature, and the offset of the node Ω,
 which the published orbits know to better than 0.001° ([status.md](../docs/status.md)).
@@ -33,7 +36,7 @@ H5 chondrite fall of 2010-02-28, 22:24:47 UTC, near Košice, eastern Slovakia, u
 
 - Model: meteoroid 'published', ERA5 wind, terrain, 1000 runs with sampled inputs.
 - On the ground per run: 77 stones of 1 g or more, 10.2 kg in all.
-- Finds of 1 g or more with a model stone within 250 m: 74 of 76.
+- Finds of 1 g or more: 76; runs with a model stone within 250 m of a find: 37 % on average.
 - Orbit: Apollo, a = 2.711 AU, e = 0.647, i = 2.01°; largest offset from Borovička et al. (2013), Tóth et al. (2015) in a, e, i, ω: 0.1σ (largest in i).
 
 ![Strewn field of Košice (Slovakia) 2010: model stones against the finds](kosice_2010/figures/strewn_field.png)
@@ -46,7 +49,7 @@ L5-6 chondrite fall of 2023-02-13, 02:59 UTC, Seine-Maritime, Normandy, from ast
 
 - Model: 80 stones per run from 2 published release points, ERA5 wind, terrain, 1000 runs.
 - On the ground per run: 80 stones of 1 g or more, 58.1 kg in all.
-- Finds of 1 g or more with a model stone within 250 m: 61 of 93.
+- Finds of 1 g or more: 93; runs with a model stone within 250 m of a find: 14 % on average.
 - Orbit: Apollo, a = 1.635 AU, e = 0.437, i = 3.43°; largest offset from Egal et al. (2025) in a, e, i, ω: 0.9σ (largest in ω).
 
 ![Strewn field of Saint-Pierre-le-Viger (France) 2023: model stones against the finds](saint_pierre_le_viger_2023/figures/strewn_field.png)
@@ -59,7 +62,7 @@ H4 chondrite fall of 2018-01-17, 01:08 UTC, Livingston County, Michigan. Video t
 
 - Model: meteoroid 'calibrated', ERA5 wind, terrain, 1000 runs with sampled inputs.
 - On the ground per run: 78 stones of 1 g or more, 2.1 kg in all.
-- Finds of 1 g or more with a model stone within 250 m: 19 of 22.
+- Finds of 1 g or more: 22; runs with a model stone within 250 m of a find: 20 % on average.
 - Orbit: Apollo, a = 2.725 AU, e = 0.660, i = 0.60°; largest offset from Brown et al. (2019) in a, e, i, ω: 0.1σ (largest in e).
 
 ![Strewn field of Hamburg (Michigan) 2018: model stones against the finds](hamburg_2018/figures/strewn_field.png)
@@ -72,7 +75,7 @@ L3.9 chondrite fall of 2014-12-09, 16:16:45.6-54.8 UTC, Bohemian-Moravian Highla
 
 - Model: meteoroid 'published', ERA5 wind, terrain, 1000 runs with sampled inputs.
 - On the ground per run: 155 stones of 1 g or more, 2.0 kg in all.
-- Finds of 1 g or more with a model stone within 250 m: 3 of 3.
+- Finds of 1 g or more: 3; runs with a model stone within 250 m of a find: 10 % on average.
 - Orbit: Apollo, a = 2.094 AU, e = 0.679, i = 2.80°; largest offset from Spurný et al. (2020) in a, e, i, ω: 1.1σ (largest in ω).
 
 ![Strewn field of Žďár nad Sázavou (Czech Republic) 2014: model stones against the finds](zdar_nad_sazavou_2014/figures/strewn_field.png)
@@ -85,7 +88,7 @@ L5 chondrite fall of 2020-02-28, 09:30 UTC, south-eastern Slovenia, in daylight.
 
 - Model: 43 stones per run from 4 published release points, ERA5 wind, terrain, 1000 runs.
 - On the ground per run: 43 stones of 1 g or more, 43.1 kg in all.
-- Finds of 1 g or more with a model stone within 250 m: 3 of 3.
+- Finds of 1 g or more: 3; runs with a model stone within 250 m of a find: 17 % on average.
 - Orbit: Apollo, a = 1.462 AU, e = 0.610, i = 8.72°; largest offset from Vida et al. (2026) in a, e, i, ω: 2.0σ (largest in ω).
 
 ![Strewn field of Novo Mesto (Slovenia) 2020: model stones against the finds](novo_mesto_2020/figures/strewn_field.png)

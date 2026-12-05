@@ -1,23 +1,26 @@
 # Status: What Is Validated, and How Well
 
 One page on where MeteorFall stands. The numbers come from `results/<fall>/` (1000 Monte Carlo runs and
-10 000 orbit clones per fall, ERA5 winds, terrain), all five re-run on 2026-12-04 after the wind profiles were
-raised to the ellipsoid (#16) and the event pressure factor was fixed (#13). These moved the numbers by at most
-0.02 km along the track and one find of Saint-Pierre-le-Viger; Hamburg's luminous end moved from 20.8 to
-19.5 km (observed 19.7 km). How each fall is set up is in its
-`data/<fall>/README.md`.
+10 000 orbit clones per fall, ERA5 winds, terrain), all five re-run on 2026-12-05 after phase A: one wind error
+per run for the whole profile (#4), ERA5 up to 1 hPa (#40), fragment drag in sphere units (#43) and a dispersion
+floor at separation (#3). The wind error widens the fields 1.2–6 times sideways; Žďár's stones moved 4.5 km
+up-track, away from its finds (#43); the other medians moved by at most 0.6 km. The orbits did not change. This
+state of the model is frozen (tag `freeze-2026-12`): new falls are added without tuning it. How each fall is set
+up is in its `data/<fall>/README.md`.
 
 ## The Five Falls
 
-| Fall | Strewn field from | Finds compared | Finds with a model stone within 250 m | Model mass at the finds (median) | Median along track, model / finds |
+| Fall | Strewn field from | Finds compared | Runs with a model stone at a find | Model mass at the finds (median) | Median along track, model / finds |
 |---|---|---|---|---|---|
-| Hamburg 2018 (H4) | Full flight, flares at the observed heights | 22 | 86 % | 4.7 × found | −3.92 / −0.53 km |
-| Košice 2010 (H5) | Full flight, 8 published fragmentation events | 76 | 97 % | 4.7 × found | +6.07 / +6.23 km |
-| Žďár nad Sázavou 2014 (L3.9) | Full flight, 4 published fragmentation events | 3 | 100 % | 0.8 × found | −9.89 / +1.39 km |
-| Novo Mesto 2020 (L5) | 4 published release points | 3 | 100 % | 0.3 × found | −5.65 / −5.43 km |
-| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 66 % | 1.6 × found | +8.48 / +6.30 km |
+| Hamburg 2018 (H4) | Full flight, flares at the observed heights | 22 | 20 % | 3.2 × found | −3.97 / −0.53 km |
+| Košice 2010 (H5) | Full flight, 8 published fragmentation events | 76 | 37 % | 1.5 × found | +6.67 / +6.23 km |
+| Žďár nad Sázavou 2014 (L3.9) | Full flight, 4 published fragmentation events | 3 | 10 % | 2.5 × found | −14.37 / +1.39 km |
+| Novo Mesto 2020 (L5) | 4 published release points | 3 | 17 % | 0.2 × found | −5.56 / −5.43 km |
+| Saint-Pierre-le-Viger 2023 (L5-6) | 2 published release points | 93 | 14 % | 1.5 × found | +8.43 / +6.30 km |
 
-"Within 250 m" counts a find as covered if any run puts a model stone of any mass there. The model mass at a
+"Runs with a model stone at a find" is the share of the 1000 runs that put a model stone of any mass within
+250 m of a find, averaged over the finds. It replaces the share of finds covered in some run, which is now 100 %
+for all five falls: with a wind error per run, the runs together reach every find. The model mass at a
 find is the median mass of the model stones within 250 m of it. The medians along the track compare stones in
 the mass range of the finds, so with few finds (Žďár, Novo Mesto) they mostly show where the finds happen to be.
 
@@ -63,18 +66,22 @@ mass to 5 % ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
    median masses match (Hamburg 10 g model against 17 g found, Košice 8 g against 9 g). The field is sorted by
    mass, so a shifted field puts heavier stones where the finds are. Hamburg: the model puts stones of the
    found masses about 2 km up-track of where they were found. Košice: along the track the masses match, but
-   the small stones drift 0.3–0.8 km too far sideways (the lighter, the further), which points to the ERA5
-   crosswind; with the Poprad radiosonde the paper used, the ratio is 2.1 instead of 5. The report now shows
-   masses and positions separately (section 4). Sampling the wind uncertainty: [#4](https://github.com/ocayon/MeteorFall/issues/4).
-3. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
+   the small stones lie about 0.5 km too far sideways, which points to the ERA5 crosswind. The wind error per
+   run (#4) lowered Košice's ratio from 4.7 to 1.5 by spreading the field, not by moving it. The report shows
+   masses and positions separately (section 4). An ERA5 ensemble for the wind: [#4](https://github.com/ocayon/MeteorFall/issues/4).
+3. **Žďár's fragments with sphere drag.** Since fragment drag is counted in sphere units (#43, 1–2 times a
+   sphere), the stones of the found masses land 5.8 km up-track of Žďár's three finds, against 1.0 km before;
+   the share of runs with a stone at a find fell from 50 % to 10 %. The finds want less drag than a sphere, or
+   later fragmentation. Hamburg and Košice moved much less. Left as it is for the freeze.
+4. **Fragments thrown sideways.** About 30 small finds of Saint-Pierre-le-Viger lie 0.5–1 km north of the
    model's band; the paper explains them with ejection up to 5° at the flare. The model has none ([#3](https://github.com/ocayon/MeteorFall/issues/3)).
-4. **Erosion is in the forward model, not yet in the fit.** Eroding fragments and flying grains reproduce
+5. **Erosion is in the forward model, not yet in the fit.** Eroding fragments and flying grains reproduce
    MetSim's Novo Mesto light curve to 0.2–0.25 mag at all heights ([light curve](novo_mesto.md#eroding-fragments)).
    The release fit still releases dust at once with a short flare ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
-5. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets ([#6](https://github.com/ocayon/MeteorFall/issues/6)).
-6. **The end point of the trajectory is not varied** in the Monte Carlo (only the radiant and speed); for
+6. **The orbit's node at low inclination.** A numerical (N-body) orbit would remove the 0.01–0.09° offsets ([#6](https://github.com/ocayon/MeteorFall/issues/6)).
+7. **The end point of the trajectory is not varied** in the Monte Carlo (only the radiant and speed); for
    Košice its error is about ±1 km ([#5](https://github.com/ocayon/MeteorFall/issues/5)).
-7. **Escape routes** (which part of the asteroid belt the meteoroid came from, with probabilities) need a
+8. **Escape routes** (which part of the asteroid belt the meteoroid came from, with probabilities) need a
    near-Earth-object population model ([origin.md](origin.md), [#7](https://github.com/ocayon/MeteorFall/issues/7)).
 
 Output for searching a fresh fall (a GFS default wind and a KML/GPX export) is [#8](https://github.com/ocayon/MeteorFall/issues/8).
@@ -100,3 +107,4 @@ What has been built, in order, from the thesis port to now. Planned work is in t
 - [x] Eroding fragments and flying grains in the forward model, as MetSim's; MetSim's Novo Mesto light curve reproduced ([erosion](novo_mesto.md#eroding-fragments))
 - [x] Camera trajectories for screened fireballs: GMN and UKMON searched automatically, other networks listed with their access route ([screening](screening.md#camera-trajectories-gmn-and-ukmon))
 - [x] Fireball found and tracked in videos, tested on the open Ådalen videos ([video](video.md)); calibration and triangulation are left to the networks and WMPL ([#30](https://github.com/ocayon/MeteorFall/issues/30))
+- [x] Phase A re-run of the five falls; model frozen for new falls (tag `freeze-2026-12`)
