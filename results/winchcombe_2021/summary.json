@@ -1,0 +1,103 @@
+{
+  "fall": "winchcombe_2021",
+  "title": "Winchcombe (UK) 2021",
+  "mode": "full flight",
+  "configuration": "meteoroid 'published', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 2.585080549039476,
+    "e": 0.6182664088496218,
+    "i_deg": 0.46012481047006526,
+    "raan_deg": 160.3569851117675,
+    "argp_deg": 351.63616899217055,
+    "q_au": 0.9868120813978306,
+    "aphelion_au": 4.183349016681122,
+    "tisserand_jupiter": 3.120653664051485,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 8.122329537077098,
+    "geocentric_radiant_ra_dec_deg": [
+      56.64203120754015,
+      17.712978118712225
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "middle": 1.0
+    },
+    "tisserand_median": 3.1205811697994585,
+    "tisserand_std": 0.0072304274200627365,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 2.5851774245391823,
+      "std": 0.010041585019141201
+    },
+    "e": {
+      "median": 0.6182805069313861,
+      "std": 0.001477943256812173
+    },
+    "i": {
+      "median": 0.4601719922515529,
+      "std": 0.009129660444506865
+    },
+    "raan": {
+      "median": 160.3569736221745,
+      "std": 0.0022216669335417293
+    },
+    "argp": {
+      "median": 351.63616368306356,
+      "std": 0.027128095609478018
+    },
+    "q": {
+      "median": 0.9868121494769573,
+      "std": 2.279087454484153e-05
+    },
+    "Q": {
+      "median": 4.183549517729508,
+      "std": 0.020083048543462243
+    },
+    "T_J": {
+      "median": 3.1205811697994585,
+      "std": 0.007307498360502762
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 4.779,
+    "ground_mass_per_run_kg": 0.4713249866144159,
+    "largest_fragment_kg": 0.35287577632088724,
+    "mass_range_kg": [
+      0.001,
+      0.3195
+    ],
+    "median_along_km": 1.712271861068865,
+    "mean_cross_km": 0.17249277700179536,
+    "cross_spread_km": 0.6898277529389497,
+    "along_km_per_decade": 3.7728174155034373,
+    "representative_run": 855,
+    "sensitivity": {
+      "azimuth_offset_deg": -0.05304407540857421,
+      "event_height_offset_m": 0.07367467041041775,
+      "slope_offset_deg": 0.04522534268073938,
+      "speed_offset_m_s": 0.043290336297738805,
+      "wind_east_offset_m_s": 0.6304695670159652,
+      "wind_north_offset_m_s": 0.09136523350126577,
+      "wind_speed_factor": -0.051387797373138346,
+      "run-to-run spread of the median along-track position [km]": 0.935568985674487
+    }
+  },
+  "luminous_end_km": 28.17637813031627,
+  "finds": {
+    "n_compared": 10,
+    "covered_fraction": 0.7,
+    "mean_hit_fraction": 0.0429,
+    "median_log10_mass_ratio": -0.3729906155082472,
+    "found_median_mass_kg": 0.018349999999999998,
+    "model_median_mass_kg": 0.03914853168587698,
+    "along_offset_of_found_masses_km": -1.3835760755990467,
+    "cross_offset_of_found_masses_km": -0.22928518349190624
+  }
+}
