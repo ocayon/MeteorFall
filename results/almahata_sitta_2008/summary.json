@@ -1,0 +1,104 @@
+{
+  "fall": "almahata_sitta_2008",
+  "title": "Almahata Sitta (Sudan) 2008",
+  "mode": "full flight",
+  "configuration": "meteoroid 'published_events', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 1.2635875294930277,
+    "e": 0.280770084721072,
+    "i_deg": 2.301553113561635,
+    "raan_deg": 194.08385100932483,
+    "argp_deg": 234.09792183431236,
+    "q_au": 0.9088099517847802,
+    "aphelion_au": 1.618365107201275,
+    "tisserand_jupiter": 5.06277328669754,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 6.353730319020981,
+    "geocentric_radiant_ra_dec_deg": [
+      348.11856050428486,
+      7.630617906156423
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inside nu6": 1.0
+    },
+    "tisserand_median": 5.062773071202232,
+    "tisserand_std": 0.00015747133557902964,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 1.2635876081603823,
+      "std": 5.321618715151765e-05
+    },
+    "e": {
+      "median": 0.2807702184122499,
+      "std": 1.8773235762470647e-05
+    },
+    "i": {
+      "median": 2.3015540540407615,
+      "std": 0.0003161981135916977
+    },
+    "raan": {
+      "median": 194.08385101234256,
+      "std": 1.0146761751798294e-06
+    },
+    "argp": {
+      "median": 234.0979275459631,
+      "std": 0.006426252932225372
+    },
+    "q": {
+      "median": 0.9088098502227627,
+      "std": 1.5330273273147286e-05
+    },
+    "Q": {
+      "median": 1.6183649484567646,
+      "std": 9.188850746472496e-05
+    },
+    "T_J": {
+      "median": 5.062773071202232,
+      "std": 0.00015906819137557988
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 79.997,
+    "ground_mass_per_run_kg": 28.238627899131927,
+    "largest_fragment_kg": 5.419204009184016,
+    "mass_range_kg": [
+      0.001,
+      0.37871
+    ],
+    "median_along_km": 2.8331222500379454,
+    "mean_cross_km": -0.36028004939893365,
+    "cross_spread_km": 0.5269185686376973,
+    "along_km_per_decade": 10.002752149831124,
+    "representative_run": 434,
+    "sensitivity": {
+      "azimuth_offset_deg": -0.01773991381535172,
+      "event_height_offset_m": -0.16833470026296318,
+      "mass_factor": 0.12082681255623726,
+      "slope_offset_deg": -0.024689125456126216,
+      "speed_offset_m_s": -0.006028126801913931,
+      "wind_east_offset_m_s": 0.22000034792286657,
+      "wind_north_offset_m_s": -0.0417611098118697,
+      "wind_speed_factor": -0.02179346327491472,
+      "run-to-run spread of the median along-track position [km]": 2.553661800452046
+    }
+  },
+  "luminous_end_km": 27.375980548446808,
+  "finds": {
+    "n_compared": 567,
+    "covered_fraction": 0.9206349206349206,
+    "mean_hit_fraction": 0.19070723104056436,
+    "median_log10_mass_ratio": -1.2688212229616855,
+    "found_median_mass_kg": 0.006425,
+    "model_median_mass_kg": 0.1262945341428771,
+    "along_offset_of_found_masses_km": -9.628962870068792,
+    "cross_offset_of_found_masses_km": -0.16760565884175138
+  }
+}
