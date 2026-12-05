@@ -1,0 +1,98 @@
+{
+  "fall": "murrili_2015",
+  "title": "Murrili (South Australia) 2015",
+  "mode": "full flight",
+  "configuration": "meteoroid 'dfn_single_body', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 2.5174403931956038,
+    "e": 0.6086888699810626,
+    "i_deg": 3.3384183131963163,
+    "raan_deg": 64.6717778679553,
+    "argp_deg": 354.56609371920473,
+    "q_au": 0.9851024450166896,
+    "aphelion_au": 4.049778341374518,
+    "tisserand_jupiter": 3.1686526721521626,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 8.244469358679956,
+    "geocentric_radiant_ra_dec_deg": [
+      330.6333636596644,
+      -28.63090497931041
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inner": 0.4151,
+      "middle": 0.5843,
+      "outer": 0.0006
+    },
+    "tisserand_median": 3.168193659877688,
+    "tisserand_std": 0.06078956453431078,
+    "fraction_tisserand_below_3": 0.0032
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 2.5180419317117675,
+      "std": 0.07962232092486843
+    },
+    "e": {
+      "median": 0.6087824144109667,
+      "std": 0.012409562018209088
+    },
+    "i": {
+      "median": 3.3387487863720664,
+      "std": 0.06443115459753866
+    },
+    "raan": {
+      "median": 64.67177476394941,
+      "std": 0.0006042199926681064
+    },
+    "argp": {
+      "median": 354.5662374292296,
+      "std": 0.039981736410935706
+    },
+    "q": {
+      "median": 0.9851024737937074,
+      "std": 5.199943612299784e-06
+    },
+    "Q": {
+      "median": 4.050978926207326,
+      "std": 0.15923822784001918
+    },
+    "T_J": {
+      "median": 3.168193659877688,
+      "std": 0.06137189425451144
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 1.0,
+    "ground_mass_per_run_kg": 9.746418322056329,
+    "largest_fragment_kg": 9.711640660687316,
+    "mass_range_kg": [
+      0.001,
+      1.68
+    ],
+    "median_along_km": NaN,
+    "mean_cross_km": NaN,
+    "cross_spread_km": NaN,
+    "along_km_per_decade": NaN,
+    "representative_run": 0,
+    "sensitivity": {
+      "run-to-run spread of the median along-track position [km]": NaN
+    }
+  },
+  "luminous_end_km": 15.198473534860419,
+  "finds": {
+    "n_compared": 1,
+    "covered_fraction": 1.0,
+    "mean_hit_fraction": 0.304,
+    "median_log10_mass_ratio": -0.7493172383081638,
+    "found_median_mass_kg": 1.68,
+    "model_median_mass_kg": 9.711640660687316,
+    "along_offset_of_found_masses_km": NaN,
+    "cross_offset_of_found_masses_km": NaN
+  }
+}
