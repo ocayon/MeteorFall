@@ -1,0 +1,33 @@
+# Motopi Pan (Botswana) meteorite recoveries: Jenniskens et al. (2021), MAPS 56, 844-893, doi:10.1111/maps.13653,
+# Table 7 of the preprint arXiv:2105.05997 (read 2026-12-05). Latitudes are printed in deg S and are negative here;
+# WGS84. Finder names, affiliations, find times and altitudes (989-1005 m, datum not stated) are omitted.
+# 'MP-nn' is the number in Table 7; '*' marks the eight meteorites studied in the paper.
+# Masses as in Table 7. Table 8 of the same paper prints other masses for some of them:
+# MP-04 12.8 (13.16), MP-06 8.4 (8.55), MP-09 5.42 (4.96), MP-17 5.49 (4.93), MP-18 7.9 (0.90);
+# Table 7 is the table of the finds and is used. Total 122.22 g.
+# The paper reports 23 finds; Moscati et al. (2026) mention 33 and the Meteoritical Bulletin entry may list more:
+# those were not available (the Meteoritical Bulletin database refuses scripted requests).
+date,lat_deg,lon_deg,mass_g,note
+2018-06-23,-21.24848,23.23866,17.92,MP-01*
+2018-10-09,-21.23612,23.25528,4.28,MP-02
+2018-10-10,-21.23696,23.27134,10.08,MP-03
+2018-10-10,-21.23880,23.28254,13.16,MP-04*
+2018-10-11,-21.23959,23.29484,2.59,MP-05
+2018-10-11,-21.23887,23.29740,8.55,MP-06*
+2018-10-11,-21.23888,23.29785,0.51,MP-07
+2018-10-11,-21.23862,23.29811,3.95,MP-08
+2018-10-11,-21.23689,23.30645,4.96,MP-09*
+2018-10-11,-21.23633,23.30866,0.89,MP-10
+2018-10-11,-21.23968,23.30086,4.51,MP-11
+2018-10-11,-21.23979,23.29714,3.60,MP-12
+2018-10-12,-21.23708,23.27264,3.76,MP-13*
+2018-10-12,-21.23629,23.29703,4.35,MP-14*
+2018-10-12,-21.23626,23.29700,2.71,MP-15
+2018-10-12,-21.24087,23.29789,1.35,MP-16
+2018-10-12,-21.23889,23.29038,4.93,MP-17*
+2018-10-12,-21.23765,23.28587,0.90,MP-18*
+2018-10-12,-21.23812,23.28381,6.19,MP-19*
+2018-10-12,-21.23758,23.28099,1.85,MP-20
+2018-10-12,-21.23743,23.28025,7.60,MP-21
+2018-10-12,-21.23619,23.27041,4.73,MP-22
+2018-10-12,-21.23646,23.26306,8.85,MP-23
