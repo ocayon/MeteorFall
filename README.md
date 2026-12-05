@@ -49,7 +49,8 @@ Independent checks:
 - **Dark flight against the published one.** For the same release point and wind, MeteorFall's stones land within
   100–240 m of the dark flight published with the Novo Mesto data record (Vida et al. 2026; [novo_mesto.md](docs/novo_mesto.md)).
 - **Light curve.** With the published fragmentation, Novo Mesto's light curve is reproduced to 0.5 mag below 50 km.
-  Fitted to the light curve alone, the releases of mass reproduce it to 0.30 mag rms ([novo_mesto.md](docs/novo_mesto.md#light-curve)).
+  With eroding fragments, MetSim's own light curve is reproduced to 0.2–0.25 mag at all heights.
+  Fitted to the light curve alone, the releases of mass reproduce it to 0.28 mag rms ([novo_mesto.md](docs/novo_mesto.md#light-curve)).
 - **The original code.** The Python port reproduces the thesis's MATLAB code before any fix
   ([reproduction.md](docs/reproduction.md)); every fix since is logged with its effect ([review.md](docs/review.md)).
 
