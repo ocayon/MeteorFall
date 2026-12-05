@@ -1,0 +1,98 @@
+{
+  "title": "Murrili (South Australia) 2015",
+  "short_reference": "Sansom et al. (2020), Towner et al. (2022)",
+  "animation_title": "Murrili meteorite fall, 27 November 2015",
+  "site": "Kati Thanda-Lake Eyre South, South Australia",
+  "description": "H5 chondrite fall of 2015-11-27, 10:43:45.5 UTC, over Kati Thanda-Lake Eyre South. Ten Desert Fireball Network cameras; steep (68.5 deg) and deep (85 to 18 km) flight, slowing from 13.68 to 3.28 km/s; no evidence of major fragmentation. One meteorite of 1.68 kg was dug from 42 cm of lake mud on 2015-12-31.",
+  "references": [
+    "Sansom, E. K., Bland, P. A., Towner, M. C., et al. (2020). Murrili meteorite's fall and recovery from Kati Thanda. MAPS 55, 2157-2168. doi:10.1111/maps.13566 (arXiv:2006.07151v2, the version read here)",
+    "Towner, M. C., Jansen-Sturgeon, T., Cupak, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. PSJ 3, 44. doi:10.3847/PSJ/ac3df5 (arXiv:2108.04397v1, the version read here)"
+  ],
+  "material": {
+    "class": "H5 ordinary chondrite",
+    "notes": "Classified H5 (Benedix et al. 2016; Bouvier et al. 2017, as cited by Sansom et al.). The meteorite's measured bulk density (3470 +- 10 kg/m3, Macke et al. 2016) and shape are properties of the find and are not used. The dynamic model below assumed 3500 kg/m3.",
+    "source": "Sansom et al. (2020), Sect. 6 and Table 2"
+  },
+  "observation": {
+    "source": "Sansom et al. (2020), Table 2: beginning and terminal points of the straight-line fit (WGS84), time of the beginning, entry speed 13.68 +- 0.09 km/s from the extended Kalman smoother (identical when only the points above 60 km are used, Sect. 4). The terminal point is the last observed point (17.96 +- 0.04 km, 3.28 +- 0.21 km/s at 10:43:51.626 UTC). The trajectory is the chord between the two points: its slope is 68.4 deg at the beginning (paper: 68.5) and its direction at the end point is azimuth 82.59 deg, elevation 68.20 deg, as the end state of Towner et al. (2022), Table 2 (82.60 deg, zenith angle 21.80 deg).",
+    "epoch_utc": "2015-11-27T10:43:45.526",
+    "start": {
+      "lat_deg": -29.29583,
+      "lon_deg": 137.20841,
+      "height_m": 84970.0
+    },
+    "end": {
+      "lat_deg": -29.26534,
+      "lon_deg": 137.47817,
+      "height_m": 17960.0
+    },
+    "entry_speed_m_s": 13680.0,
+    "radiant_note": "Not used. Sansom et al. (2020) give the apparent radiant as RA 337.38 +- 0.01 deg, Dec -29.38 +- 0.01 deg (J2000, points above 60 km; 337.35, -29.43 deg for the whole trajectory, Sect. 3.1). These are the direction of the velocity in the inertial frame (the DFN triangulates in an inertial frame, Sect. 3.1): the chord above plus the Earth's rotation at the beginning gives 337.365 deg, -29.431 deg, within 0.02 deg of the whole-trajectory value. MeteorFall reads observation.radiant as the Earth-fixed apparent radiant; entered there, these values tilt the path to 66.6 deg and move the start 2 km (checked in a first 4-run test). The Earth-fixed chord itself has RA 339.14 deg, Dec -29.80 deg. The entry speed is taken as Earth-fixed: with it MeteorFall gets v_g = 8.26 km/s, against the paper's 8.245 +- 0.142 km/s.",
+    "ground_height_m": -5.1,
+    "height_note": "Heights above the WGS84 ellipsoid: Towner et al. (2022), Table 2, give the end height as 'Height above WGS84, m: 17960 +- 40'; the beginning height of Sansom et al. is taken on the same datum. No geoid correction is applied (the EGM96 geoid height N is +7.19 m at the beginning and +7.90 m at the end, GeographicLib).",
+    "ground_height_note": "Flat-ground fallback only: the lake surface in terrain.npz (-5.1 m above the ellipsoid under the end point and at the find; the median of the grid). Not from the paper.",
+    "geometry_note": "End state of the bright flight, Towner et al. (2022), Table 2: 10:43:51.626 +- 0.05 s UTC, 137.47817 E +- 50 m, 29.26534 S +- 50 m, 17960 +- 40 m above WGS84, 3280 +- 210 m/s, zenith angle 21.80 +- 0.05 deg, azimuth of motion 82.60 +- 0.05 deg (north = 0, clockwise). Sansom et al. give the angle from the horizontal as 68.5 deg at the beginning and 68.2 deg at the end."
+  },
+  "trajectory_uncertainty": {
+    "source": "Sansom et al. (2020), Table 2: formal one-sigma of the apparent radiant (0.01 deg in RA and in Dec) and of the entry speed (0.09 km/s). 0.01 deg on the sky is 0.01 deg in elevation and 0.01/cos(68.4 deg) = 0.027 deg in azimuth. The difference between the upper-trajectory and whole-trajectory radiants (0.056 deg, beyond the formal error, Sect. 4) is not drawn.",
+    "slope_deg": 0.01,
+    "azimuth_deg": 0.027,
+    "speed_m_s": 90.0
+  },
+  "reference_orbit": {
+    "source": "Sansom et al. (2020), Table 3: pre-encounter elements (heliocentric ecliptic J2000, epoch 2015-11-27 TDB) from the integration method of Jansen-Sturgeon et al. (2019), with 1-sigma formal uncertainties. Corrected (geocentric) radiant 330.68 +- 0.15 deg, -28.561 +- 0.027 deg; geocentric speed 8245 +- 142 m/s. T_J = 3.16 is given without an error and is not entered.",
+    "a": [
+      2.521,
+      0.075
+    ],
+    "e": [
+      0.609,
+      0.012
+    ],
+    "i": [
+      3.32,
+      0.06
+    ],
+    "raan": [
+      64.742,
+      0.0033
+    ],
+    "argp": [
+      354.557,
+      0.039
+    ],
+    "q": [
+      0.9851196,
+      6e-06
+    ],
+    "Q": [
+      4.06,
+      0.15
+    ]
+  },
+  "meteoroid": {
+    "dfn_single_body": {
+      "source": "Sansom et al. (2020), Sect. 3.2 and Table 2: the extended Kalman smoother fit of the deceleration, a single body without fragmentation, gives m0 = 37.9 +- 2.3 kg (final mass 1.9 +- 0.4 kg) for its assumed sphere (A = 1.21), drag coefficient cd = 1 (Gamma = 0.5), density 3500 kg/m3 and apparent ablation coefficient 0.014 s2/km2. K = Gamma A rho^(-2/3) = 0.5 x 1.21 x 3500^(-2/3) = 0.002625 m2/kg^(2/3), the K behind that mass (0.86 times a sphere's K at 3500 kg/m3 in MeteorFall's units, which use Ceplecha's Gamma(4) = 0.58). The apparent ablation coefficient equals the H class apparent value (data/materials.json), the right kind for a single body (docs/materials.md). No fragmentation: Towner et al. (2022, Sect. 3.1) found the fit 'relatively smooth, showing no evidence of major fragmentation', and a single impact splash was seen from the air (Sansom et al. 2020, Sect. 6). The strength is therefore set out of reach (1e12 Pa), so the thesis cascade never breaks the body; this is the paper's single-body model, not a strength estimate.",
+      "mass_kg": 38.0,
+      "shape_density_coefficient": 0.002625,
+      "ablation_coefficient": 1.4e-08,
+      "bulk_density_kg_m3": 3500.0,
+      "strength_pa": 1000000000000.0,
+      "strength_scaling_exponent": 0.25
+    }
+  },
+  "monte_carlo": {
+    "source": "Entry mass drawn log-uniformly over 0.82-1.12 times 38 kg, i.e. 31 kg (the alpha-beta estimate of Sansom et al. 2020, Sect. 3.2) to 42.5 kg (the Kalman smoother's 37.9 kg + 2 sigma). No fragment shape range: the body does not break, and MeteorFall draws shapes only for fragments born at a breakup, so the single stone keeps the dynamic K above in dark flight. Wind error: the default (docs/wind.md#wind-error). Not fitted to the find.",
+    "mass_factor": [
+      0.82,
+      1.12
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2015-11-27T10:43:45.526"
+    ],
+    "times_note": "The fall time only (ERA5, the default). Sansom et al. (2020, Sect. 5) used a 1 km WRF v3.7.1 run initialised from NCEP FNL, a profile for 10:45 UTC at the end point (Fig. 7); Towner et al. (2022, Sect. 3.2, Fig. 5) compare WRF runs started at 18, 00 and 06 UTC and prefer the 00 UTC run; the strongest wind, above 45 m/s from the west (270-280 deg), was near 13.5-15 km. The profiles are published only as figures, so no sounding is entered and no '--wind sounding' variant is run."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}

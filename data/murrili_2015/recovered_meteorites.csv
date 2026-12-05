@@ -1,0 +1,5 @@
+# Murrili meteorite recovery, Sansom et al. (2020), MAPS 55, 2157-2168, Table 2 (recovery location, WGS84) and Sect. 6.
+# doi:10.1111/maps.13566 (arXiv:2006.07151). The only find: 1.68 kg, dug from 42 cm of mud on 2015-12-31.
+# The text gives the same position to 4 decimals (137.5376 E, 29.2609 S); Table 2 gives 6.
+date,lat_deg,lon_deg,mass_g,note
+2015-12-31,-29.260890,137.537650,1680,Murrili main mass (only find)
