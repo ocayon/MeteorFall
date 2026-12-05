@@ -141,6 +141,27 @@ mass to 5 % ([novo_mesto.md](novo_mesto.md#releases-fitted-to-the-light-curve)).
 
 Output for searching a fresh fall (a GFS default wind and a KML/GPX export) is [#8](https://github.com/ocayon/MeteorFall/issues/8).
 
+## Next Steps
+
+In order of value. The details are in the issues.
+
+1. **Where, and at what size, the stones leave the luminous flight** (gaps 1 and 4). Fragments carried in the wake
+   until a later breakup ([#64](https://github.com/ocayon/MeteorFall/issues/64)), a drag value that changes after
+   an event ([#55](https://github.com/ocayon/MeteorFall/issues/55)), a default stone fraction for a catastrophic
+   flare ([#57](https://github.com/ocayon/MeteorFall/issues/57)), and fragments that keep glowing in the light-curve
+   fit ([#1](https://github.com/ocayon/MeteorFall/issues/1)). This is what the four falls after the freeze miss most.
+2. **Re-run all nine falls once, after those fixes, and freeze again.** Fixes prompted by the four later falls make
+   them development falls too. A new out-of-sample test then needs falls not yet used.
+3. **New out-of-sample falls.** Ribbeck (2024 BX1) once individual find positions are published
+   ([validation_data.md](validation_data.md#3-ribbeck-2024-bx1)); other candidates are in the same page.
+4. **Smaller model items.** Unbroken bodies and their shape ([#56](https://github.com/ocayon/MeteorFall/issues/56)),
+   the end point varied in the Monte Carlo ([#5](https://github.com/ocayon/MeteorFall/issues/5)), a numerical orbit
+   for the node ([#6](https://github.com/ocayon/MeteorFall/issues/6)), Žďár's drag (#43), report fixes
+   ([#63](https://github.com/ocayon/MeteorFall/issues/63)).
+5. **Optional: a blind prediction.** Write down the strewn field of a screened fireball before any finds are
+   reported, and compare once they are. It is a strong check, but it depends on a fall being found and published,
+   so it is not a prerequisite for anything above.
+
 ## Development Record
 
 What has been built, in order, from the thesis port to now. Planned work is in the
