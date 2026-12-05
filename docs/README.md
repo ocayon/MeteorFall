@@ -1,7 +1,7 @@
 # Documentation Index
 
 Grouped by what you want to do. New here: read the [README](../README.md), look at the
-[results of the five falls](../results/README.md), then [status.md](status.md).
+[results of the nine falls](../results/README.md), then [status.md](status.md).
 
 ## Use It
 
@@ -23,12 +23,17 @@ Grouped by what you want to do. New here: read the [README](../README.md), look 
 
 ## Check It: Validation
 
-- **[status.md](status.md)**: what is validated on the five falls, how well, and the known gaps, ranked
+- **[status.md](status.md)**: what is validated on the nine falls, how well, and the known gaps, ranked
 - **[novo_mesto.md](novo_mesto.md)**: Novo Mesto (2020), an independent test of the dark flight
   - MeteorFall against the published dark flight for the same release and wind (agreement within 250 m)
   - Release points matter more than shape or material; why drag does not explain Hamburg's offset
   - Light curve against the observed curve and MetSim; releases of mass fitted to the light curve
 - **[saint_pierre_le_viger.md](saint_pierre_le_viger.md)**: Saint-Pierre-le-Viger (2023 CX1), releases fitted to its light curve and the stones flown from them
+- Falls added after the model freeze, run without tuning (out of sample):
+  - **[almahata_sitta.md](almahata_sitta.md)**: Almahata Sitta (2008 TC3), 567 finds; the field in the right place, the stones too heavy for where they land
+  - **[motopi_pan.md](motopi_pan.md)**: Motopi Pan (2018 LA), one catastrophic flare with an assumed share of stones
+  - **[winchcombe.md](winchcombe.md)**: Winchcombe (CM2), the published fragmentation; the main mass 1.4 km short
+  - **[murrili.md](murrili.md)**: Murrili, a single body without fragmentation, against the DFN fall line
 - **[wide_priors.md](wide_priors.md)**: how far a trajectory alone gets, with strewn fields from wide priors
   - Unknown mass and strength drawn over wide ranges, the observed end height as a filter, against the finds of three falls
 - **[reproduction.md](reproduction.md)**: verification of the Python port against the original MATLAB code
@@ -60,6 +65,6 @@ Grouped by what you want to do. New here: read the [README](../README.md), look 
 ## Data and Sources
 
 - **[sources.md](sources.md)**: every database, data record and paper MeteorFall uses, with licences and how to credit them
-- **[../data/README.md](../data/README.md)**: the five falls as a dataset (inputs and finds, each value with its source)
-- **[../results/README.md](../results/README.md)**: the results of the five falls, with their figures and reports
+- **[../data/README.md](../data/README.md)**: the nine falls as a dataset (inputs and finds, each value with its source)
+- **[../results/README.md](../results/README.md)**: the results of the nine falls, with their figures and reports
 - **[validation_data.md](validation_data.md)**: public data of other meteorite falls; open-source tools; recommended next falls

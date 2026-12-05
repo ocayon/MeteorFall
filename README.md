@@ -5,7 +5,8 @@
 MeteorFall is an open Python model of a meteoroid's flight through the atmosphere. From an observed fireball it
 predicts where the meteorites lie (the strewn field), with the uncertainty from 1000 Monte Carlo falls, and
 reconstructs the orbit the meteoroid had before it met the Earth and the part of the asteroid belt it most likely
-came from. It is checked on five meteorite falls against the meteorites that were actually found.
+came from. It is checked on nine meteorite falls against the meteorites that were actually found: five used while
+the model was built, and four added after it was frozen.
 
 <p align="center">
   <img src="docs/figures/readme_approach.gif" width="480" alt="Animation: the orbit of the Hamburg meteoroid, its approach to the Earth, the fall of its fragments, and the strewn field against the meteorites found">
@@ -27,23 +28,43 @@ trajectory and finds: Brown et al. (2019).
 
 ## Does It Work?
 
-Five falls with a camera trajectory, published fragmentation or release points, and recovered meteorites with their
-positions and masses. The finds are not inputs of the model; they are only compared at the end.
+Nine falls with a trajectory, published fragmentation or release points, and recovered meteorites with their
+positions and masses. The finds are not inputs of the model; they are only compared at the end. The first five
+were used while the model was built. The model was then frozen (tag `freeze-2026-12`), and four more falls were
+added without changing it or choosing any input by where the meteorites lie.
 
-![Five strewn fields: model stones against the meteorites found](docs/figures/readme_falls.png)
+![Nine strewn fields: model stones against the meteorites found](docs/figures/readme_falls.png)
 
 | Fall | Model from | Finds | Runs with a model stone at a find | Orbit against the published one | Full results |
 |---|---|---|---|---|---|
+| *Used while the model was built* | | | | | |
 | Košice 2010 (H5) | 8 published fragmentation events | 76 | **37 %** | within 1.3σ | [report](results/kosice_2010/report.md) |
 | Saint-Pierre-le-Viger 2023 (L5-6, asteroid 2023 CX1) | 2 published release points | 93 | **14 %** | within 1σ; node 0.09° off | [report](results/saint_pierre_le_viger_2023/report.md) |
 | Hamburg 2018 (H4) | 3 events at the observed flare heights | 22 | **20 %** | within 1σ | [report](results/hamburg_2018/report.md) |
-| Žďár nad Sázavou 2014 (L3.9) | 4 published fragmentation events | 3 | **10 %** | within 1.1σ | [report](results/zdar_nad_sazavou_2014/report.md) |
+| Žďár nad Sázavou 2014 (L3.9) | 4 published fragmentation events | 3 | **9.6 %** | within 1.1σ | [report](results/zdar_nad_sazavou_2014/report.md) |
 | Novo Mesto 2020 (L5) | 4 published release points | 3 | **17 %** | within 2σ; node 0.014° off | [report](results/novo_mesto_2020/report.md) |
+| *Added after the freeze* | | | | | |
+| Almahata Sitta 2008 (ureilite, asteroid 2008 TC3) | The asteroid's path; 3 events at the published heights | 567 | **19 %** | a 0.002 AU, ω 0.22°, node 0.10° off the telescopic orbit | [notes](docs/almahata_sitta.md) |
+| Motopi Pan 2018 (howardite, asteroid 2018 LA) | 1 flare at the observed height; share of stones assumed | 20 | **0.3 %** | a within 0.0002 AU, i and ω within 0.005° of the telescopic orbit; node 0.003° off | [notes](docs/motopi_pan.md) |
+| Winchcombe 2021 (CM2) | 11 published events: erosion, then 3 fragments at 34.9 km | 10 | **4.3 %** | a, e, i within 0.2σ; node and ω 0.16° off | [notes](docs/winchcombe.md) |
+| Murrili 2015 (H5) | Published single body, no fragmentation | 1 | **30 %** | within 0.3σ; node 0.07° off | [notes](docs/murrili.md) |
 
 Finds of 1 g or more. The fourth column is the share of the 1000 runs that put a model stone of any mass within
 250 m of a find, averaged over the finds; the runs differ in wind, radiant, speed and fragmentation.
-Orbit offsets are in the model's and the published uncertainties combined. All five falls, with every figure:
+Orbit offsets are in the model's and the published uncertainties combined, or in AU and degrees where a
+telescopic orbit is known far better than the model's spread. All nine falls, with every figure:
 **[results/](results/README.md)**; how to read the numbers: [status.md](docs/status.md).
+
+**What the four new falls show.** The model puts the stones in the right place more often than at the right mass.
+Almahata Sitta's model field covers the 30 km strip of finds with the same centre and width, but at a find its
+stones are 19 times the found mass: small fragments shed early brake on their own and land up-track, where
+Jenniskens et al. (2022) have them ride in the asteroid's wake until it collapses
+([#64](https://github.com/ocayon/MeteorFall/issues/64)). Murrili's single stone lands within 250 m of the find in
+30 % of the runs, but it weighs about 10 kg against the 1.68 kg found: the published single-body parameters do not
+reproduce the published deceleration. Where the paper does not say how much of the meteoroid survives as stones
+(Motopi Pan, [#57](https://github.com/ocayon/MeteorFall/issues/57)) or the drag changes after a breakup
+(Winchcombe's main mass lands 1.4 km short, [#55](https://github.com/ocayon/MeteorFall/issues/55)), few runs put a
+stone at a find.
 
 Independent checks:
 
@@ -59,14 +80,14 @@ What does not work yet, ranked, is in [status.md](docs/status.md#known-gaps-most
 the fragments leave the luminous flight decides the strewn field most and is the least known input (Hamburg's model
 stones land about 3 km up-track of the finds); fragments thrown sideways at flares are not modelled; Žďár's
 stones land about 6 km up-track of its finds since fragment drag is counted in sphere units
-([#43](https://github.com/ocayon/MeteorFall/issues/43)).
+([#43](https://github.com/ocayon/MeteorFall/issues/43)); the stone masses of the new falls are discussed above.
 
 ## Who It Is For
 
 - **Meteor and meteorite researchers and students.** The whole chain in one open, tested package: trajectory,
   fragmentation, dark flight with ERA5 winds and terrain, strewn field, orbit and source region. Every input is
   stored with its source, so a result can be traced back and repeated.
-- **Anyone testing a dark-flight model.** The [five falls](data/README.md) are a dataset of inputs and finds, in
+- **Anyone testing a dark-flight model.** The [nine falls](data/README.md) are a dataset of inputs and finds, in
   JSON and CSV, usable without MeteorFall.
 - **Meteorite search teams.** MeteorFall analyses a fall once its trajectory is known. Output made for searching a
   fresh fall (forecast winds, KML/GPX) is planned ([#8](https://github.com/ocayon/MeteorFall/issues/8)); until then
@@ -83,7 +104,7 @@ pip install -e ".[era5]"
 python scripts/analyse.py kosice_2010
 ```
 
-The winds and terrain of the five falls are in the repository, so this needs no account. Only the planetary
+The winds and terrain of the nine falls are in the repository, so this needs no account. Only the planetary
 ephemeris (JPL DE440s) and the space-weather file of the atmosphere model are downloaded, once. It writes `results/kosice_2010/`:
 
 - `report.md`: the fireball, the atmospheric flight, the strewn field against the finds, the orbit, the source
@@ -92,7 +113,7 @@ ephemeris (JPL DE440s) and the space-weather file of the atmosphere model are do
   animation;
 - `results.npz` (every stone of every run, the inputs drawn, the orbit clones) and `summary.json`.
 
-`--quick` runs 4 falls instead of 1000, for a first check. The results of all five falls are already in
+`--quick` runs 4 falls instead of 1000, for a first check. The results of all nine falls are already in
 [results/](results/README.md).
 
 ## Your Own Fireball: What You Need
@@ -141,9 +162,9 @@ print(orbit.as_degrees())
 The [documentation index](docs/README.md) is grouped by what you want to do:
 
 - **Use it:** [falls as data](docs/cases.md), [figures](docs/plotting.md), [fireball screen](docs/screening.md), [videos](docs/video.md)
-- **Check it:** [status](docs/status.md), [Novo Mesto test](docs/novo_mesto.md), [wide priors](docs/wide_priors.md), [reproduction](docs/reproduction.md), [review and fix log](docs/review.md)
+- **Check it:** [status](docs/status.md), [Novo Mesto test](docs/novo_mesto.md), falls after the freeze ([Almahata Sitta](docs/almahata_sitta.md), [Motopi Pan](docs/motopi_pan.md), [Winchcombe](docs/winchcombe.md), [Murrili](docs/murrili.md)), [wide priors](docs/wide_priors.md), [reproduction](docs/reproduction.md), [review and fix log](docs/review.md)
 - **How it works:** [model](docs/model.md), [wind](docs/wind.md), [terrain](docs/terrain.md), [materials](docs/materials.md), [origin](docs/origin.md), [source region](docs/source_region.md)
-- **Data:** [sources](docs/sources.md), [the five falls](data/README.md), [results](results/README.md), [other falls with public data](docs/validation_data.md)
+- **Data:** [sources](docs/sources.md), [the nine falls](data/README.md), [results](results/README.md), [other falls with public data](docs/validation_data.md)
 
 The one-off studies behind these pages are in `scripts/studies/`. Planned work is in the
 [issues](https://github.com/ocayon/MeteorFall/issues).
@@ -170,7 +191,7 @@ More tools and data: [validation_data.md](docs/validation_data.md#open-source-re
 
 | Source | Used for | Licence |
 |---|---|---|
-| Fall papers and data records (Brown et al. 2019; Borovička et al. 2013; Tóth et al. 2015; Spurný et al. 2020; Vida et al. 2026; Egal et al. 2025) | Trajectories, fragmentation, finds, reference orbits | Numbers from the papers; data records CC BY 4.0 |
+| Fall papers and data records (Brown et al. 2019; Borovička et al. 2013; Tóth et al. 2015; Spurný et al. 2020; Vida et al. 2026; Egal et al. 2025; Shaddad et al. 2010; Farnocchia et al. 2017; Jenniskens et al. 2021; McMullan et al. 2024; Devillepoix et al. 2022; Russell et al. 2024; Sansom et al. 2020; Towner et al. 2022) | Trajectories, fragmentation, finds, reference orbits | Numbers from the papers; data records CC BY 4.0 |
 | ERA5 (ECMWF, Copernicus Climate Change Service) | Winds | CC BY 4.0 |
 | AWS Terrain Tiles (SRTM, GMTED2010, 3DEP, EU-DEM and others) | Ground heights | [Attribution](docs/terrain.md#attribution) |
 | NRLMSISE-00 (`pymsis`) | Air density | MIT |
@@ -187,7 +208,8 @@ MeteorFall began as the bachelor thesis *Numerical model of the trajectory of me
 Universitat Politècnica de Catalunya, 2020), a MATLAB model validated on the Hamburg fall. This repository ports it
 to Python (tag `thesis-reproduction`), fixes what a review found, and extends it with ERA5 winds, terrain,
 published fragmentation, an orbit Monte Carlo with the source region, four more falls, light-curve fitting and the
-fireball screen. The development record is in [status.md](docs/status.md#development-record).
+fireball screen; since the model freeze it is tested on four falls it was not built on. The development record is
+in [status.md](docs/status.md#development-record).
 
 When you use a result, cite this repository, the thesis, and the papers and data records of the falls you use
 ([how to credit](docs/sources.md#how-to-credit)).

@@ -5,7 +5,7 @@ Everything MeteorFall reads comes from one of the sources below. Every number in
 where and how it was converted. This page collects them in one place:
 
 1. [Databases and services](#databases-and-services) that MeteorFall downloads or reads
-2. [The five falls](#the-five-falls): papers and data records
+2. [The falls](#the-falls): papers and data records
 3. [Method references](#method-references): the model, materials, wind, orbit
 4. [Software](#software) MeteorFall builds on
 5. [How to credit](#how-to-credit) a result made with MeteorFall
@@ -30,7 +30,7 @@ where and how it was converted. This page collects them in one place:
 | **WMPL trajectory reports** | A case from a report (`import_wmpl.py`) | Reader in `meteorfall.wmpl` | Reports belong to their authors | Vida et al. (2020), *MNRAS* 491, 2688; the report's authors |
 | **Zenodo data records** | Fall data (below) and the Ådalen videos of the video test ([video.md](video.md)) | Copied subsets in `data/<fall>/`; `track_video.py --zenodo` | CC BY 4.0 (each record) | The record's citation, below |
 
-## The Five Falls
+## The Falls
 
 The fall papers give the trajectory, fragmentation, orbit and finds that MeteorFall is compared against. Values
 are transcribed as numbers only; no text, figures or tables are copied. Finder names are left out of the find
@@ -43,6 +43,10 @@ lists. `data/<fall>/README.md` says which table each value came from.
 | [Žďár nad Sázavou 2014](../data/zdar_nad_sazavou_2014/README.md) | Spurný et al. (2020), Tables 1–2 | Spurný et al. (2020), fragmentation model: 4 events | Spurný et al. (2020), Table 4: 3 stones | Numbers from the paper (arXiv preprint) |
 | [Novo Mesto 2020](../data/novo_mesto_2020/README.md) | Vida et al. (2026), WMPL report in the data record | 4 release points of the data record | Data record, Table 2: 3 stones | CC BY 4.0 (Zenodo) |
 | [Saint-Pierre-le-Viger 2023 (2023 CX1)](../data/saint_pierre_le_viger_2023/README.md) | Egal et al. (2025), Tables 1, 3 (orbit: JPL #13, telescopic) | 2 release points of the data record | Egal et al. (2025), Tables 9–10: 94 stones | CC BY 4.0 (arXiv v1 and Zenodo) |
+| [Almahata Sitta 2008 (2008 TC3)](../data/almahata_sitta_2008/README.md) | Farnocchia et al. (2017), Tables 2–3 (orbit: JPL #18, telescopic) | Event heights of Jenniskens et al. (2009, 2022); stone mass from the fallen-mass estimate of Shaddad et al. (2010) | Shaddad et al. (2010), Tables 2–3: 623 stones | Numbers from the papers |
+| [Motopi Pan 2018 (2018 LA)](../data/motopi_pan_2018/README.md) | Jenniskens et al. (2021), Table 6 (orbit: JPL #8, telescopic) | Jenniskens et al. (2021): one flare; share of stones assumed | Jenniskens et al. (2021), Table 7: 23 stones | Numbers from the paper (arXiv preprint) |
+| [Winchcombe 2021](../data/winchcombe_2021/README.md) | McMullan et al. (2024), Tables 2, 5; WMPL reports of the data record | McMullan et al. (2024), Table 4: 11 events | Russell et al. (2024): 10 sites | CC BY 4.0 (papers and Zenodo) |
+| [Murrili 2015](../data/murrili_2015/README.md) | Sansom et al. (2020), Tables 2–3 | None: the single-body fit of Sansom et al. (2020) | Sansom et al. (2020): 1 stone | Numbers from the paper (arXiv preprint); Towner et al. (2022) CC BY 4.0 |
 
 **References of the falls**
 
@@ -53,6 +57,16 @@ lists. `data/<fall>/README.md` says which table each value came from.
 - Vida, D., Šegon, D., Šegon, M., et al. (submitted 2026). Atmospheric entry, fragmentation, and recovery of the Novo Mesto L5 chondrite. *MAPS*. Data: doi:[10.5281/zenodo.23194261](https://doi.org/10.5281/zenodo.23194261)
 - Egal, A., Vida, D., Colas, F., et al. (2025). Catastrophic disruption of asteroid 2023 CX1 and implications for planetary defence. *Nature Astronomy* 9, 1624. doi:[10.1038/s41550-025-02659-8](https://doi.org/10.1038/s41550-025-02659-8); arXiv:[2509.12362](https://arxiv.org/abs/2509.12362)
 - Egal, A. (2025). 2023 CX1 – Saint-Pierre-Le-Viger data. Zenodo, doi:[10.5281/zenodo.15328378](https://doi.org/10.5281/zenodo.15328378)
+- Shaddad, M. H., Jenniskens, P., Numan, D., et al. (2010). The recovery of asteroid 2008 TC3. *MAPS* 45, 1557–1589. doi:[10.1111/j.1945-5100.2010.01116.x](https://doi.org/10.1111/j.1945-5100.2010.01116.x)
+- Farnocchia, D., Jenniskens, P., Robertson, D. K., et al. (2017). The impact trajectory of asteroid 2008 TC3. *Icarus* 294, 218–226. doi:[10.1016/j.icarus.2017.03.007](https://doi.org/10.1016/j.icarus.2017.03.007)
+- Jenniskens, P., Shaddad, M. H., Numan, D., et al. (2009). The impact and recovery of asteroid 2008 TC3. *Nature* 458, 485–488. doi:[10.1038/nature07920](https://doi.org/10.1038/nature07920)
+- Jenniskens, P., et al. (2022). Bolide fragmentation: What parts of asteroid 2008 TC3 survived to the ground? *MAPS* 57, 1641–1664. doi:[10.1111/maps.13892](https://doi.org/10.1111/maps.13892) (diagnostic only; see [almahata_sitta.md](almahata_sitta.md))
+- Jenniskens, P., et al. (2021). The impact and recovery of asteroid 2018 LA. *MAPS* 56, 844–893. doi:[10.1111/maps.13653](https://doi.org/10.1111/maps.13653); arXiv:[2105.05997](https://arxiv.org/abs/2105.05997)
+- McMullan, S., Vida, D., Devillepoix, H. A. R., et al. (2024). The Winchcombe fireball – That lucky survivor. *MAPS* 59, 927–947. doi:[10.1111/maps.13977](https://doi.org/10.1111/maps.13977); arXiv:[2303.12126](https://arxiv.org/abs/2303.12126)
+- Devillepoix, H. A. R., McMullan, S., & Vida, D. (2022). Fireball data for the Winchcombe meteorite. Zenodo, doi:[10.5281/zenodo.6685719](https://doi.org/10.5281/zenodo.6685719)
+- Russell, S. S., King, A. J., Bates, H. C., et al. (2024). Recovery and curation of the Winchcombe (CM2) meteorite. *MAPS* 59, 973–987. doi:[10.1111/maps.13956](https://doi.org/10.1111/maps.13956)
+- Sansom, E. K., Bland, P. A., Towner, M. C., et al. (2020). Murrili meteorite's fall and recovery from Kati Thanda. *MAPS* 55, 2157–2168. doi:[10.1111/maps.13566](https://doi.org/10.1111/maps.13566); arXiv:[2006.07151](https://arxiv.org/abs/2006.07151)
+- Towner, M. C., Jansen-Sturgeon, T., Cupák, M., et al. (2022). Dark-flight estimates of meteorite fall positions: issues and a case study using the Murrili meteorite fall. *PSJ* 3, 44. doi:[10.3847/PSJ/ac3df5](https://doi.org/10.3847/PSJ/ac3df5)
 - Borovička, J. et al. (2022). Data on 824 fireballs observed by the digital cameras of the European Fireball Network in 2017–2018. I. *A&A* 667, A157. doi:[10.1051/0004-6361/202244184](https://doi.org/10.1051/0004-6361/202244184) (height datum of the Ondřejov papers)
 
 Other falls with public data, and how they could be added, are in [validation_data.md](validation_data.md).
@@ -87,7 +101,7 @@ When you use a result of MeteorFall, cite:
 
 ## Sources of the README Figures
 
-- **Five strewn fields** (`docs/figures/readme_falls.png`, drawn by `scripts/readme_figures.py`): model stones from
+- **Strewn fields of the nine falls** (`docs/figures/readme_falls.png`, drawn by `scripts/readme_figures.py`): model stones from
   `results/<fall>/results.npz` (MeteorFall, ERA5, AWS Terrain Tiles); finds from the fall papers in the table above.
 - **Approach animation** (`docs/figures/readme_approach.gif`): Hamburg 2018, from `results/hamburg_2018/figures/approach.gif`.
   Planets from JPL DE440s, the orbit and the stones from MeteorFall, the finds from Brown et al. (2019).

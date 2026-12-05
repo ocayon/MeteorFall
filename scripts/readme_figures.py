@@ -3,7 +3,7 @@
 Reads ``results/<fall>/results.npz``, ``summary.json`` and ``figures/approach.gif`` (written by
 ``scripts/analyse.py``) and the finds in ``data/<fall>/``; nothing is simulated here. Writes:
 
-    docs/figures/readme_falls.png      the five strewn fields against the recovered meteorites
+    docs/figures/readme_falls.png      the strewn fields against the recovered meteorites
     docs/figures/readme_approach.gif   the approach animation of one fall, smaller for the README
     results/README.md                  the gallery of the falls, with the numbers of each summary.json
 
@@ -31,8 +31,13 @@ from meteorfall.case import RESULTS_DIR
 from meteorfall.plotting.strewn import recovery_marker_size
 from meteorfall.plotting.style import LIGHT, format_mass, mass_axis_formatter, mass_norm, new_figure, theme_context
 
-FALLS = ("kosice_2010", "saint_pierre_le_viger_2023", "hamburg_2018", "zdar_nad_sazavou_2014", "novo_mesto_2020")
+FALLS = (
+    "almahata_sitta_2008", "kosice_2010", "saint_pierre_le_viger_2023", "hamburg_2018", "motopi_pan_2018",
+    "winchcombe_2021", "zdar_nad_sazavou_2014", "novo_mesto_2020", "murrili_2015",
+)  # fmt: skip
 """Order of the panels: the falls with many finds first."""
+AFTER_FREEZE = {"almahata_sitta_2008", "motopi_pan_2018", "murrili_2015", "winchcombe_2021"}
+"""Falls added after the model was frozen (tag freeze-2026-12), run without tuning: out of sample."""
 
 FIGURES_DIR = RESULTS_DIR.parent / "docs" / "figures"
 PANEL_ASPECT = 0.62
@@ -42,10 +47,17 @@ MAX_POINTS = 40_000
 
 
 def short_class(case: mf.Case) -> str:
-    """Petrologic class, e.g. 'H5' from 'H5 ordinary chondrite'."""
+    """Petrologic class, e.g. 'H5' from 'H5 ordinary chondrite'; the group name where there is no type ('ureilite')."""
     material = case.config.get("material", "")
-    name = material if isinstance(material, str) else material.get("class", "")
-    return name.split()[0] if name else ""
+    words = (material if isinstance(material, str) else material.get("class", "")).split()
+    if not words:
+        return ""
+    return words[0] if any(character.isdigit() for character in words[0]) else words[-1]
+
+
+def format_percent(value: float) -> str:
+    """A percentage with one decimal below 10 %, so that small shares do not read as zero."""
+    return f"{value:.1f} %" if value < 10.0 else f"{value:.0f} %"
 
 
 def draw_relief(axes, terrain, frame: mf.TrackFrame, along_limits, cross_limits) -> None:
@@ -112,9 +124,14 @@ def draw_fall(axes, fall: str, rng: np.random.Generator) -> object:
 
     finds = summary.get("finds", {})
     hit = 100 * finds.get("mean_hit_fraction", 0.0)
+    count = finds.get("n_compared", 0)
+    found = f"{count} find{'' if count == 1 else 's'} of 1 g or more"
     source = "full flight" if summary["mode"] == "full flight" else "published release points"
-    axes.set_title(f"{case.title} · {short_class(case)}", fontsize=9.5, loc="left", pad=22.0)
-    axes.text(0.0, 1.03, f"{finds.get('n_compared', 0)} finds of 1 g or more; {hit:.0f} % of runs put a model stone within 250 m of a find\n"
+    axes.set_title(f"{case.title} · {short_class(case)}", fontsize=9.5, loc="left", pad=25.0)
+    if fall in AFTER_FREEZE:
+        axes.set_title("after the freeze", fontsize=8.0, loc="right", pad=25.0, color=theme.observed,
+                       fontweight="bold")  # fmt: skip
+    axes.text(0.0, 1.03, f"{found}; {format_percent(hit)} of runs put a model stone within 250 m of a find\n"
                          f"Model from the {source}. Finds: {case.config.get('short_reference', '')}",
               transform=axes.transAxes, ha="left", va="bottom", fontsize=7.0, color=theme.ink_secondary, linespacing=1.3)
     return points
@@ -124,24 +141,28 @@ def falls_figure(path: Path) -> None:
     rng = np.random.default_rng(1)
     theme = LIGHT
     with theme_context(theme):
-        figure = new_figure(11.0, 6.9, layout=None)
-        grid = figure.add_gridspec(2, 3, left=0.045, right=0.985, top=0.83, bottom=0.07, wspace=0.16, hspace=0.42)
-        figure.text(0.045, 0.975, "Five meteorite falls: model strewn fields against the meteorites found", va="top",
-                    fontsize=12.0, fontweight="bold", color=theme.ink)  # fmt: skip
-        figure.text(0.045, 0.935, "1000 Monte Carlo falls each with ERA5 winds and the real terrain. Blue: model stones "
-                    "(colour: mass). Orange: recovered meteorites.\nAxes in km from the point below the end of the "
-                    "luminous trajectory (black arrow); the meteoroid flies to the right.", va="top", fontsize=8.5,
+        columns = 3
+        rows = -(-len(FALLS) // columns)
+        figure = new_figure(14.0, 11.6, layout=None)
+        grid = figure.add_gridspec(rows + 1, columns, height_ratios=[1.0] * rows + [0.22], left=0.045, right=0.99,
+                                   top=0.875, bottom=0.03, wspace=0.13, hspace=0.42)  # fmt: skip
+        figure.text(0.045, 0.985, "Meteorite falls: model strewn fields against the meteorites found", va="top",
+                    fontsize=13.0, fontweight="bold", color=theme.ink)  # fmt: skip
+        figure.text(0.045, 0.962, "1000 Monte Carlo falls each with ERA5 winds and the real terrain. Blue: model "
+                    "stones (colour: mass). Orange: recovered meteorites.\nThe falls marked 'after the freeze' were run "
+                    "on the frozen model, without tuning. Axes in km from the point below the end of the luminous "
+                    "trajectory (black arrow);\nthe meteoroid flies to the right.", va="top", fontsize=9.0,
                     color=theme.ink_secondary, linespacing=1.4)  # fmt: skip
-        cells = [grid[0, 0], grid[0, 1], grid[0, 2], grid[1, 0], grid[1, 1]]
         points = None
-        for index, (cell, fall) in enumerate(zip(cells, FALLS)):
-            axes = figure.add_subplot(cell)
+        for index, fall in enumerate(FALLS):
+            row, column = divmod(index, columns)
+            axes = figure.add_subplot(grid[row, column])
             points = draw_fall(axes, fall, rng)
-            if index >= 2:
+            if row == rows - 1:
                 axes.set_xlabel("km along the track", fontsize=7.5)
-            if index in (0, 3):
+            if column == 0:
                 axes.set_ylabel("km across the track", fontsize=7.5)
-        key = figure.add_subplot(grid[1, 2])
+        key = figure.add_subplot(grid[rows, :])
         key.set_axis_off()
         handles = [
             Line2D([], [], color=theme.ink, linewidth=1.5, label="Luminous trajectory, seen from above"),
@@ -149,14 +170,14 @@ def falls_figure(path: Path) -> None:
                      color=theme.observed, markeredgecolor=theme.surface, label=f"Meteorite found, {format_mass(m)}")
               for m in (1e-3, 1e-2, 1e-1, 1.0)],  # fmt: skip
         ]
-        key.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.02, 1.0), fontsize=8.0)
-        bar_axes = key.inset_axes((0.05, 0.36, 0.8, 0.05))
+        key.legend(handles=handles, loc="center left", bbox_to_anchor=(0.0, 0.45), fontsize=8.0, ncol=3)
+        bar_axes = key.inset_axes((0.5, 0.62, 0.28, 0.16))
         bar = figure.colorbar(points, cax=bar_axes, orientation="horizontal")
         bar.set_label("Model stone mass", fontsize=8.0)
         bar.ax.xaxis.set_major_formatter(mass_axis_formatter())
         bar.outline.set_visible(False)
-        key.text(0.05, 0.02, "Data: results/<fall>/ of this repository;\nsources of every input in docs/sources.md",
-                 transform=key.transAxes, fontsize=7.0, color=theme.ink_secondary, va="bottom")  # fmt: skip
+        key.text(0.82, 0.78, "Data: results/<fall>/ of this repository;\nsources of every input in docs/sources.md",
+                 transform=key.transAxes, fontsize=7.0, color=theme.ink_secondary, va="top")  # fmt: skip
         figure.savefig(path, dpi=150)
         plt.close(figure)
     print(f"{path.relative_to(RESULTS_DIR.parent)}  {path.stat().st_size / 1e6:.2f} MB")
@@ -214,8 +235,10 @@ def results_index(path: Path) -> None:
         worst, symbol, raan = orbit_offsets(case, summary)
         reference = case.config.get("short_reference", "")
         rows.append(
-            f"| [{case.title}](#{fall.replace('_', '-')}) | {short_class(case)} | {summary['mode']} | "
-            f"{finds.get('n_compared', 0)} | {hit:.0f} % | a, e, i, ω within {max(worst, 0.1):.1f}σ; Ω {raan:+.3f}° | {reference} |"
+            f"| [{case.title}](#{fall.replace('_', '-')}) | {short_class(case)} | "
+            f"{'after the freeze' if fall in AFTER_FREEZE else 'development'} | {summary['mode']} | "
+            f"{finds.get('n_compared', 0)} | {format_percent(hit)} | a, e, i, ω within {max(worst, 0.1):.1f}σ; "
+            f"Ω {raan:+.3f}° | {reference} |"
         )
         figures = RESULTS_DIR / fall / "figures"
         links = " · ".join(
@@ -232,13 +255,15 @@ def results_index(path: Path) -> None:
                 '',
                 case.config.get('description', '').strip(),
                 '',
+                *([f"Added after the model freeze and run without tuning: [docs/{fall.rsplit('_', 1)[0]}.md]"
+                   f"(../docs/{fall.rsplit('_', 1)[0]}.md).", ''] if fall in AFTER_FREEZE else []),
                 f'**[Report]({fall}/report.md)** · {links}',
                 '',
                 f"- Model: {summary['configuration']}.",
                 f"- On the ground per run: {field['ground_fragments_per_run']:.0f} stones of 1 g or more, "
                 f"{field['ground_mass_per_run_kg']:.1f} kg in all.",
                 f"- Finds of 1 g or more: {finds.get('n_compared', 0)}; runs with a model stone within 250 m of a find: "
-                f"{hit:.0f} % on average.",
+                f"{format_percent(hit)} on average.",
                 f"- Orbit: {summary['orbit']['neo_group']}, a = {summary['orbit']['a_au']:.3f} AU, "
                 f"e = {summary['orbit']['e']:.3f}, i = {summary['orbit']['i_deg']:.2f}°; largest offset from "
                 f"{reference} in a, e, i, ω: {max(worst, 0.1):.1f}σ (largest in {symbol}).",
@@ -247,26 +272,30 @@ def results_index(path: Path) -> None:
                 '',
             ]
         )
-    text = f"""# Results of the Five Falls
+    text = f"""# Results of the Falls
 
 Written by `scripts/readme_figures.py` from `results/<fall>/summary.json`; each folder is the output of
 `python scripts/analyse.py <fall>` (1000 Monte Carlo falls, 10 000 orbit clones, ERA5 winds, terrain). The
 inputs of each fall and their sources are in [data/](../data/README.md) and [docs/sources.md](../docs/sources.md);
 how to read the numbers, and the known gaps, in [docs/status.md](../docs/status.md).
 
-![The five strewn fields against the meteorites found](../docs/figures/readme_falls.png)
+![The strewn fields against the meteorites found](../docs/figures/readme_falls.png)
 
-| Fall | Meteorite | Strewn field from | Finds | Runs with a stone at a find | Orbit against the published one | Reference |
-|---|---|---|---|---|---|---|
+| Fall | Meteorite | Set | Strewn field from | Finds | Runs with a stone at a find | Orbit against the published one | Reference |
+|---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
+"Development" falls were used while the model was built; the falls "after the freeze" were added once it was
+frozen (tag `freeze-2026-12`), with no input chosen by looking at where the meteorites lie.
 "Runs with a stone at a find" is the share of the 1000 runs that put a model stone of any mass within 250 m of a
 find of 1 g or more, averaged over the finds. It replaces the count of finds covered in some run: with the wind
-error drawn per run (#4) the runs together reach every find, so that count no longer separates a good field
-from a bad one.
+error drawn per run (#4) the runs together reach every find of the development falls and 70–100 % of the others,
+so that count hardly separates a good field from a bad one.
 The orbit column gives the largest offset of a, e, i and ω from the published orbit, in sigmas of the model's orbit
 clones and the published orbit added in quadrature, and the offset of the node Ω,
-which the published orbits know to better than 0.001° ([status.md](../docs/status.md)).
+which the published orbits know to 0.003° or better ([status.md](../docs/status.md)). Almahata Sitta's trajectory
+is the asteroid's telescopic path, so its orbit clones hardly spread: offsets of 0.002 AU in a and 0.2° in ω
+read as 34σ ([docs/almahata_sitta.md](../docs/almahata_sitta.md#orbit)).
 
 Each folder holds `report.md` (the report), `figures/`, `results.npz` (every stone of every run, the inputs
 drawn per run, the orbit clones) and `summary.json` (the key numbers).
