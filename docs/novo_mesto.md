@@ -108,32 +108,43 @@ Mean absolute difference in magnitude at the observed points and at MetSim's.
 
 ## Releases Fitted to the Light Curve
 
-`scripts/studies/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
+`scripts/studies/novo_mesto_light_curve_fit.py` fits where the meteoroid released its mass to the observed light curve alone, with `meteorfall.lightcurve_fit`. The main body may release dust at height-anchored events; the fit finds the entry mass and the fraction of the main body each event releases. The grains of the dust fly and slow down as single bodies ([eroding fragments](#eroding-fragments)), so dust released high up glows for up to seconds. The other properties are MetSim's (density 3400 kg/m³, $\Gamma A$ = 0.8, $\sigma$ = 0.005 s²/km²), the luminous efficiency is Borovička et al.'s, and the model curve is averaged over a video frame (1/30 s). It runs in two least-squares stages, with the Jacobian flown in parallel (about 40 s each on 11 cores):
 
 1. **Grid:** a release every 1 km from the top of the observed curve to its bottom, heights fixed. The flares of a noisy light curve cannot be picked by eye or by peak detection (the stations scatter by ±0.5 mag), and the grid needs no such guess.
-2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass, such as erosion (the fit does not yet use the eroding fragments above).
+2. **Events:** the heights of the releases that take at least 0.5 % of the main body are fitted too, each between its neighbours. The smaller releases stay on the grid and stand for a gradual loss of mass.
 
 ![Novo Mesto light curve fit](figures/novo_mesto_light_curve_fit.png)
 
-**The method recovers known events.** Fitted to the light curve that MeteorFall computes for MetSim's ten events (everything they release taken as dust), the fit returns every event within 50 m in height and 0.06 in fraction, and the entry mass within 2 % (2075 kg against 2100 kg), at 0.01 mag rms. Three events come back as two releases 0.1–1 km apart that add up to the event's fraction (72, 40 and 29 km). This curve is noise-free and made by the same model, so the 2 % tests the method; it is not the uncertainty of a fitted mass (below).
+**Dust releases stand for MetSim's eroding fragments.** The test curve is the one MeteorFall computes for MetSim's ten events with its eroding fragments: the closest stand-in for the real fireball whose answer is known. The fit releases dust, not eroding fragments, and it still gives back:
 
-**On the observed curve** (rms 0.30 mag, from 70.6 to 17.8 km):
+| | MetSim's events | Fit to their curve |
+|---|---|---|
+| Entry mass | 2100 kg | 2205 kg (+5 %) |
+| Main flare | 35.55 km (25 % of the main body), 35.15 km (96.5 %) | 35.48 km (31 %), 34.95 km (85 %) |
+| Entry mass released above 60 / 45 / 37 km | 4.0 / 9.2 / 17.4 % | 6.5 / 9.6 / 12.9 % |
+| rms | | 0.17 mag |
+
+- **The main flare comes back to 0.2 km and the mass to 5 %.**
+- **Above 45 km the released mass comes back** (9.6 % against 9.2 %). Between 45 and 37 km a third of it is missing: MetSim's event at 40 km sheds three fragments that keep glowing (5.7 % of the entry mass), which dust releases cannot stand for.
+- **Below the main flare the fit spreads each event over several grid releases** (MetSim's 29.05 km event as releases at 28.6–32.5 km), because MetSim's last eroding fragments erode in 0.04–0.12 s, faster than the grid steps.
+- Eroding releases were also tried in the fit (one fitted erosion coefficient for all releases, then one per release, and a fixed one). They are slower by more than a factor 30, because every release becomes a fragment whose grains are flown, and none fitted better in the runs that finished.
+
+**On the observed curve** (rms 0.28 mag, from 70.6 to 17.8 km; 0.30 mag with the 0.05 s flare before):
 
 | | MetSim (the authors' nominal solution) | MeteorFall fit |
 |---|---|---|
-| Entry mass | 2100 kg | 2920 kg |
-| Main flare | 35.15 km (96.5 % of the main body), 35.55 km (25 %), 36.85 km (15 %) | 35.10 km (91 %), 35.58 km (46 %), 36.27 km (3 %) |
-| Mass released above 37 km | 9 %, in five events | 6 %, spread over the grid |
-| Lower flares | 29.05 km (25 %), 23.55 km (60 %) | 30.5, 29.5, 28.6 km (5 %, 5 %, 3 %); 23.8 km (19 %); 20.7, 19.5 km (21 %, 15 %) |
+| Entry mass | 2100 kg | 3520 kg |
+| Main flare | 35.15 km (96.5 % of the main body), 35.55 km (25 %), 36.85 km (15 %) | 34.94 km (67 %), 35.56 km (32 %), 34.11 km (76 %) |
+| Entry mass released above 60 / 45 / 37 km | 4.0 / 9.2 / 17.4 % | 3.8 / 5.2 / 5.2 % |
+| Lower flares | 29.05 km (25 %), 23.55 km (60 %) | 32.3–28.6 km (12–4 % each); 23.6, 23.0 km (10 %, 10 %); 20.6–18.8 km (11–18 % each) |
 
-- **The main flare is placed where the authors put it**, to 0.05 km, from the light curve alone.
-- **The lower flares are found at about the same heights**, but with smaller fractions, and two more appear at 19.5–20.7 km, where the observed curve stays brighter than MetSim's.
-- **The entry mass is 40 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record), which do not depend on the flight. The light gives about the mass times the luminous efficiency, uncertain by a factor 2 or more, so the fitted mass is uncertain by as much. The ablation coefficient matters less: the releases take up most of a change in it (tests in issue #1).
-- **The end of the light agrees with the observed end.** Below 17.1 km, where the cameras lost the fireball, the fitted model is at most −9.80 mag, 0.73 mag fainter than the last observed points (−10.53 mag). It slows below 3 km/s only at 14.3 km, but that is not what the cameras see.
-- **The mass on the ground is not constrained.** The fitted main body ends with 18 kg, as one body because the fit releases only dust. That end state depends on the assumed luminous efficiency, drag and ablation, which the faint, slow end of the light hardly tests. The recovered stones (48–469 g) stay an independent check and are not fitted.
+- **The main flare is placed where the authors put it**, within 0.2 km, from the light curve alone. The fit adds a release at 34.1 km: the observed curve stays bright for 1 km after the peak, which MetSim's solution misses (the shoulder in the figure).
+- **The entry mass is about 70 % above MetSim's.** Both are above the 930 ± 230 kg from radionuclides (Table 7 of the data record), which do not depend on the flight. The light gives about the mass times the luminous efficiency, uncertain by a factor 2 or more, so the fitted mass is uncertain by as much. The flying grains raise it from the 2920 kg of the flare model. The flare radiated all of the dust's kinetic energy with the efficiency at its release speed; flying grains radiate as they slow down, where the efficiency is lower (about 5.0 instead of 6.9 MJ per kg of grains released at 20 km/s), so more mass gives the same light.
+- **The end of the light agrees with the observed end.** Below 17.1 km, where the cameras lost the fireball, the fitted model is at most −9.84 mag, 0.69 mag fainter than the last observed points (−10.53 mag). It slows below 3 km/s only at 14.3 km, but that is not what the cameras see.
+- **The mass on the ground is not constrained.** The fitted main body ends with 17 kg, as one body because the fit releases only dust. That end state depends on the assumed luminous efficiency, drag and ablation, which the faint, slow end of the light hardly tests. The recovered stones (48–469 g) stay an independent check and are not fitted.
 - **The deceleration is not fitted.** The WMPL report lists the measured positions along the track, and the fitted body runs ahead of them, by about 2 km at the end. Freeing the drag or the luminous efficiency would absorb that, but either one fits, with very different masses, so the data would not choose between them. The positions come from casual videos, whose timing errors are also possible. Tests and numbers are in issue #1.
 
-What is still missing for the strewn field: fragments that keep glowing after they separate (MetSim's "F" events, here turned into dust), so that the fit places the stones and not only the dust, and the late deceleration may follow; and a second fall with both an open light curve and finds. The Hamburg and Košice light curves are not in this repository; the photometry of Saint-Pierre-le-Viger (2023 CX1) is open ([validation_data.md](validation_data.md)).
+What is still missing for the strewn field: fragments that keep glowing after they separate (MetSim's "F" events, here turned into dust), so that the fit places the stones and not only the dust; the synthetic test above shows what they hide (a third of the mass released between 45 and 37 km). Saint-Pierre-le-Viger (2023 CX1) has an open light curve and 100 finds: its fitted releases are the test of the strewn field ([#1](https://github.com/ocayon/MeteorFall/issues/1)).
 
 ## Not Done Here
 

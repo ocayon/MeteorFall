@@ -3,10 +3,12 @@
 The authors' nominal MetSim solution (Vida et al., data record, CC BY 4.0) has ten fragmentation events. Here
 ``meteorfall.lightcurve_fit`` fits the entry mass and the dust released along the trajectory to the observed light
 curve alone, with the meteoroid's other properties as in MetSim (density 3400 kg/m^3, Gamma A = 0.8,
-sigma = 0.005 s^2/km^2) and the luminous efficiency of Borovička et al. (2020):
+sigma = 0.005 s^2/km^2) and the luminous efficiency of Borovička et al. (2020); the grains of the released dust
+fly and slow down (``grains="flight"``):
 
-1. **synthetic**: the light curve that MeteorFall computes for MetSim's events (each as dust), at the heights of
-   the observed points. The fit should give MetSim's events back; this tests the method.
+1. **synthetic**: the light curve that MeteorFall computes for MetSim's events with its eroding fragments (issue #2),
+   at the heights of the observed points. The fit releases dust, so this tests whether dust releases can stand for
+   eroding fragments, and how well they give MetSim's events back.
 2. **observed**: the video light curve scaled to Sesvete (``light_curve_station_scaled.csv``).
 
 Prints the fitted entry mass and releases against MetSim's, and draws
@@ -68,14 +70,15 @@ def main() -> None:
     observed_h, observed_m = observed_light_curve()
     observed_h = observed_h * 1e3
 
-    print("MetSim's events (all released mass as dust), entry mass 2100 kg:")
+    print("MetSim's events (fraction of the main body released), entry mass 2100 kg:")
     for event in dust.events:
         print(f"  {event.height_m / 1e3:11.2f} {event.dust_fraction[0]:9.3f}")
-    metsim_rms = float(np.sqrt(np.mean((model.magnitudes(dust, observed_h) - observed_m) ** 2)))
-    print(f"MetSim's events flown by MeteorFall against the observed curve: rms {metsim_rms:.2f} mag")
+    synthetic = model.magnitudes(metsim_meteoroid(eroding=True), observed_h)
+    metsim_rms = float(np.sqrt(np.mean((synthetic - observed_m) ** 2)))
+    print(f"MetSim's events flown by MeteorFall (eroding fragments) against the observed curve: rms {metsim_rms:.2f} mag")
 
     fits = {}
-    for name, magnitudes in (("synthetic", model.magnitudes(dust, observed_h)), ("observed", observed_m)):
+    for name, magnitudes in (("synthetic", synthetic), ("observed", observed_m)):
         start = time.perf_counter()
         grid_fit, event_fit = fit_releases(model, observed_h, magnitudes, mass_guess_kg=1000.0)
         seconds = time.perf_counter() - start
