@@ -1,0 +1,137 @@
+{
+  "title": "Motopi Pan (Botswana) 2018",
+  "short_reference": "Jenniskens et al. (2021)",
+  "animation_title": "Motopi Pan meteorite fall (2018 LA), 2 June 2018",
+  "site": "Central Kalahari Game Reserve, Botswana",
+  "description": "Howardite fall of 2018-06-02, 16:44 UTC, Central Kalahari Game Reserve, Botswana, from asteroid 2018 LA, discovered about 8 h before impact: the second asteroid seen in space before it fell on land. The fireball was filmed only by distant security cameras, which located its single bright flare (peak about -23 mag) at 27.8 +- 0.9 km; fragments were seen to continue below it. The trajectory is the asteroid's drag-free path of JPL solution 8 (Table 4), fitted to the telescopic astrometry with the video flare position and the satellite time as constraints. 23 meteorites (0.5-18 g, 122 g) were recovered over about 7 km. No fragmentation model is published: the headline variant breaks the body in one terminal event at the published flare height, with the share of mass that becomes stones assumed (0.1-10 %); the alternative variant runs the model's default cascade from the dynamic pressure at the flare. Out-of-sample case, added after the freeze (tag freeze-2026-12); nothing was chosen from the finds.",
+  "references": [
+    "Jenniskens, P., et al. (2021). The impact and recovery of asteroid 2018 LA. MAPS 56, 844-893. doi:10.1111/maps.13653. Preprint arXiv:2105.05997, the version read here (Tables 2, 4, 6, 7, 8; text on the video flare, infrasound and meteoroid size)",
+    "JPL Horizons and SBDB, 2018 LA, solution JPL#8 (17 observations, solution date 2020-02-18; read 2026-12-05)",
+    "Moscati, A., et al. (2026). From orbit to ground: pre-impact meteorite strewn field predictions for imminent impactors and meteorite recovery. arXiv:2609.01722 (comparison only)"
+  ],
+  "material": {
+    "class": "howardite",
+    "bulk_density_kg_m3": 2870,
+    "notes": "HED polymict breccia: howardite, cumulate and basaltic eucrite and diogenite lithologies (Jenniskens et al. 2021, abstract and Table 12); classified as a howardite. Bulk density of MP-01 2850 +- 10 kg/m3 (laser scan), grain density 3260 kg/m3, porosity 13 %. The model uses the howardite class default, 2870 +- 140 kg/m3 (data/materials.json), not the density measured on the find. Cosmic-ray exposure age 22.8 +- 3.8 Myr. Pre-atmospheric size (Discussion): 'about 156 cm in diameter, with a mass of about 5,700 kg', from the absolute magnitude (+31.08 for G = 0), an albedo of about 0.25, a density of about 2.85 g/cm3, an impact energy of about 0.2 kt and the cosmogenic nuclides (radius times density). Other estimates in the paper: 133 +- 23 cm or 96 +- 17 cm for the V-type albedo 0.37 (G = 0 or 0.15); 8,700-14,500 kg from the infrasound energy (0.3-0.5 kt); the US Government satellite energy, 0.98 kt, is called likely overestimated. Origin: Vesta or the Vestoids through the nu6 resonance.",
+    "source": "Jenniskens et al. (2021): abstract, Results (non-destructive analysis of MP-01; video and infrasound), Discussion (meteoroid size); data/materials.json (howardite)"
+  },
+  "observation": {
+    "source": "Jenniskens et al. (2021), Table 4 (JPL solution 8, latitude and longitude WGS84): start at the 100 km point, 16:44:01.59 UTC, 21.378885 S, 24.772478 E, speed 16.999 km/s relative to the atmosphere. Heights taken as above the WGS84 ellipsoid, as JPL's impact trajectories (Farnocchia et al. 2017 for 2008 TC3); the table does not state the datum, and the EGM96 geoid height here (+17.7 m) is far below the 0.9 km error of the flare height.",
+    "epoch_utc": "2018-06-02T16:44:01.59",
+    "start": {
+      "lat_deg": -21.378885,
+      "lon_deg": 24.772478,
+      "height_m": 100000.0
+    },
+    "end": {
+      "lat_deg": -21.243566,
+      "lon_deg": 23.262954,
+      "height_m": 27800.0
+    },
+    "entry_speed_m_s": 16999.0,
+    "radiant": {
+      "source": "Jenniskens et al. (2021), Table 4 and Table 6: radiant azimuth 95.19 +- 0.01 deg (from north) and elevation 25.14 +- 0.01 deg at the 100 km point. The drag-free path bends under gravity (elevation 25.14 deg at 100 km, 24.15 deg at 30 km, Table 4), so the chord between two of its points is off the radiant.",
+      "azimuth_deg": 95.19,
+      "elevation_deg": 25.14,
+      "at": "start"
+    },
+    "ground_height_m": 1015.0,
+    "end_note": "Computed here, not published: the point at 27.8 km (the height of the main flare from the videos) on the straight line from the 100 km point of Table 4 along its radiant. MeteorFall keeps the end point fixed, puts the start on the radiant line through it and integrates from the start with gravity, so a point of the curved drag-free path used as the end would count the curvature twice (the lesson of Almahata Sitta). No camera trajectory with begin and end points is published: the videos give directions to the flare and some meteor points (Table 2), from which the paper triangulates only the flare, at 23.287 +- 0.057 E, 21.251 +- 0.007 S, 27.8 +- 0.9 km (2 sigma), 16:44:11.5 +- 3.0 s UTC. The asteroid's path (Table 4) is the JPL fit of the telescopic astrometry with that flare position and the US Government sensor time (16:44:12.0 +- 1.0 s) as constraints; on it the asteroid is at 27.98 km at 16:44:11.74 +- 0.98 s, 23.2804 +- 0.0200 E, 21.2457 +- 0.0056 S, with a 1-sigma footprint of 2.14 x 0.34 km (major axis at azimuth 104.2 deg, along the track). The end of the luminous flight is not published (Table 6: '-.-'); eyewitnesses saw fragments continue below the flare.",
+    "ground_height_note": "Flat ground only where there is no terrain: 1015 m above the WGS84 ellipsoid, the ground under the end point in terrain.npz (1015.4 m). The terrain grid replaces it."
+  },
+  "trajectory_uncertainty": {
+    "source": "Jenniskens et al. (2021), Table 6: 1-sigma of the entry azimuth and elevation (0.01 deg each) and speed (0.001 km/s) at 100 km, JPL solution 8. The along-track position error at the flare (1-sigma footprint 2.14 x 0.34 km) is not drawn: MeteorFall does not vary the end point (issue #5).",
+    "slope_deg": 0.01,
+    "azimuth_deg": 0.01,
+    "speed_m_s": 1.0
+  },
+  "reference_orbit": {
+    "source": "JPL Horizons, 2018 LA (solution JPL#8, the solution of Jenniskens et al. 2021, Table 6), heliocentric ecliptic J2000 osculating elements at 2018-05-03.0 TDB, a month before impact. Table 6 gives JPL#8 at 2018-06-02.0 TDB (a = 1.37640 +- 0.00011 AU, e = 0.431861 +- 0.000061, i = 4.29741 +- 0.00043 deg, Omega = 71.869605 +- 0.000012 deg, omega = 256.04869 +- 0.00055 deg, q = 0.781986 +- 0.000020 AU), 17 h before impact and after the asteroid entered the Earth's Hill sphere (2018-06-01 07:27 TDB, Table 6 note), where the Earth's attraction has already changed a by 0.0027 AU. Between 2018-04-03 and 2018-05-03 the Horizons elements drift by 0.0011 deg in Omega and 0.0007 deg in omega. Sigmas: the formal 1-sigma of JPL#8 at 2018-06-02.0 (SBDB; none are given at the earlier epoch). T_J computed here (a_Jupiter = 5.2026 AU). Moscati et al. (2026) refit the orbit with SkyMapper astrometry submitted to the MPC later; that solution is not on JPL Horizons.",
+    "a": [
+      1.37372,
+      0.00011
+    ],
+    "e": [
+      0.430304,
+      6.1e-05
+    ],
+    "i": [
+      4.283637,
+      0.00043
+    ],
+    "raan": [
+      71.878224,
+      1.2e-05
+    ],
+    "argp": [
+      256.04269,
+      0.00055
+    ],
+    "q": [
+      0.782602,
+      2e-05
+    ],
+    "Q": [
+      1.964837,
+      0.00016
+    ],
+    "T_J": [
+      4.71234,
+      0.0003
+    ]
+  },
+  "meteoroid": {
+    "published_flare": {
+      "source": "Headline variant. Entry mass 5,700 kg, the paper's adopted value (Discussion; see material.notes for what it rests on). Density: howardite class default 2870 kg/m3; ablation coefficient: class default 5e-9 s2/m2 (data/materials.json); shape-density coefficient: a sphere's K (case default). One fragmentation event, at the published flare height and terminal: 'The resulting bolide disrupted in a brief red flare, with fragments continuing further down, according to eyewitnesses' (Jenniskens et al. 2021); the flare peaked at about -23 mag and is the only flare in the light curve (Fig. 9). Its height, 27.8 +- 0.9 km (2 sigma), is from the video triangulation; the event is anchored to it and its height drawn +-0.9 km per run (monte_carlo). In calm air the unbroken body meets 6.3 MPa there. ASSUMPTIONS (nothing is published): the share of the mass that leaves the flare as stones, and their number and mass distribution. The dust fraction is drawn from 0.90-0.999 (stones 0.1-10 % of the mass at the flare), a wide range around the catastrophic disruptions of other falls (Saint-Pierre-le-Viger about 98 %, Egal et al. 2025); 40 stones on the model's default power law (s = 1); the stones break again in the model's cascade when the air pressure exceeds their scaled strength. Set before any comparison with the finds; not taken from the found masses or their total.",
+      "mass_kg": 5700.0,
+      "events": [
+        {
+          "source": "Main flare, 27.8 +- 0.9 km (2 sigma), video triangulation (Jenniskens et al. 2021, Results: video and visual observations); terminal (the body disrupted). Dust fraction 0.90-0.999 and 40 stones on the default power law: assumptions (see the variant's source).",
+          "height_m": 27800.0,
+          "dust_fraction": [
+            0.9,
+            0.999
+          ],
+          "fragment_fraction": [
+            0.0,
+            0.0
+          ],
+          "n_fragments": 40,
+          "mass_index": 1.0,
+          "terminal": true
+        }
+      ]
+    },
+    "default_cascade": {
+      "source": "Alternative variant (run for comparison, not the headline). Entry mass 5,700 kg, the paper's adopted value (Discussion; see material.notes for what it rests on). Density: howardite class default 2870 kg/m3; ablation coefficient: class default 5e-9 s2/m2 (data/materials.json); shape-density coefficient: a sphere's K (case default). No fragmentation model is published, so the model's default fragmentation runs: the thesis cascade of binary breakups (primary 0.5-1 of the parent, secondary 0-1 of the rest, dust the remainder; child strength scaled with (m_parent/m_child)^0.25, the model default). The strength of the body is not a class default (howardite: none published; the generic default is 1 MPa, which would break the body at about 41 km, against the observed flare at 27.8 km). It is set to the dynamic pressure the unbroken body meets at the published flare height in calm air: 6.34 MPa at 27.8 km (5.63 MPa at 28.7 km, 7.13 MPa at 26.9 km; NRLMSISE-00, model speed 15.7 km/s there). Computed from published inputs only; nothing was chosen from the finds.",
+      "mass_kg": 5700.0,
+      "strength_pa": 6340000.0
+    }
+  },
+  "monte_carlo": {
+    "source": "Entry mass: 0.6-2.5 times 5,700 kg (log-uniform), from 3.5 t (a 133 cm sphere at 2850 kg/m3, the paper's size for the V-type albedo with G = 0; computed here) to 14.5 t (the upper infrasound estimate). Event height (variant published_flare): +-0.9 km, the paper's 2-sigma range of the flare height. Strength (variant default_cascade only): 0.888-1.124 times 6.34 MPa (log-uniform), the dynamic pressure from 28.7 to 26.9 km, the same height range. Fragment shapes: 1.0-2.0 times a sphere's K at the case density, the project's standard range (issue #43). Wind error: the default. Not fitted to the finds.",
+    "mass_factor": [
+      0.6,
+      2.5
+    ],
+    "event_height_offset_m": [
+      -900.0,
+      900.0
+    ],
+    "strength_factor": [
+      0.888,
+      1.124
+    ],
+    "fragment_drag_factor_sphere": [
+      1.0,
+      2.0
+    ]
+  },
+  "wind": {
+    "times_utc": [
+      "2018-06-02T16:44:11.74"
+    ],
+    "times_note": "The time of the flare on the JPL path (16:44:11.74 +- 0.98 s UTC, Jenniskens et al. 2021). The paper's dark flight used the ECMWF model (Fig. 12): westerly along-track winds of about 40 m/s between 5 and 18 km, a ground wind at Maun of 2 m/s from ENE. ERA5 is the wind here."
+  },
+  "recoveries": "recovered_meteorites.csv"
+}

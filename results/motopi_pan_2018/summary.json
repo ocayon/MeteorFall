@@ -1,0 +1,105 @@
+{
+  "fall": "motopi_pan_2018",
+  "title": "Motopi Pan (Botswana) 2018",
+  "mode": "full flight",
+  "configuration": "meteoroid 'published_flare', ERA5 wind, terrain, 1000 runs with sampled inputs",
+  "orbit": {
+    "a_au": 1.373509651734888,
+    "e": 0.43026026201902917,
+    "i_deg": 4.279067721279073,
+    "raan_deg": 71.88133591870654,
+    "argp_deg": 256.03811538732924,
+    "q_au": 0.7825430290937695,
+    "aphelion_au": 1.9644762743760065,
+    "tisserand_jupiter": 4.713064753285778,
+    "neo_group": "Apollo",
+    "geocentric_speed_km_s": 12.351389150170395,
+    "geocentric_radiant_ra_dec_deg": [
+      244.18374137883586,
+      -10.324964285150871
+    ]
+  },
+  "source_region": {
+    "neo_groups": {
+      "Apollo": 1.0
+    },
+    "belt_zones_of_present_a": {
+      "inside nu6": 1.0
+    },
+    "tisserand_median": 4.713061793812506,
+    "tisserand_std": 0.0008738593988284379,
+    "fraction_tisserand_below_3": 0.0
+  },
+  "orbit_clones": {
+    "a": {
+      "median": 1.3735108801075233,
+      "std": 0.0003492493345816389
+    },
+    "e": {
+      "median": 0.43026015000194395,
+      "std": 9.22961946799138e-05
+    },
+    "i": {
+      "median": 4.279127319562254,
+      "std": 0.00418410088457334
+    },
+    "raan": {
+      "median": 71.88133547614359,
+      "std": 3.106662841942125e-05
+    },
+    "argp": {
+      "median": 256.03794700027095,
+      "std": 0.02273245823900804
+    },
+    "q": {
+      "median": 0.7825439774112763,
+      "std": 9.173285017657084e-05
+    },
+    "Q": {
+      "median": 1.964477979876702,
+      "std": 0.0006192862166250881
+    },
+    "T_J": {
+      "median": 4.713061793812506,
+      "std": 0.0008881299193109317
+    }
+  },
+  "strewn_field": {
+    "runs": 1000,
+    "ground_fragments_per_run": 40.0,
+    "ground_mass_per_run_kg": 181.7690116224258,
+    "largest_fragment_kg": 38.07653098865704,
+    "mass_range_kg": [
+      0.001,
+      0.11
+    ],
+    "median_along_km": 3.2876693160015122,
+    "mean_cross_km": -0.35131382999553373,
+    "cross_spread_km": 0.48055857371004196,
+    "along_km_per_decade": 6.794552718897574,
+    "representative_run": 433,
+    "sensitivity": {
+      "azimuth_offset_deg": -0.006313788805722079,
+      "event_height_offset_m": -0.20294152524250142,
+      "mass_factor": 0.004292017915971139,
+      "slope_offset_deg": -0.040128832595276345,
+      "speed_offset_m_s": -0.0033449709644390478,
+      "strength_factor": 0.0038106253517410592,
+      "wind_east_offset_m_s": -0.11930687616942552,
+      "wind_north_offset_m_s": 0.07155785144709266,
+      "wind_speed_factor": -0.2568948871881413,
+      "run-to-run spread of the median along-track position [km]": 1.9894534449338057
+    }
+  },
+  "luminous_end_km": 17.213788675330225,
+  "finds": {
+    "n_compared": 20,
+    "covered_fraction": 0.8,
+    "mean_hit_fraction": 0.0030000000000000005,
+    "median_log10_mass_ratio": -0.39421936653887235,
+    "found_median_mass_kg": 0.004620000000000001,
+    "model_median_mass_kg": 1.4122621531296073,
+    "along_offset_of_found_masses_km": -0.8364436558245139,
+    "cross_offset_of_found_masses_km": -0.4009811651451789
+  }
+}
