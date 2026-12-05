@@ -32,15 +32,16 @@ positions and masses. The finds are not inputs of the model; they are only compa
 
 ![Five strewn fields: model stones against the meteorites found](docs/figures/readme_falls.png)
 
-| Fall | Model from | Finds with a model stone within 250 m | Orbit against the published one | Full results |
-|---|---|---|---|---|
-| Košice 2010 (H5) | 8 published fragmentation events | **74 of 76** | within 1.3σ | [report](results/kosice_2010/report.md) |
-| Saint-Pierre-le-Viger 2023 (L5-6, asteroid 2023 CX1) | 2 published release points | **61 of 93** | within 1σ; node 0.09° off | [report](results/saint_pierre_le_viger_2023/report.md) |
-| Hamburg 2018 (H4) | 3 events at the observed flare heights | **19 of 22** | within 1σ | [report](results/hamburg_2018/report.md) |
-| Žďár nad Sázavou 2014 (L3.9) | 4 published fragmentation events | **3 of 3** | within 1.1σ | [report](results/zdar_nad_sazavou_2014/report.md) |
-| Novo Mesto 2020 (L5) | 4 published release points | **3 of 3** | within 2σ; node 0.014° off | [report](results/novo_mesto_2020/report.md) |
+| Fall | Model from | Finds | Runs with a model stone at a find | Orbit against the published one | Full results |
+|---|---|---|---|---|---|
+| Košice 2010 (H5) | 8 published fragmentation events | 76 | **37 %** | within 1.3σ | [report](results/kosice_2010/report.md) |
+| Saint-Pierre-le-Viger 2023 (L5-6, asteroid 2023 CX1) | 2 published release points | 93 | **14 %** | within 1σ; node 0.09° off | [report](results/saint_pierre_le_viger_2023/report.md) |
+| Hamburg 2018 (H4) | 3 events at the observed flare heights | 22 | **20 %** | within 1σ | [report](results/hamburg_2018/report.md) |
+| Žďár nad Sázavou 2014 (L3.9) | 4 published fragmentation events | 3 | **10 %** | within 1.1σ | [report](results/zdar_nad_sazavou_2014/report.md) |
+| Novo Mesto 2020 (L5) | 4 published release points | 3 | **17 %** | within 2σ; node 0.014° off | [report](results/novo_mesto_2020/report.md) |
 
-Finds of 1 g or more; a find counts as covered if a model stone of any mass lands within 250 m of it in some run.
+Finds of 1 g or more. The fourth column is the share of the 1000 runs that put a model stone of any mass within
+250 m of a find, averaged over the finds; the runs differ in wind, radiant, speed and fragmentation.
 Orbit offsets are in the model's and the published uncertainties combined. All five falls, with every figure:
 **[results/](results/README.md)**; how to read the numbers: [status.md](docs/status.md).
 
@@ -56,8 +57,9 @@ Independent checks:
 
 What does not work yet, ranked, is in [status.md](docs/status.md#known-gaps-most-important-first). In short: where
 the fragments leave the luminous flight decides the strewn field most and is the least known input (Hamburg's model
-stones land about 3 km up-track of the finds); fragments thrown sideways at flares are not modelled; the wind
-uncertainty is not sampled yet.
+stones land about 3 km up-track of the finds); fragments thrown sideways at flares are not modelled; Žďár's
+stones land about 6 km up-track of its finds since fragment drag is counted in sphere units
+([#43](https://github.com/ocayon/MeteorFall/issues/43)).
 
 ## Who It Is For
 

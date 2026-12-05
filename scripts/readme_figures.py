@@ -111,10 +111,10 @@ def draw_fall(axes, fall: str, rng: np.random.Generator) -> object:
     axes.grid(False)
 
     finds = summary.get("finds", {})
-    covered = round(finds.get("covered_fraction", 0.0) * finds.get("n_compared", 0))
+    hit = 100 * finds.get("mean_hit_fraction", 0.0)
     source = "full flight" if summary["mode"] == "full flight" else "published release points"
     axes.set_title(f"{case.title} · {short_class(case)}", fontsize=9.5, loc="left", pad=22.0)
-    axes.text(0.0, 1.03, f"{covered} of {finds.get('n_compared', 0)} finds of 1 g or more have a model stone within 250 m\n"
+    axes.text(0.0, 1.03, f"{finds.get('n_compared', 0)} finds of 1 g or more; {hit:.0f} % of runs put a model stone within 250 m of a find\n"
                          f"Model from the {source}. Finds: {case.config.get('short_reference', '')}",
               transform=axes.transAxes, ha="left", va="bottom", fontsize=7.0, color=theme.ink_secondary, linespacing=1.3)
     return points
@@ -210,12 +210,12 @@ def results_index(path: Path) -> None:
         case = mf.load_case(fall)
         summary = json.loads((RESULTS_DIR / fall / "summary.json").read_text(encoding="utf-8"))
         finds, field = summary.get("finds", {}), summary["strewn_field"]
-        covered = round(finds.get("covered_fraction", 0.0) * finds.get("n_compared", 0))
+        hit = 100 * finds.get("mean_hit_fraction", 0.0)
         worst, symbol, raan = orbit_offsets(case, summary)
         reference = case.config.get("short_reference", "")
         rows.append(
             f"| [{case.title}](#{fall.replace('_', '-')}) | {short_class(case)} | {summary['mode']} | "
-            f"{covered} of {finds.get('n_compared', 0)} | a, e, i, ω within {max(worst, 0.1):.1f}σ; Ω {raan:+.3f}° | {reference} |"
+            f"{finds.get('n_compared', 0)} | {hit:.0f} % | a, e, i, ω within {max(worst, 0.1):.1f}σ; Ω {raan:+.3f}° | {reference} |"
         )
         figures = RESULTS_DIR / fall / "figures"
         links = " · ".join(
@@ -237,7 +237,8 @@ def results_index(path: Path) -> None:
                 f"- Model: {summary['configuration']}.",
                 f"- On the ground per run: {field['ground_fragments_per_run']:.0f} stones of 1 g or more, "
                 f"{field['ground_mass_per_run_kg']:.1f} kg in all.",
-                f"- Finds of 1 g or more with a model stone within 250 m: {covered} of {finds.get('n_compared', 0)}.",
+                f"- Finds of 1 g or more: {finds.get('n_compared', 0)}; runs with a model stone within 250 m of a find: "
+                f"{hit:.0f} % on average.",
                 f"- Orbit: {summary['orbit']['neo_group']}, a = {summary['orbit']['a_au']:.3f} AU, "
                 f"e = {summary['orbit']['e']:.3f}, i = {summary['orbit']['i_deg']:.2f}°; largest offset from "
                 f"{reference} in a, e, i, ω: {max(worst, 0.1):.1f}σ (largest in {symbol}).",
@@ -255,11 +256,14 @@ how to read the numbers, and the known gaps, in [docs/status.md](../docs/status.
 
 ![The five strewn fields against the meteorites found](../docs/figures/readme_falls.png)
 
-| Fall | Meteorite | Strewn field from | Finds covered (within 250 m) | Orbit against the published one | Reference |
-|---|---|---|---|---|---|
+| Fall | Meteorite | Strewn field from | Finds | Runs with a stone at a find | Orbit against the published one | Reference |
+|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
-"Finds covered" counts the finds of 1 g or more that have a model stone of any mass within 250 m in some run.
+"Runs with a stone at a find" is the share of the 1000 runs that put a model stone of any mass within 250 m of a
+find of 1 g or more, averaged over the finds. It replaces the count of finds covered in some run: with the wind
+error drawn per run (#4) the runs together reach every find, so that count no longer separates a good field
+from a bad one.
 The orbit column gives the largest offset of a, e, i and ω from the published orbit, in sigmas of the model's orbit
 clones and the published orbit added in quadrature, and the offset of the node Ω,
 which the published orbits know to better than 0.001° ([status.md](../docs/status.md)).
