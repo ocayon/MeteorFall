@@ -29,8 +29,10 @@ Case: [`data/almahata_sitta_2008/`](../data/almahata_sitta_2008/README.md); full
   (2022), stones are shed at the first event (fragments carried in the wake) and at the 33 km collapse (larger
   stones, wider spread), each about half of the fallen mass that Shaddad et al. (2010) estimated from the finds per
   km of track. This total comes from the finds, as a single number. The dust fractions of the first two events
-  are assumed too. Jenniskens et al. (2022), which models the break-up, is open access, but its publisher refused
-  every scripted download, so only its abstract was used.
+  are assumed too. The case was built from the abstract of Jenniskens et al. (2022); the full paper, read
+  afterwards, gives no stone fraction or pressure per event, so the inputs stay as they are (see below).
+  Its own reading puts the small stones at the 37 and 42 km flares rather than at 44 km, but that reading is
+  inferred from the finds (its Fig. 11), so it is not used as an input.
 - **Density.** 2300 kg/m³ (the value behind the 83 t) instead of the class default (3210 kg/m³, other ureilites).
 
 ## Strewn Field
@@ -61,8 +63,17 @@ Case: [`data/almahata_sitta_2008/`](../data/almahata_sitta_2008/README.md); full
   and found none.
 - **Possible causes (not tested here).** The stones may have come off lower or faster than the 44 and 33 km events
   of the case, or with a different mass split; nearly all finds show a broken face without matching pieces nearby
-  (Jenniskens et al. 2009), so stones may have broken again after the luminous flight, which the model does not do.
-  Jenniskens et al. (2022) should settle the first point.
+  (Jenniskens et al. 2009), so stones may have broken again after the luminous flight, which the model does not do
+  ([#61](https://github.com/ocayon/MeteorFall/issues/61)).
+- **Jenniskens et al. (2022) find the same error and name a process the model lacks.** Their break-up model,
+  run without the finds, gives free-flying fragments "much heavier … than found" (p. 1654, Fig. 8). They explain
+  the mass sorting with small fragments shed into the asteroid's wake: "In the vacuum wake of the asteroid, the
+  small fragments are less decelerated … fall to the ground only when the asteroid shatters" (p. 1651). In
+  MeteorFall the stones shed at 44 km brake on their own at once and land up-track, which is the error seen here
+  ([#64](https://github.com/ocayon/MeteorFall/issues/64)). Their 10–50 m/s ejection at the final collapse widens
+  the field across the track, not along it (p. 1655; [#3](https://github.com/ocayon/MeteorFall/issues/3)). The
+  paper gives no find-independent stone fraction or pressure per event, and its heights (Table 4: 44, 35.5–37 and
+  33 km) confirm the case's.
 - **Across the track the model agrees.** Shaddad et al. (2010) put the field 1.8 km south of the path of the
   earlier solution JPL 15. On solution 18 the finds lie 0.55 km right of the track and the model stones 0.36 km;
   the found masses are 0.17 km off.
@@ -110,7 +121,7 @@ of 138 m from the finds.
 - Farnocchia, D., et al. (2017). The impact trajectory of asteroid 2008 TC3. *Icarus* 294, 218–226.
 - Jenniskens, P., et al. (2009). The impact and recovery of asteroid 2008 TC3. *Nature* 458, 485–488.
 - Jenniskens, P., et al. (2022). Bolide fragmentation: What parts of asteroid 2008 TC3 survived to the ground?
-  *MAPS* 57, 1641–1664 (abstract only).
+  *MAPS* 57, 1641–1664, doi:10.1111/maps.13892 (CC BY 4.0).
 - Moscati, A., et al. (2026). From orbit to ground: pre-impact meteorite strewn field predictions for imminent
   impactors and meteorite recovery. arXiv:2609.01722.
 - Popova, O., et al. (2011). Very low strengths of interplanetary meteoroids and small asteroids. *MAPS* 46, 1525–1550.
